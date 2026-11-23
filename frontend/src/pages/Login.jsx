@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom';
 import { ArrowRight, Lock, Mail } from 'lucide-react';
 import Logo from '../components/ui/Logo.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { USAR_MOCK } from '../services/api.js';
 
 export default function Login() {
   const { usuario, entrar } = useAuth();
@@ -59,6 +60,13 @@ export default function Login() {
           {erro && <p role="alert" className="rounded border border-red-200 bg-red-50 px-3 py-2 text-sm font-medium text-erro">{erro}</p>}
           <button type="submit" className="btn-escuro py-3" disabled={enviando}>{enviando ? 'Entrando…' : <>Entrar <ArrowRight size={18} /></>}</button>
           <p className="rounded bg-fundo p-3 text-xs text-apoio">Senhas armazenadas com hash seguro. Seus dados são tratados conforme a LGPD.</p>
+          {USAR_MOCK && (
+            <div className="rounded border border-dashed border-slate-300 p-3 text-xs text-apoio">
+              <p className="font-semibold text-marinho">Modo de demonstração (sem back-end)</p>
+              <p>Administrador: admin@comercioagil.com.br · admin123</p>
+              <p>Operador: operador@comercioagil.com.br · operador123</p>
+            </div>
+          )}
         </form>
       </section>
     </div>

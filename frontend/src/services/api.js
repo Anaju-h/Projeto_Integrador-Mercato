@@ -1,8 +1,15 @@
 /**
  * Cliente HTTP da API. O token JWT fica em cookie HttpOnly definido pelo servidor:
  * o front NUNCA lê nem guarda o token (DS-059: sem localStorage/sessionStorage).
+ *
+ * Em desenvolvimento, as chamadas são respondidas por
+ * src/mocks/servidor.js, para desenvolver as telas antes de o back-end existir.
  */
+import { responderMock } from '../mocks/servidor.js';
+
 const BASE = '/api';
+// Em desenvolvimento (yarn dev) usa dados de exemplo; para usar a API real: VITE_USAR_MOCK=false
+export const USAR_MOCK = import.meta.env.DEV && import.meta.env.VITE_USAR_MOCK !== 'false';
 
 export class ErroApi extends Error {
   constructor(status, corpo) {
@@ -13,6 +20,11 @@ export class ErroApi extends Error {
 }
 
 async function requisitar(metodo, caminho, corpo) {
+  if (USAR_MOCK) {
+    const { status, dados } = await responderMock(metodo, caminho, corpo);
+    if (status >= 400) throw new ErroApi(status, dados);
+    return dados;
+  }
   const resp = await fetch(BASE + caminho, {
     method: metodo,
     credentials: 'same-origin',
