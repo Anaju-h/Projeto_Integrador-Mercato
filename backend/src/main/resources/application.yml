@@ -1,0 +1,44 @@
+server:
+  port: 8080
+  servlet:
+    context-path: /api
+  error:
+    include-message: never        # FO-358: erros genéricos, sem detalhes da plataforma
+    include-stacktrace: never
+    whitelabel:
+      enabled: false
+
+spring:
+  application:
+    name: comercio-agil-api
+  datasource:
+    url: ${DB_URL:jdbc:mysql://localhost:3306/comercio_agil?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo}
+    username: ${DB_USER:ca_app}
+    password: ${DB_PASSWORD:troque-esta-senha}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none              # o schema é versionado em database/init
+    properties:
+      hibernate.jdbc.time_zone: America/Sao_Paulo
+  jackson:
+    time-zone: America/Sao_Paulo
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health
+
+app:
+  jwt:
+    segredo: ${JWT_SECRET:dev-somente-local-troque-esta-chave-com-32+caracteres}
+    expiracao-minutos: ${JWT_EXPIRACAO_MINUTOS:480}
+    cookie: CA_TOKEN
+    cookie-seguro: ${COOKIE_SEGURO:false}   # true em produção (HTTPS)
+  cripto:
+    chave: ${CRIPTO_CHAVE:ZGV2LXNvbWVudGUtbG9jYWwtMzJieXRlcy0hISEhISE=}  # base64 de 32 bytes
+  admin:
+    nome: ${ADMIN_NOME:Administrador}
+    email: ${ADMIN_EMAIL:admin@comercioagil.com.br}
+    senha: ${ADMIN_SENHA:Admin@123}

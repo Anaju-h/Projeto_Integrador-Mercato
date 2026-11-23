@@ -1,0 +1,22 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Fontes locais (sem CDN) */
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Regular.ttf') format('truetype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Medium.ttf') format('truetype'); font-weight: 500 600; font-display: swap; }
+@font-face { font-family: 'Poppins'; src: url('/fonts/Poppins-Bold.ttf') format('truetype'); font-weight: 700; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Regular.otf') format('opentype'); font-weight: 400; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Medium.otf') format('opentype'); font-weight: 500; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-SemiBold.otf') format('opentype'); font-weight: 600; font-display: swap; }
+@font-face { font-family: 'Inter'; src: url('/fonts/Inter-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
+
+@layer components {
+  .card { @apply rounded-card border border-borda bg-white p-5; }
+  .btn { @apply inline-flex items-center justify-center gap-2 rounded bg-petroleo px-4 py-2.5 text-sm font-semibold text-white hover:bg-marinho-claro disabled:opacity-60; }
+  .btn-escuro { @apply btn bg-marinho hover:bg-marinho-claro; }
+  .btn-contorno { @apply inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-marinho hover:bg-fundo; }
+  .campo { @apply w-full rounded border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-petroleo focus:ring-4 focus:ring-cyan-100; }
+  .rotulo { @apply mb-1.5 block text-sm font-semibold; }
+  .titulo-pagina { @apply font-titulo text-3xl font-bold; }
+}
