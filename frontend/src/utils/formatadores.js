@@ -43,3 +43,41 @@ export const SITUACOES_VENDA = {
   A_RECEBER: { rotulo: 'A receber', tom: 'aviso' },
   CANCELADA: { rotulo: 'Cancelada', tom: 'perigo' },
 };
+
+/** Data "AAAA-MM-DD" (sem hora) → "23/11/2026", sem o desvio de fuso do new Date('AAAA-MM-DD'). */
+export const formatarDataIso = (s) => (s ? s.slice(0, 10).split('-').reverse().join('/') : '—');
+
+export const somenteDigitos = (v) => String(v ?? '').replace(/\D/g, '');
+
+/** Máscaras de digitação (o valor enviado à API é só dígitos). */
+export function mascaraCpf(v) {
+  const d = somenteDigitos(v).slice(0, 11);
+  return d.replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d)/, '$1.$2').replace(/(\d{3})(\d{1,2})$/, '$1-$2');
+}
+export function mascaraCnpj(v) {
+  const d = somenteDigitos(v).slice(0, 14);
+  return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+    .replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+}
+export function mascaraTelefone(v) {
+  const d = somenteDigitos(v).slice(0, 11);
+  if (d.length <= 2) return d.length ? `(${d}` : '';
+  if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`;
+  if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`;
+  return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`;
+}
+
+/** Dígitos verificadores de CPF e CNPJ. */
+export function cpfValido(v) {
+  const d = somenteDigitos(v);
+  if (d.length !== 11 || /^(\d)\1+$/.test(d)) return false;
+  const dv = (n) => { let s = 0; for (let i = 0; i < n; i += 1) s += Number(d[i]) * (n + 1 - i); const r = (s * 10) % 11; return r === 10 ? 0 : r; };
+  return dv(9) === Number(d[9]) && dv(10) === Number(d[10]);
+}
+export function cnpjValido(v) {
+  const d = somenteDigitos(v);
+  if (d.length !== 14 || /^(\d)\1+$/.test(d)) return false;
+  const dv = (n) => { const pesos = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; const s = pesos.reduce((a, p, i) => a + Number(d[i]) * p, 0); const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return dv(12) === Number(d[12]) && dv(13) === Number(d[13]);
+}
+export const emailValido = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);

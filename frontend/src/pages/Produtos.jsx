@@ -1,21 +1,24 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeftRight, Boxes, Coins, Ellipsis, Package, PackageX, Pencil, Plus, Search, Tags, Trash2, X,
+  AlertTriangle, ArrowLeftRight, Boxes, Coins, Package, PackageX, Pencil, Plus, Search, Tags, Trash2,
 } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
+import CampoBusca from '../components/ui/CampoBusca.jsx';
 import Chips from '../components/ui/Chips.jsx';
 import Confirmacao from '../components/ui/Confirmacao.jsx';
 import EstadoVazio from '../components/ui/EstadoVazio.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
+import MenuAcoes from '../components/ui/MenuAcoes.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useAviso } from '../contexts/AvisoContext.jsx';
 import { useApi } from '../hooks.js';
 import { api } from '../services/api.js';
+import { semAcento as sem } from '../utils/texto.js';
 import { formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
 import FormularioProduto from './produtos/FormularioProduto.jsx';
-import GerenciarCategorias from './produtos/GerenciarCategorias.jsx';
+import GerenciarCategorias from '../components/cadastro/GerenciarCategorias.jsx';
 import MovimentarEstoque from './produtos/MovimentarEstoque.jsx';
 
 /** Situação do estoque de um produto (serviços não têm estoque). */
@@ -39,8 +42,6 @@ const FILTROS = [
   { valor: 'ESGOTADO', rotulo: 'Esgotados' },
 ];
 
-const sem = (t) => String(t || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-
 /** Barra estoque atual × mínimo (o mínimo fica marcado em 1/3 da barra). */
 function BarraEstoque({ p }) {
   if (p.tipo === 'SERVICO') return <span className="text-apoio-claro">—</span>;
@@ -55,32 +56,6 @@ function BarraEstoque({ p }) {
         {p.estoqueMinimo > 0 && <span className="absolute -top-1 h-3.5 w-px bg-tinta/40" style={{ left: `${(p.estoqueMinimo / escala) * 100}%` }} aria-hidden="true" />}
       </div>
       <span className="text-xs text-apoio-claro">mín. {p.estoqueMinimo}</span>
-    </div>
-  );
-}
-
-/** Menu de ações da linha (editar, movimentar, inativar). */
-function AcoesLinha({ p, podeEditar, onEditar, onMovimentar, onInativar }) {
-  const [aberto, setAberto] = useState(false);
-  useEffect(() => {
-    if (!aberto) return undefined;
-    const fechar = () => setAberto(false);
-    window.addEventListener('click', fechar);
-    return () => window.removeEventListener('click', fechar);
-  }, [aberto]);
-  const item = 'flex w-full items-center gap-2.5 rounded-[9px] px-3 py-2 text-left text-[13px] hover:bg-fundo';
-  return (
-    <div className="relative inline-block">
-      <button type="button" aria-label={`Ações de ${p.descricao}`} aria-expanded={aberto}
-        onClick={(e) => { e.stopPropagation(); setAberto((a) => !a); }}
-        className="rounded-lg p-1.5 text-apoio transition hover:bg-fundo hover:text-tinta"><Ellipsis size={17} /></button>
-      {aberto && (
-        <div className="absolute right-0 top-full z-20 mt-1 w-48 animate-surgir rounded-[14px] border border-borda bg-white p-1.5 shadow-elevada" role="menu">
-          {p.tipo === 'FISICO' && <button type="button" role="menuitem" className={item} onClick={onMovimentar}><ArrowLeftRight size={15} />Movimentar estoque</button>}
-          {podeEditar && <button type="button" role="menuitem" className={item} onClick={onEditar}><Pencil size={15} />Editar</button>}
-          {podeEditar && <button type="button" role="menuitem" className={`${item} text-erro hover:bg-erro-suave`} onClick={onInativar}><Trash2 size={15} />Inativar</button>}
-        </div>
-      )}
     </div>
   );
 }
@@ -171,12 +146,7 @@ export default function Produtos() {
             <option value="">Todas as categorias</option>
             {cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
-          <div className="relative ml-auto w-full sm:w-72">
-            <Search size={15} className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-apoio-claro" />
-            <label htmlFor="busca-produto" className="sr-only">Buscar produto</label>
-            <input id="busca-produto" className="campo h-9 pl-9 pr-8 text-[13px]" placeholder="Buscar por nome ou código" value={busca} onChange={(e) => setBusca(e.target.value)} />
-            {busca && <button type="button" onClick={() => setBusca('')} aria-label="Limpar busca" className="absolute right-2 top-1/2 -translate-y-1/2 rounded p-1 text-apoio-claro hover:text-tinta"><X size={14} /></button>}
-          </div>
+          <CampoBusca id="busca-produto" valor={busca} onChange={setBusca} placeholder="Buscar por nome ou código" />
         </div>
 
         {produtos.erro && !produtos.dados && <EstadoVazio erro={produtos.erro} onTentarNovamente={produtos.recarregar} />}
@@ -224,10 +194,11 @@ export default function Produtos() {
                       <td><BarraEstoque p={p} /></td>
                       <td><Badge tom={s.tom}>{s.rotulo}</Badge></td>
                       <td className="text-right">
-                        <AcoesLinha p={p} podeEditar={ehAdmin}
-                          onEditar={() => setFormulario({ aberto: true, produto: p })}
-                          onMovimentar={() => setMovimentar({ aberto: true, produto: p })}
-                          onInativar={() => setInativar(p)} />
+                        <MenuAcoes rotulo={`Ações de ${p.descricao}`} acoes={[
+                          p.tipo === 'FISICO' && { rotulo: 'Movimentar estoque', icone: ArrowLeftRight, onClick: () => setMovimentar({ aberto: true, produto: p }) },
+                          ehAdmin && { rotulo: 'Editar', icone: Pencil, onClick: () => setFormulario({ aberto: true, produto: p }) },
+                          ehAdmin && { rotulo: 'Inativar', icone: Trash2, perigo: true, onClick: () => setInativar(p) },
+                        ]} />
                       </td>
                     </tr>
                   );

@@ -51,4 +51,5 @@ export const api = {
   post: (c, corpo) => requisitar('POST', c, corpo),
   put: (c, corpo) => requisitar('PUT', c, corpo),
   patch: (c, corpo) => requisitar('PATCH', c, corpo),
+  excluir: (c) => requisitar('DELETE', c),
 };

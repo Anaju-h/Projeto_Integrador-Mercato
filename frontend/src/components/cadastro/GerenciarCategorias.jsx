@@ -1,13 +1,19 @@
 import { useState } from 'react';
 import { Check, Pencil, Plus, Trash2, X } from 'lucide-react';
-import Confirmacao from '../../components/ui/Confirmacao.jsx';
-import Gaveta from '../../components/ui/Gaveta.jsx';
-import MensagemErro from '../../components/ui/MensagemErro.jsx';
+import Confirmacao from '../ui/Confirmacao.jsx';
+import Gaveta from '../ui/Gaveta.jsx';
+import MensagemErro from '../ui/MensagemErro.jsx';
 import { useAviso } from '../../contexts/AvisoContext.jsx';
 import { api } from '../../services/api.js';
 
-/** Cadastro de categorias: criar, renomear e inativar (GET/POST/PUT /categorias, PATCH /categorias/{id}/inativar). */
-export default function GerenciarCategorias({ aberto, categorias, contagem, onFechar, onAlterado }) {
+/**
+ * Cadastro de categorias: criar, renomear e inativar.
+ * Serve para categorias de produto (rota /categorias) e de despesa (rota /categorias-despesa).
+ */
+export default function GerenciarCategorias({
+  aberto, categorias, contagem, onFechar, onAlterado,
+  rota = '/categorias', subtitulo = 'Organizam os produtos nos filtros e relatórios', rotuloItem = 'produto(s)', exemplo = 'Vinhos',
+}) {
   const avisar = useAviso();
   const [nova, setNova] = useState('');
   const [editando, setEditando] = useState(null);
@@ -35,19 +41,19 @@ export default function GerenciarCategorias({ aberto, categorias, contagem, onFe
   const criar = async (e) => {
     e.preventDefault();
     if (!nova.trim()) { setErro('Digite o nome da categoria.'); return; }
-    if (await executar(() => api.post('/categorias', { nome: nova.trim() }), 'Categoria criada')) setNova('');
+    if (await executar(() => api.post(rota, { nome: nova.trim() }), 'Categoria criada')) setNova('');
   };
 
   const renomear = async (c) => {
     if (!nomeEditado.trim()) { setErro('O nome não pode ficar vazio.'); return; }
-    if (await executar(() => api.put(`/categorias/${c.id}`, { nome: nomeEditado.trim() }), 'Categoria renomeada')) setEditando(null);
+    if (await executar(() => api.put(`${rota}/${c.id}`, { nome: nomeEditado.trim() }), 'Categoria renomeada')) setEditando(null);
   };
 
   return (
-    <Gaveta aberta={aberto} onFechar={onFechar} titulo="Categorias" subtitulo="Organizam os produtos nos filtros e relatórios">
+    <Gaveta aberta={aberto} onFechar={onFechar} titulo="Categorias" subtitulo={subtitulo}>
       <form onSubmit={criar} className="mb-4 flex gap-2">
         <label htmlFor="nova-categoria" className="sr-only">Nova categoria</label>
-        <input id="nova-categoria" className="campo" placeholder="Nova categoria (ex.: Vinhos)" value={nova} onChange={(e) => setNova(e.target.value)} maxLength={60} />
+        <input id="nova-categoria" className="campo" placeholder={`Nova categoria (ex.: ${exemplo})`} value={nova} onChange={(e) => setNova(e.target.value)} maxLength={60} />
         <button type="submit" className="btn flex-none" disabled={ocupado}><Plus size={16} />Criar</button>
       </form>
       <MensagemErro>{erro}</MensagemErro>
@@ -67,7 +73,7 @@ export default function GerenciarCategorias({ aberto, categorias, contagem, onFe
               <>
                 <div className="min-w-0 flex-1">
                   <p className="font-semibold">{c.nome}</p>
-                  <p className="text-xs text-apoio-claro">{contagem[c.id] || 0} produto(s)</p>
+                  <p className="text-xs text-apoio-claro">{contagem[c.id] || 0} {rotuloItem}</p>
                 </div>
                 <button type="button" onClick={() => { setEditando(c.id); setNomeEditado(c.nome); setErro(''); }} aria-label={`Renomear ${c.nome}`} title="Renomear" className="rounded-lg p-2 text-apoio hover:bg-fundo hover:text-tinta"><Pencil size={15} /></button>
                 <button type="button" onClick={() => setInativar(c)} aria-label={`Inativar ${c.nome}`} title="Inativar" className="rounded-lg p-2 text-apoio hover:bg-erro-suave hover:text-erro"><Trash2 size={15} /></button>
@@ -79,12 +85,12 @@ export default function GerenciarCategorias({ aberto, categorias, contagem, onFe
       <Confirmacao
         aberta={Boolean(inativar)}
         titulo={`Inativar "${inativar?.nome}"?`}
-        descricao="Ela deixa de aparecer nos cadastros e filtros. O histórico de vendas continua preservado."
+        descricao="Ela deixa de aparecer nos cadastros e filtros. O histórico continua preservado."
         rotuloConfirmar="Inativar categoria"
         perigo
         ocupado={ocupado}
         onCancelar={() => setInativar(null)}
-        onConfirmar={async () => { if (await executar(() => api.patch(`/categorias/${inativar.id}/inativar`), 'Categoria inativada')) setInativar(null); }}
+        onConfirmar={async () => { if (await executar(() => api.patch(`${rota}/${inativar.id}/inativar`), 'Categoria inativada')) setInativar(null); }}
       />
     </Gaveta>
   );

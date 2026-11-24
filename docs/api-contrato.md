@@ -77,7 +77,7 @@ Alertas inteligentes ativos (também alimentam o contador do menu).
 |---|---|
 | `pagina` | começa em 1; 20 vendas por página |
 | `status` | vazio (todas), `CONCLUIDA`, `A_RECEBER` ou `CANCELADA` |
-| `busca` | número da venda ou nome do cliente |
+| `busca` | número da venda ou nome do cliente (a tela de Clientes abre `/vendas?status=A_RECEBER&busca=Nome`) |
 | `data` | `AAAA-MM-DD`: só vendas desse dia (vem do clique no gráfico do painel) |
 
 ```json
@@ -172,7 +172,7 @@ Mais recentes primeiro (o front mostra as 6 primeiras).
 
 ---
 
-## Categorias
+## Categorias de produto
 
 | Rota | Corpo | Resposta |
 |---|---|---|
@@ -183,15 +183,136 @@ Mais recentes primeiro (o front mostra as 6 primeiras).
 
 Nome repetido → `422`.
 
-## Fornecedores (usado no cadastro de produto)
+## Clientes
+
+Todas as rotas valem para os dois perfis, exceto inativar (só ADMINISTRADOR).
+
+### `GET /clientes`
+
+Todos os clientes **ativos**, em ordem alfabética (o front busca e filtra localmente).
+
+```json
+[
+  {
+    "id": 6, "nome": "Maria Aparecida Souza", "cpf": "***.456.789-**",
+    "telefone": "62999990000", "email": "maria@exemplo.com", "consentimento": true,
+    "totalComprado": 1840.5, "ultimaCompra": "2026-11-21T17:05:00", "valorAReceber": 120.0
+  }
+]
+```
+
+- **LGPD:** `cpf` sai **sempre mascarado** (o banco guarda cifrado). `telefone` e `email`
+  saem completos para ADMINISTRADOR e mascarados para OPERADOR (ex.: `"(**) *****-0000"`,
+  use a `vw_cliente_mascarado`). O front mostra o que vier.
+- `totalComprado`: soma das vendas não canceladas. `ultimaCompra`: `null` se nunca comprou.
+- `valorAReceber`: soma das vendas `A_RECEBER` (fiado) do cliente; `0` se não houver.
+
+### `POST /clientes` → `201`  ·  `PUT /clientes/{id}` → `200`
+
+```json
+{ "nome": "Maria Aparecida Souza", "cpf": "12345678909", "telefone": "62999990000", "email": "maria@exemplo.com", "consentimento": true }
+```
+
+- Só `nome` é obrigatório (mínimo 3 letras). `cpf`, `telefone` e `email` podem ser `null`.
+- `cpf` e `telefone` chegam **só com dígitos**. Validar o CPF (dígitos verificadores) e cifrar antes de gravar.
+- No **PUT**, se a chave `cpf` **não vier** no corpo, manter o CPF atual (o front só manda quando o usuário redigita).
+  Se vier `null`, apagar o CPF.
+- CPF inválido → `400`/`422` com `campos.cpf`.
+
+### `PATCH /clientes/{id}/inativar` → `204`
+
+Só ADMINISTRADOR. O cliente some do `GET /clientes`; as vendas continuam no histórico
+(o banco não deixa excluir cliente com vendas: `trg_cliente_bd`).
+
+---
+
+## Fornecedores
+
+Só ADMINISTRADOR (o `GET` também é usado nos formulários de produto e despesa).
 
 ### `GET /fornecedores`
 
+Só ativos, em ordem alfabética.
+
 ```json
-[ { "id": 5, "razaoSocial": "Laticínios Serra da Canastra", "cnpj": "12345678000190", "contato": "Paulo", "telefone": "3499999999", "email": "vendas@exemplo.com", "ativo": true } ]
+[
+  {
+    "id": 5, "razaoSocial": "Laticínios Serra da Canastra", "cnpj": "12345678000190",
+    "contato": "Paulo (vendas)", "telefone": "3433330000", "email": "vendas@exemplo.com",
+    "quantidadeProdutos": 4, "comprasNoMes": 2380.0
+  }
+]
 ```
 
-Só ativos. A tela de fornecedores ainda não foi feita; por enquanto o front usa apenas `id` e `razaoSocial`.
+- `quantidadeProdutos`: produtos ativos com este fornecedor como principal.
+- `comprasNoMes`: soma das despesas do mês atual lançadas com este fornecedor.
+
+### `POST /fornecedores` → `201`  ·  `PUT /fornecedores/{id}` → `200`
+
+```json
+{ "razaoSocial": "Laticínios Serra da Canastra", "cnpj": "12345678000190", "contato": "Paulo (vendas)", "telefone": "3433330000", "email": "vendas@exemplo.com" }
+```
+
+- Obrigatórios: `razaoSocial` e `cnpj` (14 dígitos, sem pontuação; validar os dígitos verificadores).
+- CNPJ repetido → `422` com `campos.cnpj`.
+
+### `PATCH /fornecedores/{id}/inativar` → `204`
+
+Os produtos que tinham este fornecedor como principal ficam com `fornecedor_id = NULL`.
+As despesas antigas continuam apontando para ele.
+
+---
+
+## Despesas
+
+Só ADMINISTRADOR.
+
+### `GET /despesas?mes=AAAA-MM`
+
+```json
+{
+  "itens": [
+    { "id": 40, "data": "2026-11-10", "descricao": "Conta de energia", "valor": 642.3,
+      "categoriaId": 2, "categoria": "Energia", "fornecedorId": null, "fornecedor": null }
+  ],
+  "totalMesAnterior": 5810.0,
+  "categorias": [
+    { "categoriaId": 2, "categoria": "Energia", "valor": 642.3, "media": 480.0, "foraDoPadrao": true }
+  ]
+}
+```
+
+- `itens`: todas as despesas do mês (sem paginação; o front ordena da mais recente para a mais antiga).
+- `totalMesAnterior`: soma do mês anterior (`0` se não houver), usado na variação do card "Total do mês".
+- `categorias`: uma linha por categoria **com despesa no mês**.
+  - `media`: `fn_media_despesa_categoria(categoria, primeiro dia do mês, DESPESA_MESES_MEDIA)`.
+  - `foraDoPadrao`: `valor > media × (1 + DESPESA_LIMITE_PERCENTUAL / 100)` e `media > 0`
+    (mesma regra do alerta `DESPESA_FORA_PADRAO`).
+
+### `POST /despesas` → `201`  ·  `PUT /despesas/{id}` → `200`
+
+```json
+{ "descricao": "Conta de energia", "valor": 642.3, "data": "2026-11-10", "categoriaId": 2, "fornecedorId": null }
+```
+
+- Obrigatórios: `descricao`, `valor` (> 0), `data` (não pode ser futura) e `categoriaId`. `fornecedorId` é opcional.
+- `usuario_id`: o usuário logado (enquanto não houver login, o administrador id 1).
+- Depois de gravar, reavaliar o alerta de despesa fora do padrão daquela categoria/mês.
+
+### `DELETE /despesas/{id}` → `204`
+
+Despesa não tem histórico dependente, então pode ser excluída de verdade (o front pede confirmação).
+
+### Categorias de despesa
+
+Mesmo formato das categorias de produto, na rota `/categorias-despesa`:
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `GET /categorias-despesa` | – | `[ { "id": 1, "nome": "Aluguel", "ativo": true } ]` (só ativas, ordem alfabética) |
+| `POST /categorias-despesa` | `{ "nome": "Embalagens" }` | `201` com a categoria |
+| `PUT /categorias-despesa/{id}` | `{ "nome": "Embalagens e sacolas" }` | `200` com a categoria |
+| `PATCH /categorias-despesa/{id}/inativar` | – | `204` |
 
 ---
 

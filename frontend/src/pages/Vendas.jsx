@@ -141,9 +141,9 @@ function DetalheVenda({ id, onFechar, onCancelada }) {
 
 export default function Vendas() {
   const [params, setParams] = useSearchParams();
-  const [status, setStatus] = useState('');
-  const [busca, setBusca] = useState('');
-  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [status, setStatus] = useState(() => params.get('status') || '');
+  const [busca, setBusca] = useState(() => params.get('busca') || '');
+  const [buscaAplicada, setBuscaAplicada] = useState(() => params.get('busca') || '');
   const [pagina, setPagina] = useState(1);
   const [aberta, setAberta] = useState(null);
   const data = params.get('data') || '';
