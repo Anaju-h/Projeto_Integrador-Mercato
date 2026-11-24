@@ -8,8 +8,8 @@ import { GRUPOS } from './navegacao.js';
 const classeItem = ({ isActive }) =>
   `flex h-10 items-center gap-3 rounded px-3 text-[13.5px] font-medium transition-colors ${
     isActive
-      ? 'bg-marinho text-white shadow-[0_6px_14px_rgba(11,52,67,.18)] [&_svg]:text-marinho-claro'
-      : 'text-[#3E5663] hover:bg-[#F1F5F7] [&_svg]:text-apoio-claro'
+      ? 'bg-garrafa text-white shadow-[0_6px_14px_rgba(31,61,54,.18)] [&_svg]:text-garrafa-claro'
+      : 'text-[#3F4E49] hover:bg-[#F4F1EA] [&_svg]:text-apoio-claro'
   }`;
 
 /** Menu flutuante: fixo à esquerda no desktop, gaveta no celular (`aberto`). */
@@ -30,7 +30,7 @@ export default function Sidebar({ aberto, onFechar }) {
         className={`fixed bottom-4 left-4 top-4 z-40 flex w-[248px] flex-col rounded-menu border border-borda bg-white px-3.5 pb-3.5 pt-5 shadow-suave transition-transform duration-300 lg:translate-x-0 ${aberto ? 'translate-x-0' : '-translate-x-[120%]'}`}
       >
         <div className="flex items-start justify-between px-2 pb-4">
-          <Logo />
+          <Logo tamanho={16} />
           <button type="button" onClick={onFechar} aria-label="Fechar menu" className="rounded p-1 text-apoio lg:hidden"><X size={18} /></button>
         </div>
 
@@ -60,7 +60,7 @@ export default function Sidebar({ aberto, onFechar }) {
         </nav>
 
         <div className="mt-3 flex items-center gap-2.5 rounded-[14px] bg-fundo p-2.5">
-          <div className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] bg-marinho text-[12.5px] font-semibold text-white">{iniciais}</div>
+          <div className="flex h-[34px] w-[34px] flex-none items-center justify-center rounded-[10px] bg-vinho text-[12.5px] font-semibold text-white">{iniciais}</div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-[13px] font-semibold">{usuario?.nome}</p>
             <p className="text-[11.5px] text-apoio-claro">{ehAdmin ? 'Administrador(a)' : 'Operador(a)'}</p>

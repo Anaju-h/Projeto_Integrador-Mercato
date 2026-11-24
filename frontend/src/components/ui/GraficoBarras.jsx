@@ -25,17 +25,17 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
     <div className="relative" onMouseLeave={() => setAtivo(null)}>
       <svg viewBox={`0 0 ${L} ${altura}`} className="h-auto w-full" role="img" aria-label={rotuloAcessivel}>
         <defs>
-          <linearGradient id="gb-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#CFE7ED" /><stop offset="1" stopColor="#E4F1F4" /></linearGradient>
-          <linearGradient id="gb-ativo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#0E7490" /><stop offset="1" stopColor="#2C93AC" /></linearGradient>
-          <linearGradient id="gb-hoje" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#9FCFDB" /><stop offset="1" stopColor="#CBE6EC" /></linearGradient>
+          <linearGradient id="gb-base" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#D6E3DE" /><stop offset="1" stopColor="#EBF1EE" /></linearGradient>
+          <linearGradient id="gb-ativo" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1F3D36" /><stop offset="1" stopColor="#2E5A50" /></linearGradient>
+          <linearGradient id="gb-hoje" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#B5CEC6" /><stop offset="1" stopColor="#D6E3DE" /></linearGradient>
         </defs>
         {eixo.map((v) => (
           <g key={v}>
-            <line x1="10" x2={L - 30} y1={y(v)} y2={y(v)} stroke="#EEF2F4" />
-            <text x={L - 4} y={y(v) + 4} textAnchor="end" fontSize="10.5" fill="#9AABB4">{formatarEixo(v)}</text>
+            <line x1="10" x2={L - 30} y1={y(v)} y2={y(v)} stroke="#EFEBE3" />
+            <text x={L - 4} y={y(v) + 4} textAnchor="end" fontSize="10.5" fill="#9AA39E">{formatarEixo(v)}</text>
           </g>
         ))}
-        {ativo != null && <line x1={x(ativo) + larg / 2} x2={x(ativo) + larg / 2} y1="10" y2={base} stroke="#0E7490" strokeDasharray="3 3" opacity=".35" />}
+        {ativo != null && <line x1={x(ativo) + larg / 2} x2={x(ativo) + larg / 2} y1="10" y2={base} stroke="#1F3D36" strokeDasharray="3 3" opacity=".35" />}
         {pontos.map((p, i) => (
           <g key={p.rotulo + i}>
             <rect
@@ -44,14 +44,14 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
               style={{ transition: 'y .35s ease, height .35s ease, fill .15s' }}
             />
             {mostrarRotulo(i) && (
-              <text x={x(i) + larg / 2} y={altura - 9} textAnchor="middle" fontSize="12" fill={ativo === i ? '#0B2530' : '#7A8E98'} fontWeight={ativo === i ? 600 : 400}>
+              <text x={x(i) + larg / 2} y={altura - 9} textAnchor="middle" fontSize="12" fill={ativo === i ? '#1C2B27' : '#7B8882'} fontWeight={ativo === i ? 600 : 400}>
                 {p.rotulo}
               </text>
             )}
           </g>
         ))}
-        {pts && <polyline points={pts} fill="none" stroke="#0B3443" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" />}
-        {ativo != null && linha?.[ativo] != null && <circle cx={x(ativo) + larg / 2} cy={y(linha[ativo])} r="4.5" fill="#fff" stroke="#0B3443" strokeWidth="2" />}
+        {pts && <polyline points={pts} fill="none" stroke="#4A1823" strokeWidth="2" strokeDasharray="5 4" strokeLinecap="round" />}
+        {ativo != null && linha?.[ativo] != null && <circle cx={x(ativo) + larg / 2} cy={y(linha[ativo])} r="4.5" fill="#fff" stroke="#4A1823" strokeWidth="2" />}
       </svg>
 
       {/* Áreas de interação (uma por barra) */}
@@ -60,7 +60,7 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
           <button
             key={p.rotulo + i}
             type="button"
-            className="h-full flex-1 rounded-md focus-visible:bg-petroleo/5"
+            className="h-full flex-1 rounded-md focus-visible:bg-garrafa/5"
             aria-label={`${p.rotulo}: ${p.valorTexto ?? p.valor}`}
             onMouseEnter={() => setAtivo(i)}
             onFocus={() => setAtivo(i)}
@@ -73,7 +73,7 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
       {/* Cartão de detalhe: abre ao lado da barra, sem cobrir as vizinhas */}
       {ativo != null && detalhe && (
         <div
-          className="pointer-events-none absolute z-10 w-[200px] animate-surgir rounded-xl bg-tinta px-3.5 py-3 text-xs text-white shadow-[0_12px_28px_rgba(11,37,48,.22)]"
+          className="pointer-events-none absolute z-10 w-[200px] animate-surgir rounded-xl bg-tinta px-3.5 py-3 text-xs text-white shadow-[0_12px_28px_rgba(28,43,39,.22)]"
           style={{
             top: `${(y(pontos[ativo].valor) / altura) * 100}%`,
             ...(x(ativo) > L / 2

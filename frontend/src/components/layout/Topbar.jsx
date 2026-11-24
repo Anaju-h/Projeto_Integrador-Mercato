@@ -21,7 +21,7 @@ export default function Topbar({ onAbrirMenu }) {
   }, []);
 
   return (
-    <header className="sticky top-4 z-20 flex h-[60px] items-center gap-3 rounded-[18px] border border-borda/90 bg-white/75 pl-4 pr-2.5 shadow-[0_1px_2px_rgba(11,37,48,.03)] backdrop-blur-md">
+    <header className="sticky top-4 z-20 flex h-[60px] items-center gap-3 rounded-[18px] border border-borda/90 bg-white/75 pl-4 pr-2.5 shadow-[0_1px_2px_rgba(40,30,20,.03)] backdrop-blur-md">
       <button type="button" onClick={onAbrirMenu} aria-label="Abrir menu" className="rounded p-1.5 text-apoio lg:hidden"><Menu size={20} /></button>
 
       <nav aria-label="Você está em" className="hidden items-center gap-1 text-[13px] text-apoio-claro sm:flex">
@@ -30,8 +30,8 @@ export default function Topbar({ onAbrirMenu }) {
         <span className="font-semibold text-tinta">{rotulo}</span>
       </nav>
 
-      <label className="group ml-0 flex h-10 w-full max-w-[400px] cursor-text items-center gap-2.5 rounded-[12px] bg-[#EEF3F5] px-3.5 text-apoio-claro transition-all duration-200 focus-within:bg-white focus-within:shadow-[0_0_0_1px_#D5E0E6,0_4px_14px_rgba(11,37,48,.06)] hover:bg-[#E8EEF1] focus-within:hover:bg-white sm:ml-6">
-        <Search size={16} className="flex-none transition-colors group-focus-within:text-petroleo" />
+      <label className="group ml-0 flex h-10 w-full max-w-[400px] cursor-text items-center gap-2.5 rounded-[12px] bg-[#F1EEE7] px-3.5 text-apoio-claro transition-all duration-200 focus-within:bg-white focus-within:shadow-[0_0_0_1px_#D6D0C2,0_4px_14px_rgba(40,30,20,.06)] hover:bg-[#ECE8DF] focus-within:hover:bg-white sm:ml-6">
+        <Search size={16} className="flex-none transition-colors group-focus-within:text-cobre" />
         <input
           ref={busca}
           type="search"

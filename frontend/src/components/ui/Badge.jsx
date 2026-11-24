@@ -3,11 +3,12 @@ const TONS = {
   sucesso: 'bg-sucesso-suave text-sucesso',
   aviso: 'bg-aviso-suave text-aviso',
   perigo: 'bg-erro-suave text-erro',
-  info: 'bg-petroleo-suave text-petroleo-escuro',
-  neutro: 'bg-[#EEF2F4] text-apoio',
+  info: 'bg-garrafa-suave text-garrafa',
+  vinho: 'bg-vinho-suave text-vinho',
+  neutro: 'bg-[#EFEBE3] text-apoio',
   ia: 'border border-mel-borda bg-mel-suave text-mel-texto',
 };
-const COM_PONTO = ['sucesso', 'aviso', 'perigo', 'info'];
+const COM_PONTO = ['sucesso', 'aviso', 'perigo', 'info', 'vinho'];
 
 export default function Badge({ tom = 'neutro', children, pequeno = false }) {
   return (

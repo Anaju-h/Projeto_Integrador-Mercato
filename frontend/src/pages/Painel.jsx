@@ -52,11 +52,11 @@ function CardFaturamento({ serie }) {
     const comparacao = media[i] ? Math.round(((valores[i] - media[i]) / media[i]) * 100) : null;
     return (
       <>
-        <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-[#9FC3CE]">{rotuloLongo(d.data)}</p>
-        <p className="my-1 font-titulo text-[19px] font-semibold tabular-nums">
+        <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-vinho-claro">{rotuloLongo(d.data)}</p>
+        <p className="numero my-1 text-[19px]">
           {metrica === 'reais' ? formatarMoeda(d.faturamento) : `${d.vendas} vendas`}
         </p>
-        <div className="flex justify-between text-[#CFE0E6]">
+        <div className="flex justify-between text-white/80">
           <span>{metrica === 'reais' ? `${d.vendas} vendas` : formatarMoeda(d.faturamento)}</span>
           <span>ticket {formatarMoeda(d.faturamento / d.vendas)}</span>
         </div>
@@ -82,8 +82,8 @@ function CardFaturamento({ serie }) {
         </div>
       </div>
       <div className="mb-1 mt-3 flex gap-4 text-xs text-apoio">
-        <span className="flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-petroleo" />{metrica === 'reais' ? 'Faturamento' : 'Vendas'}</span>
-        <span className="flex items-center gap-1.5"><i className="inline-block w-3.5 border-t-2 border-dashed border-marinho" />Média móvel (3 dias)</span>
+        <span className="flex items-center gap-1.5"><i className="inline-block h-2.5 w-2.5 rounded-sm bg-garrafa" />{metrica === 'reais' ? 'Faturamento' : 'Vendas'}</span>
+        <span className="flex items-center gap-1.5"><i className="inline-block w-3.5 border-t-2 border-dashed border-vinho" />Média móvel (3 dias)</span>
       </div>
       <GraficoBarras
         pontos={pontos}
@@ -109,7 +109,7 @@ function CardInteligencia({ alertas }) {
       </div>
       {alertas.length === 0 && <p className="py-6 text-center text-sm text-apoio">Nenhum alerta no momento. Tudo em ordem!</p>}
       {alertas.slice(0, 3).map((a) => (
-        <Link key={a.id} to={`/alertas#${a.id}`} className="group flex items-center gap-3 rounded-[13px] border border-[#F1ECD6] bg-white px-3 py-2.5 transition hover:border-[#EBDDA0] hover:shadow-suave">
+        <Link key={a.id} to={`/alertas#${a.id}`} className="group flex items-center gap-3 rounded-[13px] border border-[#F1EADB] bg-white px-3 py-2.5 transition hover:border-mel-borda hover:shadow-suave">
           <div className="min-w-0 flex-1">
             <Badge tom="ia" pequeno>{NOME_ALERTA[a.tipo].toUpperCase()}</Badge>
             <p className="mt-1 font-semibold">{a.titulo}</p>
@@ -145,13 +145,13 @@ export default function Painel() {
           <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Indicadores">
             <Kpi rotulo="Faturamento" valor={d.faturamento} formatar={formatarMoedaInteira} icone={BarChart3}
               selo={<Variacao valor={d.faturamentoVariacao} />} detalhe="vs. período anterior" para="/relatorios" />
-            <Kpi rotulo="Despesas" valor={d.despesas} formatar={formatarMoedaInteira} icone={Wallet} tom="marinho"
+            <Kpi rotulo="Despesas" valor={d.despesas} formatar={formatarMoedaInteira} icone={Wallet} tom="cobre"
               selo={<Badge>{d.lancamentosDespesa}</Badge>} detalhe="lançamentos" para="/despesas" />
             <Kpi rotulo="Vendas" valor={d.vendas} formatar={formatarNumero} icone={ShoppingCart}
               selo={<Variacao valor={d.vendasVariacao} />} detalhe={`ticket ${formatarMoeda(d.ticketMedio)}`} para="/vendas" />
             <Kpi rotulo="Abaixo do mínimo" valor={`${d.abaixoDoMinimo.length} ${d.abaixoDoMinimo.length === 1 ? 'item' : 'itens'}`}
               icone={AlertTriangle} tom="perigo" selo={d.abaixoDoMinimo.length > 0 && <Badge tom="perigo">atenção</Badge>}
-              detalhe={d.abaixoDoMinimo.map((p) => p.descricao.split(' ')[0]).join(', ') || 'Tudo em ordem'} para="/produtos" />
+              detalhe={d.abaixoDoMinimo.map((p) => p.descricao.split(' ').slice(0, 2).join(' ')).join(', ') || 'Tudo em ordem'} para="/produtos" />
           </section>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_1fr]">
@@ -178,13 +178,13 @@ export default function Painel() {
                       <td className="text-right font-semibold">{formatarMoeda(p.valor)}</td>
                       <td>
                         <div className="flex items-center gap-2.5">
-                          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#EDF2F4]">
-                            <div className="h-full rounded-full bg-petroleo" style={{ width: `${Math.min(p.percentual * 3.5, 100)}%` }} />
+                          <div className="h-1.5 w-24 overflow-hidden rounded-full bg-[#EFEBE3]">
+                            <div className="h-full rounded-full bg-garrafa" style={{ width: `${Math.min(p.percentual * 3.5, 100)}%` }} />
                           </div>
                           <span className="text-xs text-apoio">{p.percentual.toLocaleString('pt-BR')}%</span>
                         </div>
                       </td>
-                      <td><Badge tom={p.classe === 'A' ? 'info' : 'sucesso'}>{p.classe}</Badge></td>
+                      <td><Badge tom={p.classe === 'A' ? 'vinho' : 'info'}>{p.classe}</Badge></td>
                     </tr>
                   ))}
                 </tbody>
