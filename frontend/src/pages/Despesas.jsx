@@ -141,7 +141,7 @@ export default function Despesas() {
         <Kpi rotulo="Lançamentos" valor={d ? itens.length : '—'} formatar={formatarNumero} icone={ReceiptText} detalhe={d && itens.length ? `Média de ${formatarMoeda(total / itens.length)}` : ''} />
         <Kpi rotulo="Maior categoria" valor={d ? (maior?.categoria || '—') : '—'} icone={Layers} detalhe={maior ? `${formatarMoeda(maior.valor)} · ${Math.round((maior.valor / (total || 1)) * 100)}% do mês` : ''} />
         <Kpi rotulo="Fora do padrão" valor={d ? foraDoPadrao.size : '—'} formatar={formatarNumero} icone={TrendingUp} tom={foraDoPadrao.size ? 'aviso' : 'garrafa'}
-          detalhe={foraDoPadrao.size ? 'Categorias acima da média' : 'Tudo dentro da média'} para="/alertas" />
+          detalhe={!d ? '' : foraDoPadrao.size ? 'Categorias acima da média' : 'Tudo dentro da média'} para="/alertas" />
       </div>
 
       {despesas.erro && !d ? (
