@@ -99,6 +99,7 @@ export default function FormularioProduto({ aberto, produto, categorias, fornece
           <span className="rotulo">Tipo</span>
           <Chips rotulo="Tipo" valor={form.tipo} onChange={(tipo) => setForm((f) => ({ ...f, tipo }))}
             opcoes={[{ valor: 'FISICO', rotulo: 'Produto (tem estoque)' }, { valor: 'SERVICO', rotulo: 'Serviço' }]} />
+          {erros.tipo && <p className="mt-1 text-sm text-erro">{erros.tipo}</p>}
         </div>
         <div className="grid grid-cols-[120px_1fr] gap-3">
           <Campo id="codigo" rotulo="Código" obrigatorio erro={erros.codigo} value={form.codigo} onChange={mudar('codigo')} maxLength={20} autoComplete="off" />
