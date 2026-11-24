@@ -15,19 +15,12 @@ import { useAuth } from '../contexts/AuthContext.jsx';
 import { useAviso } from '../contexts/AvisoContext.jsx';
 import { useApi } from '../hooks.js';
 import { api } from '../services/api.js';
+import { situacaoEstoque } from '../utils/estoque.js';
 import { semAcento as sem } from '../utils/texto.js';
 import { formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
 import FormularioProduto from './produtos/FormularioProduto.jsx';
 import GerenciarCategorias from '../components/cadastro/GerenciarCategorias.jsx';
 import MovimentarEstoque from './produtos/MovimentarEstoque.jsx';
-
-/** Situação do estoque de um produto (serviços não têm estoque). */
-export function situacaoEstoque(p) {
-  if (p.tipo === 'SERVICO') return 'SERVICO';
-  if (p.estoqueAtual <= 0) return 'ESGOTADO';
-  if (p.estoqueAtual <= p.estoqueMinimo) return 'BAIXO';
-  return 'NORMAL';
-}
 
 const SITUACOES = {
   NORMAL: { rotulo: 'Normal', tom: 'sucesso' },
@@ -66,7 +59,7 @@ export default function Produtos() {
   const [params, setParams] = useSearchParams();
   const situacao = params.get('situacao') || '';
   const [categoria, setCategoria] = useState('');
-  const [busca, setBusca] = useState('');
+  const [busca, setBusca] = useState(() => params.get('busca') || '');
 
   const produtos = useApi('/produtos');
   const categorias = useApi('/categorias');

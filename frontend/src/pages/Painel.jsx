@@ -9,7 +9,9 @@ import GraficoBarras from '../components/ui/GraficoBarras.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
 import EstadoVazio from '../components/ui/EstadoVazio.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
+import { useAlertas } from '../contexts/AlertasContext.jsx';
 import { useApi } from '../hooks.js';
+import { tipoAlerta } from '../utils/alertas.js';
 import { formatarCompacto, formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
 import { intervaloDoPeriodo, mediaMovel, rotuloCurto, rotuloLongo, saudacao, textoDoPeriodo } from '../utils/periodo.js';
 
@@ -19,13 +21,6 @@ const PERIODOS = [
   { valor: 'mes', rotulo: 'Mês' },
   { valor: 'personalizado', rotulo: 'Personalizado', icone: CalendarDays },
 ];
-
-export const NOME_ALERTA = {
-  REPOSICAO: 'Reposição',
-  RISCO_RUPTURA: 'Risco de ruptura',
-  DESPESA_FORA_PADRAO: 'Despesa fora do padrão',
-  CURVA_ABC: 'Curva ABC',
-};
 
 const Variacao = ({ valor }) => (valor == null ? null : (
   <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${valor >= 0 ? 'bg-sucesso-suave text-sucesso' : 'bg-erro-suave text-erro'}`}>
@@ -97,21 +92,23 @@ function CardFaturamento({ serie }) {
   );
 }
 
-function CardInteligencia({ alertas }) {
+function CardAlertas() {
+  const { lista: alertas, erro, dados } = useAlertas();
   return (
     <section className="card-ia flex flex-col gap-2.5">
       <div className="flex items-center justify-between">
         <h2 className="flex items-center gap-2.5 text-[15px]">
           <span className="flex h-[30px] w-[30px] items-center justify-center rounded-[10px] bg-mel-suave text-mel-icone"><Sparkles size={16} /></span>
-          Inteligência
+          Alertas
         </h2>
-        <Link to="/alertas" className="link">Ver todos <ArrowRight size={14} /></Link>
+        <Link to="/alertas" className="link">{alertas.length > 3 ? `Ver todos (${alertas.length})` : 'Ver todos'} <ArrowRight size={14} /></Link>
       </div>
-      {alertas.length === 0 && <p className="py-6 text-center text-sm text-apoio">Nenhum alerta no momento.</p>}
+      {erro && !dados && <p className="py-6 text-center text-sm text-apoio">Alertas indisponíveis no momento.</p>}
+      {dados && alertas.length === 0 && <p className="py-6 text-center text-sm text-apoio">Nenhum alerta no momento.</p>}
       {alertas.slice(0, 3).map((a) => (
-        <Link key={a.id} to={`/alertas#${a.id}`} className="group flex items-center gap-3 rounded-[13px] border border-[#F1EADB] bg-white px-3 py-2.5 transition hover:border-mel-borda hover:shadow-suave">
+        <Link key={a.id} to={`/alertas?alerta=${a.id}`} className="group flex items-center gap-3 rounded-[13px] border border-[#F1EADB] bg-white px-3 py-2.5 transition hover:border-mel-borda hover:shadow-suave">
           <div className="min-w-0 flex-1">
-            <Badge tom="ia" pequeno>{(NOME_ALERTA[a.tipo] || a.tipo).toUpperCase()}</Badge>
+            <Badge tom="ia" pequeno>{tipoAlerta(a.tipo).rotulo.toUpperCase()}</Badge>
             <p className="mt-1 font-semibold">{a.titulo}</p>
             <p className="truncate text-xs text-apoio">{a.dadosEntrada}</p>
           </div>
@@ -127,7 +124,6 @@ export default function Painel() {
   const [periodo, setPeriodo] = useState('mes');
   const intervalo = useMemo(() => intervaloDoPeriodo(periodo === 'personalizado' ? 'mes' : periodo), [periodo]);
   const painel = useApi(`/painel?inicio=${intervalo.inicio}&fim=${intervalo.fim}`);
-  const alertas = useApi('/alertas');
   const d = painel.dados;
   const primeiroNome = usuario?.nome?.split(' ')[0];
 
@@ -156,7 +152,7 @@ export default function Painel() {
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_1fr]">
             <CardFaturamento serie={d.serieDiaria} />
-            <CardInteligencia alertas={alertas.dados || []} />
+            <CardAlertas />
           </div>
 
           <section className="card overflow-hidden p-0">

@@ -57,15 +57,50 @@ Toda resposta de erro (4xx/5xx) deve ter o formato do `ErroResposta`:
 }
 ```
 
-### `GET /alertas`
+### Alertas
 
-Alertas inteligentes ativos (também alimentam o contador do menu).
+Ficam na tabela `alerta`, gerados pelo `MotorDeAlertas` (RN07). O front mostra os alertas em três
+lugares que dividem os mesmos dados: o **sino** do topo (atualiza a cada 2 minutos), o card
+**Alertas** do Painel e a tela **Alertas**.
+
+#### `GET /alertas` e `GET /alertas?status=RESOLVIDO`
+
+Sem parâmetro: os **pendentes** (status `ATIVO` ou `VISTO`). Com `status=RESOLVIDO`: o histórico
+dos resolvidos (pode limitar aos últimos 90 dias). O OPERADOR só recebe os alertas de estoque
+(`REPOSICAO` e `RISCO_RUPTURA`).
 
 ```json
-[ { "id": 1, "tipo": "REPOSICAO", "titulo": "Repor azeite extravirgem", "dadosEntrada": "Estoque 2 · mínimo 6 · vende 1,4/dia" } ]
+[
+  {
+    "id": 12, "tipo": "RISCO_RUPTURA", "status": "ATIVO",
+    "titulo": "Azeite extravirgem 500 ml pode acabar em 2 dias",
+    "dadosEntrada": "Estoque atual: 3 un.\nMédia de vendas (7 dias): 1,4 un./dia",
+    "regra": "Dias até acabar = estoque ÷ média diária. Alerta se for menor que 3 dias (RUPTURA_DIAS_LIMITE).",
+    "resultado": "Estoque dura cerca de 2 dias. Comprar 10 un. cobre os próximos 7 dias.",
+    "referenciaTipo": "PRODUTO", "referenciaId": 7, "referenciaNome": "Azeite extravirgem 500 ml",
+    "criadoEm": "2026-11-24T07:30:00"
+  }
+]
 ```
 
-`tipo`: `REPOSICAO` · `RISCO_RUPTURA` · `DESPESA_FORA_PADRAO` · `CURVA_ABC`.
+- `status`: `ATIVO` (novo, ainda não aberto), `VISTO` (já aberto) ou `RESOLVIDO`.
+- `tipo`: `RISCO_RUPTURA` · `REPOSICAO` · `DESPESA_FORA_PADRAO` · `CURVA_ABC`.
+- `dadosEntrada`, `regra` e `resultado` são a **justificativa** do alerta (RF10). A tela mostra os três
+  em sequência ("O que o sistema leu → Regra aplicada → Conclusão"); `\n` vira quebra de linha.
+  Escrever em português, com os números reais usados no cálculo.
+- `referenciaTipo`: `PRODUTO`, `DESPESA` ou `PERIODO`. `referenciaNome` é opcional: quando vem num
+  alerta de produto, o botão "Ver produto" abre a tela de produtos já buscando por esse nome.
+- O front ordena: novos primeiro, depois ruptura → reposição/despesa → curva ABC, depois os mais recentes.
+
+#### `PATCH /alertas/status` → `204`
+
+```json
+{ "ids": [12, 15], "status": "VISTO" }
+```
+
+Muda vários de uma vez. Usado ao abrir um alerta (`VISTO`), em "Marcar todos como vistos" (`VISTO`),
+em "Marcar como resolvido" (`RESOLVIDO`) e em "Reabrir" (`VISTO`).
+Se o motor recalcular e a condição continuar valendo depois de resolvido, ele pode criar um alerta novo.
 
 ---
 
@@ -313,6 +348,60 @@ Mesmo formato das categorias de produto, na rota `/categorias-despesa`:
 | `POST /categorias-despesa` | `{ "nome": "Embalagens" }` | `201` com a categoria |
 | `PUT /categorias-despesa/{id}` | `{ "nome": "Embalagens e sacolas" }` | `200` com a categoria |
 | `PATCH /categorias-despesa/{id}/inativar` | – | `204` |
+
+---
+
+## Relatórios
+
+Só ADMINISTRADOR. Todos recebem `inicio` e `fim` (`AAAA-MM-DD`, inclusive). Vendas canceladas
+ficam de fora de todos os valores, exceto a coluna `canceladas`. O front monta a tabela, os
+totais, o CSV e a impressão a partir destas respostas.
+
+### `GET /relatorios/vendas?inicio=&fim=&agrupamento=DIA|SEMANA|MES`
+
+```json
+{
+  "linhas": [ { "periodo": "2026-11-23", "vendas": 11, "faturamento": 812.4, "descontos": 12.0, "canceladas": 1 } ],
+  "porFormaPagamento": [ { "formaPagamento": "PIX", "vendas": 120, "valor": 9800.0 } ]
+}
+```
+
+- `periodo`: `DIA` → a data; `SEMANA` → a data da segunda-feira da semana; `MES` → `"2026-11"`.
+- Em ordem cronológica. Períodos sem venda podem ser omitidos.
+
+### `GET /relatorios/curva-abc?inicio=&fim=`
+
+Resultado da `sp_curva_abc`, do mais vendido para o menos vendido (em valor).
+
+```json
+[ { "produtoId": 3, "codigo": "1042", "descricao": "Queijo Canastra (kg)", "categoria": "Frios e queijos",
+    "quantidade": 48, "valor": 3360.0, "percentual": 18.2, "acumulado": 18.2, "classe": "A" } ]
+```
+
+`classe` segue `ABC_LIMITE_A` (80) e `ABC_LIMITE_B` (95) da tabela `parametro`.
+
+### `GET /relatorios/despesas?inicio=&fim=`
+
+```json
+[ { "categoria": "Energia", "lancamentos": 2, "total": 1284.6, "percentual": 21.5 } ]
+```
+
+`percentual` = participação da categoria no total de despesas do período.
+
+### `GET /relatorios/resultado?inicio=&fim=`
+
+Uma linha por mês do intervalo, em ordem cronológica.
+
+```json
+[ { "mes": "2026-11", "faturamento": 18450.9, "custoMercadoria": 10230.0, "despesas": 6230.0 } ]
+```
+
+- `custoMercadoria`: soma de `quantidade × preco_custo` dos itens vendidos no mês.
+- O front calcula resultado (`faturamento − custoMercadoria − despesas`) e margem.
+
+### Posição do estoque
+
+Não tem rota própria: usa o `GET /produtos` (só os do tipo `FISICO`).
 
 ---
 

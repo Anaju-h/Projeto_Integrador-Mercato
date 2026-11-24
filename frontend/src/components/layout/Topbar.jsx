@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Bell, ChevronRight, Menu, Plus, Search } from 'lucide-react';
+import { ChevronRight, Menu, Plus, Search } from 'lucide-react';
+import SinoAlertas from './SinoAlertas.jsx';
 import { localizar } from './navegacao.js';
 
 /** Barra do topo flutuante e translúcida. Ctrl/⌘ + K foca a busca. */
@@ -42,10 +43,7 @@ export default function Topbar({ onAbrirMenu }) {
       </label>
 
       <div className="flex-1" />
-      <Link to="/alertas" aria-label="Alertas" className="relative flex h-[38px] w-[38px] items-center justify-center rounded-[11px] border border-borda bg-white text-apoio transition hover:text-tinta">
-        <Bell size={18} />
-        <span className="absolute right-[9px] top-2 h-[7px] w-[7px] rounded-full bg-mel ring-2 ring-white" />
-      </Link>
+      <SinoAlertas />
       <Link to="/vendas/nova" className="btn"><Plus size={16} strokeWidth={2.4} /><span className="hidden sm:inline">Nova venda</span></Link>
     </header>
   );

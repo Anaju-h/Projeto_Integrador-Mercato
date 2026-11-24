@@ -2,7 +2,6 @@ import { NavLink } from 'react-router-dom';
 import { LogOut, X } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
 import { AUTENTICACAO_ATIVA, useAuth } from '../../contexts/AuthContext.jsx';
-import { useApi } from '../../hooks.js';
 import { GRUPOS } from './navegacao.js';
 
 const classeItem = ({ isActive }) =>
@@ -15,8 +14,6 @@ const classeItem = ({ isActive }) =>
 /** Menu flutuante: fixo à esquerda no desktop, gaveta no celular (`aberto`). */
 export default function Sidebar({ aberto, onFechar }) {
   const { usuario, ehAdmin, sair } = useAuth();
-  const alertas = useApi('/alertas');
-  const contadores = { alertas: alertas.dados?.length || 0 };
   const iniciais = usuario?.nome?.split(' ').map((p) => p[0]).slice(0, 2).join('');
 
   return (
@@ -42,15 +39,10 @@ export default function Sidebar({ aberto, onFechar }) {
               <div key={g.titulo}>
                 <p className="px-3 pb-1.5 pt-3.5 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-apoio-claro">{g.titulo}</p>
                 <div className="flex flex-col gap-0.5">
-                  {itens.map(({ para, rotulo, icone: Icone, contador }) => (
+                  {itens.map(({ para, rotulo, icone: Icone }) => (
                     <NavLink key={para} to={para} className={classeItem} onClick={onFechar}>
                       <Icone size={18} />
                       {rotulo}
-                      {contador && contadores[contador] > 0 && (
-                        <span className="ml-auto flex h-5 min-w-5 items-center justify-center rounded-full border border-mel-borda bg-mel-suave px-1.5 text-[11px] font-bold text-mel-texto">
-                          {contadores[contador]}
-                        </span>
-                      )}
                     </NavLink>
                   ))}
                 </div>

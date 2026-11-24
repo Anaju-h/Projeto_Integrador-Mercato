@@ -47,3 +47,17 @@
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+/* Impressão (Relatórios → Imprimir): só o conteúdo do relatório, em fundo branco */
+.so-impressao { display: none; }
+@media print {
+  @page { margin: 14mm; }
+  body { background: #fff; }
+  aside, header, .nao-imprimir { display: none !important; }
+  .so-impressao { display: block; }
+  .lg\:pl-\[280px\] { padding-left: 0 !important; }
+  main { padding: 0 !important; animation: none !important; }
+  .card { box-shadow: none !important; border-color: #D6D0C2 !important; }
+  .tabela td, .tabela th { padding: 6px 8px; }
+  tr { break-inside: avoid; }
+}
