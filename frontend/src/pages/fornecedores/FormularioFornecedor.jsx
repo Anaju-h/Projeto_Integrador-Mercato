@@ -39,7 +39,7 @@ export default function FormularioFornecedor({ aberto, fornecedor, onFechar, onS
     const encontrados = {};
     if (form.razaoSocial.trim().length < 3) encontrados.razaoSocial = 'Informe a razão social ou nome do fornecedor.';
     if (!somenteDigitos(form.cnpj)) encontrados.cnpj = 'Informe o CNPJ.';
-    else if (!cnpjValido(form.cnpj)) encontrados.cnpj = 'CNPJ inválido. Confira os números.';
+    else if (somenteDigitos(form.cnpj) !== fornecedor?.cnpj && !cnpjValido(form.cnpj)) encontrados.cnpj = 'CNPJ inválido. Confira os números.';
     const tel = somenteDigitos(form.telefone);
     if (tel && (tel.length < 10 || tel.length > 11)) encontrados.telefone = 'Telefone com DDD: 10 ou 11 dígitos.';
     if (form.email && !emailValido(form.email)) encontrados.email = 'E-mail inválido.';
