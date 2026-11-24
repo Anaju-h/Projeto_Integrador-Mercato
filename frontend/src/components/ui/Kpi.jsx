@@ -1,25 +1,36 @@
-/**
- * Card de indicador. variante: 'padrao' | 'escuro' (destaque principal) | 'perigo' (atenção).
- */
-const ESTILOS = {
-  padrao: 'border-borda bg-white',
-  escuro: 'border-marinho bg-marinho text-white',
-  perigo: 'border-red-200 bg-red-50 text-red-900',
+import { Link } from 'react-router-dom';
+import { useContagem } from '../../hooks.js';
+
+/** Tons da pastilha do ícone. */
+const TONS = {
+  petroleo: 'bg-petroleo-suave text-petroleo',
+  marinho: 'bg-marinho-suave text-marinho',
+  perigo: 'bg-erro-suave text-erro',
+  aviso: 'bg-aviso-suave text-aviso',
 };
 
-export default function Kpi({ rotulo, valor, detalhe, icone: Icone, variante = 'padrao', corDetalhe }) {
-  const escuro = variante === 'escuro';
-  return (
-    <div className={`flex flex-col gap-1.5 rounded-card border p-5 ${ESTILOS[variante]}`}>
-      <span className={`flex items-center gap-2 text-sm font-medium ${escuro ? 'text-cyan-100/80' : variante === 'perigo' ? '' : 'text-apoio'}`}>
-        {Icone && <Icone size={16} />}{rotulo}
-      </span>
-      <span className="font-titulo text-[26px] font-bold leading-tight">{valor}</span>
-      {detalhe && (
-        <span className={`text-xs font-semibold ${corDetalhe || (escuro ? 'text-green-300' : variante === 'perigo' ? '' : 'text-apoio')}`}>
-          {detalhe}
-        </span>
-      )}
-    </div>
+/**
+ * Card de indicador: ícone em pastilha, número que "conta" ao carregar, selo de variação
+ *. Com `para`, o card inteiro vira link para o detalhe.
+ */
+export default function Kpi({ rotulo, valor, formatar = (v) => v, icone: Icone, tom = 'petroleo', selo, detalhe, para }) {
+  const animado = useContagem(typeof valor === 'number' ? valor : 0);
+  const exibido = typeof valor === 'number' ? formatar(animado) : valor;
+  const conteudo = (
+    <>
+      <div className="flex items-center justify-between text-[13px] font-medium text-apoio">
+        {rotulo}
+        {Icone && <span className={`flex h-[34px] w-[34px] items-center justify-center rounded-[10px] ${TONS[tom]}`}><Icone size={17} /></span>}
+      </div>
+      <span className="font-titulo text-[25px] font-semibold tabular-nums tracking-[-0.02em]">{exibido}</span>
+      <div className="flex items-center gap-2">
+        {selo}
+        {detalhe && <span className="truncate text-xs text-apoio-claro">{detalhe}</span>}
+      </div>
+    </>
   );
+  const classe = 'card relative flex flex-col gap-2.5';
+  return para
+    ? <Link to={para} className={`${classe} card-interativo`}>{conteudo}</Link>
+    : <div className={classe}>{conteudo}</div>;
 }

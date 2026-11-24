@@ -1,13 +1,19 @@
+import { Hammer } from 'lucide-react';
+import CabecalhoPagina from './CabecalhoPagina.jsx';
+
 /** Placeholder das páginas ainda não implementadas. Remova ao implementar a tela. */
-export default function EmConstrucao({ titulo, descricao, issue }) {
+export default function EmConstrucao({ eyebrow, titulo, descricao }) {
   return (
-    <div className="flex flex-col gap-4">
-      <h1 className="titulo-pagina">{titulo}</h1>
-      <div className="card text-apoio">
-        <p>{descricao}</p>
-        {issue && <p className="mt-2 text-sm">Tarefa: {issue}</p>}
-        <p className="mt-2 text-sm">Protótipo em <code>docs/identidade-visual/telas/</code>.</p>
+    <>
+      <CabecalhoPagina eyebrow={eyebrow} titulo={titulo} />
+      <div className="card flex items-center gap-4">
+        <span className="flex h-11 w-11 flex-none items-center justify-center rounded-[12px] bg-fundo text-apoio"><Hammer size={20} /></span>
+        <div>
+          <p className="font-semibold">Tela em construção</p>
+          <p className="mt-0.5 text-apoio">{descricao}</p>
+          <p className="mt-1 text-xs text-apoio-claro">Protótipo em docs/identidade-visual</p>
+        </div>
       </div>
-    </div>
+    </>
   );
 }

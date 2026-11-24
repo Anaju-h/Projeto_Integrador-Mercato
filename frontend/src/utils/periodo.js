@@ -1,5 +1,6 @@
 /** Converte a opção de período do painel em datas ISO (AAAA-MM-DD). */
-const iso = (d) => d.toISOString().slice(0, 10);
+/** Data local em AAAA-MM-DD (toISOString usaria UTC e viraria o dia à noite). */
+export const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 
 export function intervaloDoPeriodo(periodo, hoje = new Date()) {
   const fim = new Date(hoje);
@@ -9,24 +10,35 @@ export function intervaloDoPeriodo(periodo, hoje = new Date()) {
   return { inicio: iso(inicio), fim: iso(fim) };
 }
 
+const br = (s) => s.split('-').reverse().slice(0, 2).join('/');
+
 export function textoDoPeriodo({ inicio, fim }) {
-  const br = (s) => s.split('-').reverse().join('/');
   return inicio === fim ? `Hoje, ${br(fim)}` : `${br(inicio)} a ${br(fim)}`;
 }
 
-/** Rótulos dos últimos N dias terminando em "Hoje" (ex.: Qui, Sex, …, Hoje). */
-export function rotulosUltimosDias(n, hoje = new Date()) {
-  const dias = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
-  return Array.from({ length: n }, (_, i) => {
-    if (i === n - 1) return 'Hoje';
-    const d = new Date(hoje);
-    d.setDate(d.getDate() - (n - 1 - i));
-    return dias[d.getDay()];
-  });
+const DIAS = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+const DIAS_LONGOS = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
+const data = (s) => new Date(`${s}T12:00:00`);
+
+/** "Seg 17" (eixo do gráfico) ou "Hoje". */
+export function rotuloCurto(s, ehHoje) {
+  if (ehHoje) return 'Hoje';
+  const d = data(s);
+  return `${DIAS[d.getDay()]} ${d.getDate()}`;
 }
+
+/** "Segunda, 17/11" (cartão de detalhe). */
+export const rotuloLongo = (s) => `${DIAS_LONGOS[data(s).getDay()]}, ${br(s)}`;
 
 /** Média móvel simples de `janela` pontos (null onde ainda não há pontos suficientes). */
 export function mediaMovel(valores, janela) {
   return valores.map((_, i) => (i < janela - 1 ? null
     : valores.slice(i - janela + 1, i + 1).reduce((s, v) => s + v, 0) / janela));
+}
+
+/** Saudação conforme a hora. */
+export function saudacao(hora = new Date().getHours()) {
+  if (hora < 12) return 'Bom dia';
+  if (hora < 18) return 'Boa tarde';
+  return 'Boa noite';
 }

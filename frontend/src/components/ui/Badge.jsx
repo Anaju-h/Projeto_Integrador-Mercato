@@ -1,16 +1,18 @@
-/** Selo de status. O tom "ia" (amarelo) é reservado aos alertas inteligentes. */
+/** Selo de status. O tom "ia" (amarelo) é exclusivo da parte inteligente. */
 const TONS = {
-  sucesso: 'bg-green-100 text-green-900',
-  aviso: 'bg-amber-100 text-amber-900',
-  perigo: 'bg-red-100 text-red-900',
-  info: 'bg-sky-100 text-marinho',
-  escuro: 'bg-marinho text-white',
-  ia: 'bg-mel text-marinho',
+  sucesso: 'bg-sucesso-suave text-sucesso',
+  aviso: 'bg-aviso-suave text-aviso',
+  perigo: 'bg-erro-suave text-erro',
+  info: 'bg-petroleo-suave text-petroleo-escuro',
+  neutro: 'bg-[#EEF2F4] text-apoio',
+  ia: 'border border-mel-borda bg-mel-suave text-mel-texto',
 };
+const COM_PONTO = ['sucesso', 'aviso', 'perigo', 'info'];
 
-export default function Badge({ tom = 'info', children }) {
+export default function Badge({ tom = 'neutro', children, pequeno = false }) {
   return (
-    <span className={`inline-block whitespace-nowrap rounded-full px-2.5 py-0.5 text-[11px] font-bold tracking-wide ${TONS[tom]}`}>
+    <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full font-semibold ${pequeno ? 'px-2 py-px text-[10px] tracking-wide' : 'px-2.5 py-0.5 text-[11px]'} ${TONS[tom]}`}>
+      {COM_PONTO.includes(tom) && <span className="h-1.5 w-1.5 rounded-full bg-current" aria-hidden="true" />}
       {children}
     </span>
   );

@@ -34,8 +34,8 @@ const rotas = {
     const abaixo = db.produtos.filter((p) => p.tipo === 'FISICO' && p.estoqueAtual <= p.estoqueMinimo);
     return ok({
       faturamento: 24860, faturamentoVariacao: 8, despesas: 15920, lancamentosDespesa: 32,
-      vendas: 712, ticketMedio: 34.92,
-      faturamentoDiario: db.faturamentoDiario,
+      vendas: 712, vendasVariacao: 5, ticketMedio: 34.92,
+      serieDiaria: db.serieDiaria(),
       maisVendidos: db.maisVendidos,
       abaixoDoMinimo: abaixo.map(({ id, descricao, estoqueAtual, estoqueMinimo }) => ({ id, descricao, estoqueAtual, estoqueMinimo })),
     });

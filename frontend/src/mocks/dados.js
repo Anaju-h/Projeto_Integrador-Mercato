@@ -3,7 +3,7 @@
  * Mesmo segmento e números do protótipo das telas (docs/identidade-visual/telas).
  */
 export const usuarios = [
-  { id: 1, nome: 'Marina Silva', email: 'admin@comercioagil.com.br', senha: 'admin123', perfil: 'ADMINISTRADOR', ativo: true },
+  { id: 1, nome: 'Ana Júlia', email: 'admin@comercioagil.com.br', senha: 'admin123', perfil: 'ADMINISTRADOR', ativo: true },
   { id: 2, nome: 'João Pereira', email: 'operador@comercioagil.com.br', senha: 'operador123', perfil: 'OPERADOR', ativo: true },
 ];
 
@@ -26,15 +26,35 @@ export const produtos = [
   { id: 8, codigo: '1008', descricao: 'Água mineral 500ml', tipo: 'FISICO', categoriaId: 1, precoVenda: 4, estoqueAtual: 60, estoqueMinimo: 24, ativo: true },
 ];
 
-/** Faturamento diário dos últimos 7 dias (o último é hoje). */
-export const faturamentoDiario = [820, 1100, 940, 1380, 1720, 2050, 1240];
+/**
+ * Série diária dos últimos 30 dias (o último item é hoje): faturamento (R$) e nº de vendas.
+ * Os 7 últimos dias batem com o protótipo das telas.
+ */
+const FATURAMENTO_30 = [
+  980, 1120, 860, 1240, 1410, 1630, 1050, 910, 1180, 1290, 1020, 1480, 1720, 1890,
+  1130, 970, 1210, 1350, 1060, 1530, 1810, 1960, 1170, 820, 1100, 940, 1380, 1720, 2050, 1240,
+];
+const VENDAS_30 = [
+  29, 33, 25, 35, 40, 46, 30, 27, 34, 37, 30, 42, 48, 53,
+  33, 28, 35, 39, 31, 44, 51, 55, 34, 24, 32, 28, 40, 48, 57, 38,
+];
+
+const isoLocal = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+
+export function serieDiaria(hoje = new Date()) {
+  return FATURAMENTO_30.map((faturamento, i) => {
+    const d = new Date(hoje);
+    d.setDate(d.getDate() - (FATURAMENTO_30.length - 1 - i));
+    return { data: isoLocal(d), faturamento, vendas: VENDAS_30[i] };
+  });
+}
 
 export const maisVendidos = [
-  { produtoId: 3, descricao: 'Pão de queijo (un.)', quantidade: 1240, valor: 5580, classe: 'A' },
-  { produtoId: 4, descricao: 'Cappuccino médio', quantidade: 398, valor: 4776, classe: 'A' },
-  { produtoId: 1, descricao: 'Café em grãos 500g', quantidade: 96, valor: 3734.4, classe: 'A' },
-  { produtoId: 5, descricao: 'Bolo de cenoura (fatia)', quantidade: 212, valor: 1908, classe: 'B' },
-  { produtoId: 7, descricao: 'Suco de laranja 300ml', quantidade: 184, valor: 1472, classe: 'B' },
+  { produtoId: 3, descricao: 'Pão de queijo (un.)', quantidade: 1240, valor: 5580, percentual: 22.4, classe: 'A' },
+  { produtoId: 4, descricao: 'Cappuccino médio', quantidade: 398, valor: 4776, percentual: 19.2, classe: 'A' },
+  { produtoId: 1, descricao: 'Café em grãos 500g', quantidade: 96, valor: 3734.4, percentual: 15.0, classe: 'A' },
+  { produtoId: 5, descricao: 'Bolo de cenoura (fatia)', quantidade: 212, valor: 1908, percentual: 7.7, classe: 'B' },
+  { produtoId: 7, descricao: 'Suco de laranja 300ml', quantidade: 184, valor: 1472, percentual: 5.9, classe: 'B' },
 ];
 
 export const alertas = [

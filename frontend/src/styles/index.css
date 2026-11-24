@@ -11,12 +11,38 @@
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-SemiBold.otf') format('opentype'); font-weight: 600; font-display: swap; }
 @font-face { font-family: 'Inter'; src: url('/fonts/Inter-Bold.otf') format('opentype'); font-weight: 700; font-display: swap; }
 
+@layer base {
+  body { @apply bg-fundo font-sans text-[14px] text-tinta antialiased; }
+  h1, h2, h3 { @apply font-titulo font-semibold tracking-[-0.02em]; }
+  :focus-visible { @apply outline-none ring-4 ring-petroleo/20; }
+  ::selection { @apply bg-petroleo-suave; }
+}
+
 @layer components {
-  .card { @apply rounded-card border border-borda bg-white p-5; }
-  .btn { @apply inline-flex items-center justify-center gap-2 rounded bg-petroleo px-4 py-2.5 text-sm font-semibold text-white hover:bg-marinho-claro disabled:opacity-60; }
-  .btn-escuro { @apply btn bg-marinho hover:bg-marinho-claro; }
-  .btn-contorno { @apply inline-flex items-center justify-center gap-2 rounded border border-slate-300 bg-white px-4 py-2.5 text-sm font-semibold text-marinho hover:bg-fundo; }
-  .campo { @apply w-full rounded border border-slate-300 bg-white px-3.5 py-2.5 text-sm outline-none focus:border-petroleo focus:ring-4 focus:ring-cyan-100; }
-  .rotulo { @apply mb-1.5 block text-sm font-semibold; }
-  .titulo-pagina { @apply font-titulo text-3xl font-bold; }
+  .card { @apply rounded-card border border-borda bg-white p-5 shadow-suave; }
+  .card-interativo { @apply transition duration-200 hover:-translate-y-0.5 hover:border-borda-forte hover:shadow-elevada; }
+  .card-ia { @apply rounded-card border border-mel-borda bg-gradient-to-b from-[#FFFDF4] to-white p-5 shadow-suave; }
+
+  .btn { @apply inline-flex h-[38px] items-center justify-center gap-2 rounded bg-marinho px-4 text-[13px] font-semibold text-white shadow-botao transition hover:bg-[#0F4357] disabled:opacity-60; }
+  .btn-acao { @apply btn bg-petroleo shadow-[0_4px_12px_rgba(14,116,144,.18)] hover:bg-petroleo-escuro; }
+  .btn-contorno { @apply inline-flex h-[38px] items-center justify-center gap-2 rounded border border-borda-forte bg-white px-4 text-[13px] font-semibold text-tinta transition hover:bg-fundo; }
+
+  .campo { @apply h-[42px] w-full rounded border border-borda-forte bg-white px-3.5 text-sm text-tinta outline-none transition placeholder:text-apoio-claro focus:border-petroleo focus:ring-4 focus:ring-petroleo/15; }
+  .rotulo { @apply mb-1.5 block text-[12.5px] font-semibold; }
+
+  .eyebrow { @apply mb-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-petroleo; }
+  .titulo-pagina { @apply text-[27px] font-semibold leading-tight; }
+  .link { @apply inline-flex items-center gap-1 text-[13px] font-semibold text-petroleo hover:text-petroleo-escuro; }
+  .kbd { @apply rounded-md border border-borda-forte bg-white px-1.5 text-[11px] text-apoio; }
+
+  .tabela { @apply w-full text-sm; }
+  .tabela th { @apply border-b border-borda px-4 py-2.5 text-left text-[11px] font-semibold uppercase tracking-[0.08em] text-apoio-claro; }
+  .tabela td { @apply whitespace-nowrap border-b border-[#EEF2F4] px-4 py-3 tabular-nums; }
+  .tabela tr:last-child td { @apply border-b-0; }
+  .tabela tbody tr { @apply transition-colors hover:bg-[#F7FAFB]; }
+}
+
+/* Acessibilidade: sem animações para quem pediu "reduzir movimento" no sistema */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
