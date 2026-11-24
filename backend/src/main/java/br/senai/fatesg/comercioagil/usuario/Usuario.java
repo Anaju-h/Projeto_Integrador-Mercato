@@ -5,10 +5,13 @@ import java.time.LocalDateTime;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
+import org.hibernate.annotations.DynamicUpdate;
+import org.hibernate.annotations.Generated;
 
 @Getter
 @Setter
 @Entity
+@DynamicUpdate
 @Table(name = "usuario")
 public class Usuario {
     @Id
@@ -29,4 +32,8 @@ public class Usuario {
 
     @Column(name = "ultimo_acesso")
     private LocalDateTime ultimoAcesso;
+
+    @Generated
+    @Column(name = "criado_em", insertable = false, updatable = false)
+    private LocalDateTime criadoEm;
 }
