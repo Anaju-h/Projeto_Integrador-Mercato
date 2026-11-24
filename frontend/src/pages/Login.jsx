@@ -4,7 +4,6 @@ import { ArrowRight, BarChart3, Eye, EyeOff, Lock, Mail, Package, Sparkles } fro
 import Logo from '../components/ui/Logo.jsx';
 import MensagemErro from '../components/ui/MensagemErro.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
-import { USAR_MOCK } from '../services/api.js';
 
 const DESTAQUES = [
   { icone: Package, texto: 'Estoque de queijos, cafés, azeites e vinhos sempre em dia' },
@@ -100,13 +99,6 @@ export default function Login() {
             {enviando ? 'Entrando…' : <>Entrar <ArrowRight size={17} /></>}
           </button>
           <p className="flex items-center gap-2 text-xs text-apoio-claro"><Lock size={14} />Senhas com hash seguro · dados protegidos conforme a LGPD</p>
-          {USAR_MOCK && (
-            <div className="rounded-[12px] border border-dashed border-borda-forte p-3 text-xs text-apoio">
-              <p className="mb-1 font-semibold text-tinta">Modo de demonstração (sem back-end)</p>
-              <p>Administrador: admin@comercioagil.com.br · admin123</p>
-              <p>Operador: operador@comercioagil.com.br · operador123</p>
-            </div>
-          )}
         </form>
       </section>
     </div>

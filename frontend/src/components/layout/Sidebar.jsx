@@ -1,7 +1,7 @@
 import { NavLink } from 'react-router-dom';
 import { LogOut, X } from 'lucide-react';
 import Logo from '../ui/Logo.jsx';
-import { useAuth } from '../../contexts/AuthContext.jsx';
+import { AUTENTICACAO_ATIVA, useAuth } from '../../contexts/AuthContext.jsx';
 import { useApi } from '../../hooks.js';
 import { GRUPOS } from './navegacao.js';
 
@@ -65,7 +65,9 @@ export default function Sidebar({ aberto, onFechar }) {
             <p className="truncate text-[13px] font-semibold">{usuario?.nome}</p>
             <p className="text-[11.5px] text-apoio-claro">{ehAdmin ? 'Administrador(a)' : 'Operador(a)'}</p>
           </div>
-          <button type="button" onClick={sair} aria-label="Sair" className="rounded p-1.5 text-apoio-claro transition hover:bg-white hover:text-tinta"><LogOut size={17} /></button>
+          {AUTENTICACAO_ATIVA && (
+            <button type="button" onClick={sair} aria-label="Sair" className="rounded p-1.5 text-apoio-claro transition hover:bg-white hover:text-tinta"><LogOut size={17} /></button>
+          )}
         </div>
       </aside>
     </>

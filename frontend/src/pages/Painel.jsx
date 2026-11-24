@@ -7,7 +7,7 @@ import Carregando from '../components/ui/Carregando.jsx';
 import Chips from '../components/ui/Chips.jsx';
 import GraficoBarras from '../components/ui/GraficoBarras.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
-import MensagemErro from '../components/ui/MensagemErro.jsx';
+import EstadoVazio from '../components/ui/EstadoVazio.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useApi } from '../hooks.js';
 import { formatarCompacto, formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
@@ -27,11 +27,11 @@ export const NOME_ALERTA = {
   CURVA_ABC: 'Curva ABC',
 };
 
-const Variacao = ({ valor }) => (
+const Variacao = ({ valor }) => (valor == null ? null : (
   <span className={`rounded-full px-2 py-0.5 text-[11.5px] font-semibold ${valor >= 0 ? 'bg-sucesso-suave text-sucesso' : 'bg-erro-suave text-erro'}`}>
     {valor >= 0 ? '↑' : '↓'} {Math.abs(valor)}%
   </span>
-);
+));
 
 function CardFaturamento({ serie }) {
   const navegar = useNavigate();
@@ -107,11 +107,11 @@ function CardInteligencia({ alertas }) {
         </h2>
         <Link to="/alertas" className="link">Ver todos <ArrowRight size={14} /></Link>
       </div>
-      {alertas.length === 0 && <p className="py-6 text-center text-sm text-apoio">Nenhum alerta no momento. Tudo em ordem!</p>}
+      {alertas.length === 0 && <p className="py-6 text-center text-sm text-apoio">Nenhum alerta no momento.</p>}
       {alertas.slice(0, 3).map((a) => (
         <Link key={a.id} to={`/alertas#${a.id}`} className="group flex items-center gap-3 rounded-[13px] border border-[#F1EADB] bg-white px-3 py-2.5 transition hover:border-mel-borda hover:shadow-suave">
           <div className="min-w-0 flex-1">
-            <Badge tom="ia" pequeno>{NOME_ALERTA[a.tipo].toUpperCase()}</Badge>
+            <Badge tom="ia" pequeno>{(NOME_ALERTA[a.tipo] || a.tipo).toUpperCase()}</Badge>
             <p className="mt-1 font-semibold">{a.titulo}</p>
             <p className="truncate text-xs text-apoio">{a.dadosEntrada}</p>
           </div>
@@ -137,7 +137,7 @@ export default function Painel() {
         <Chips rotulo="Período" opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} />
       </CabecalhoPagina>
 
-      <MensagemErro>{painel.erro}</MensagemErro>
+      {painel.erro && !d && <section className="card p-0"><EstadoVazio erro={painel.erro} onTentarNovamente={painel.recarregar} /></section>}
       {painel.carregando && !d && <Carregando />}
 
       {d && (
@@ -151,7 +151,7 @@ export default function Painel() {
               selo={<Variacao valor={d.vendasVariacao} />} detalhe={`ticket ${formatarMoeda(d.ticketMedio)}`} para="/vendas" />
             <Kpi rotulo="Abaixo do mínimo" valor={`${d.abaixoDoMinimo.length} ${d.abaixoDoMinimo.length === 1 ? 'item' : 'itens'}`}
               icone={AlertTriangle} tom="perigo" selo={d.abaixoDoMinimo.length > 0 && <Badge tom="perigo">atenção</Badge>}
-              detalhe={d.abaixoDoMinimo.map((p) => p.descricao.split(' ').slice(0, 2).join(' ')).join(', ') || 'Tudo em ordem'} para="/produtos" />
+              detalhe={d.abaixoDoMinimo.map((p) => p.descricao.split(' ').slice(0, 2).join(' ')).join(', ') || 'Tudo em ordem'} para="/produtos?situacao=BAIXO" />
           </section>
 
           <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1.45fr_1fr]">
@@ -170,6 +170,7 @@ export default function Painel() {
                   <tr><th className="w-10">#</th><th>Produto</th><th className="text-right">Quantidade</th><th className="text-right">Valor vendido</th><th>Participação</th><th>Classe</th></tr>
                 </thead>
                 <tbody>
+                  {d.maisVendidos.length === 0 && (<tr><td colSpan={6} className="py-10 text-center text-apoio">Nenhuma venda no período.</td></tr>)}
                   {d.maisVendidos.map((p, i) => (
                     <tr key={p.produtoId}>
                       <td className="text-apoio-claro">{i + 1}</td>

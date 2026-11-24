@@ -1,14 +1,31 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 
+/**
+ * AUTENTICAÇÃO DESLIGADA POR ENQUANTO.
+ * Enquanto o back-end não tiver o login pronto, o sistema entra direto com o
+ * usuário provisório abaixo (perfil ADMINISTRADOR, vê todas as telas).
+ *
+ * Para ligar: AUTENTICACAO_ATIVA = true. A tela de login, o /auth/me e o
+ * logout já estão implementados e passam a funcionar sem outras mudanças.
+ */
+export const AUTENTICACAO_ATIVA = false;
+
+const USUARIO_PROVISORIO = {
+  id: 1,
+  nome: 'Ana Júlia Nunes Souza',
+  email: 'ana@comercioagil.com.br',
+  perfil: 'ADMINISTRADOR',
+};
+
 const AuthContext = createContext(null);
 
-/** Sessão do usuário. O estado vem de /auth/me (o cookie é enviado automaticamente). */
 export function AuthProvider({ children }) {
-  const [usuario, setUsuario] = useState(null);
-  const [carregando, setCarregando] = useState(true);
+  const [usuario, setUsuario] = useState(AUTENTICACAO_ATIVA ? null : USUARIO_PROVISORIO);
+  const [carregando, setCarregando] = useState(AUTENTICACAO_ATIVA);
 
   useEffect(() => {
+    if (!AUTENTICACAO_ATIVA) return;
     api.get('/auth/me').then(setUsuario).catch(() => setUsuario(null)).finally(() => setCarregando(false));
   }, []);
 

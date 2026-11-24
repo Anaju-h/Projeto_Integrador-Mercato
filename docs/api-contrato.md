@@ -1,0 +1,206 @@
+# Contrato da API (o que o front-end consome)
+
+Este documento descreve **exatamente** as rotas, parâmetros e respostas que as telas
+já prontas do front-end esperam. O back-end pode implementar na ordem que quiser:
+enquanto uma rota não existe, a tela correspondente mostra "Não foi possível carregar"
+com o botão **Tentar de novo**, sem quebrar o resto do sistema.
+
+- Base: `/api` (context path do Spring). Em desenvolvimento o Vite repassa `http://localhost:5173/api/*` → `http://localhost:8080/api/*`.
+- JSON em `camelCase`. Datas em ISO-8601 (`2026-11-23`, `2026-11-23T14:05:00`). Valores monetários como número (`89.9`), nunca string.
+- Respostas de sucesso sem corpo: `204 No Content`.
+
+## Ajustes necessários no back-end para começar
+
+1. **Autenticação desligada no front por enquanto.** O front entra direto com um usuário
+   provisório (ADMINISTRADOR) e **não chama** `/auth/login` nem `/auth/me`
+   (`AUTENTICACAO_ATIVA = false` em `frontend/src/contexts/AuthContext.jsx`).
+   No `SecurityConfig`, liberar temporariamente todas as rotas (`anyRequest().permitAll()`)
+   e desabilitar CSRF até o login ser ligado. Quando o login estiver pronto, basta trocar
+   a constante para `true` no front: tela de login, `/auth/me` e logout já estão implementados.
+2. Enquanto não houver usuário logado, movimentações de estoque e vendas precisam de um
+   `usuario_id`: usar o usuário administrador do seed (id 1) como padrão provisório.
+3. O `ProdutoDTO.Response` precisa trazer `precoCusto`, `fornecedorId`, `fornecedor` e
+   `categoria` (nome), além do que já tem (ver formato abaixo).
+
+## Erros
+
+Toda resposta de erro (4xx/5xx) deve ter o formato do `ErroResposta`:
+
+```json
+{ "status": 422, "mensagem": "Já existe um produto com o código 1042.", "campos": { "codigo": "Código já cadastrado" }, "momento": "2026-11-23T14:05:00" }
+```
+
+- `mensagem` é mostrada ao usuário como está → escrever em português, frase completa.
+- `campos` (opcional) aparece embaixo de cada campo do formulário. As chaves são os nomes
+  dos campos do corpo enviado (`codigo`, `descricao`, `categoriaId`, `precoVenda`…).
+- Validação do Bean Validation → `400` com `campos`. Regra de negócio / trigger do banco (SQLSTATE 45000) → `422`.
+- Se a API estiver desligada, o front mostra: "Não foi possível conectar ao servidor".
+
+---
+
+## Painel (tela inicial)
+
+### `GET /painel?inicio=AAAA-MM-DD&fim=AAAA-MM-DD`
+
+```json
+{
+  "faturamento": 18450.9,
+  "faturamentoVariacao": 12,          // % vs. período anterior de mesmo tamanho (null se não houver base)
+  "vendas": 214,
+  "vendasVariacao": -3,               // idem
+  "ticketMedio": 86.22,
+  "despesas": 6230.0,
+  "lancamentosDespesa": 9,
+  "abaixoDoMinimo": [ { "produtoId": 7, "descricao": "Azeite extravirgem 500 ml", "estoqueAtual": 2, "estoqueMinimo": 6 } ],
+  "serieDiaria": [ { "data": "2026-11-23", "faturamento": 812.4, "vendas": 11 } ],   // sempre os ÚLTIMOS 30 dias até "fim", um item por dia (dias sem venda com 0)
+  "maisVendidos": [ { "produtoId": 3, "descricao": "Queijo Canastra (kg)", "quantidade": 48, "valor": 3360.0, "percentual": 18.2, "classe": "A" } ]   // top 5 do período, classe = curva ABC
+}
+```
+
+### `GET /alertas`
+
+Alertas inteligentes ativos (também alimentam o contador do menu).
+
+```json
+[ { "id": 1, "tipo": "REPOSICAO", "titulo": "Repor azeite extravirgem", "dadosEntrada": "Estoque 2 · mínimo 6 · vende 1,4/dia" } ]
+```
+
+`tipo`: `REPOSICAO` · `RISCO_RUPTURA` · `DESPESA_FORA_PADRAO` · `CURVA_ABC`.
+
+---
+
+## Vendas
+
+### `GET /vendas?pagina=1&status=&busca=&data=`
+
+| Parâmetro | Descrição |
+|---|---|
+| `pagina` | começa em 1; 20 vendas por página |
+| `status` | vazio (todas), `CONCLUIDA`, `A_RECEBER` ou `CANCELADA` |
+| `busca` | número da venda ou nome do cliente |
+| `data` | `AAAA-MM-DD`: só vendas desse dia (vem do clique no gráfico do painel) |
+
+```json
+{
+  "itens": [ { "id": 1532, "dataHora": "2026-11-23T10:42:00", "cliente": "João Pereira", "quantidadeItens": 3, "formaPagamento": "PIX", "total": 154.7, "status": "CONCLUIDA" } ],
+  "pagina": 1, "paginas": 8, "total": 152, "totalFiltrado": 13120.5,
+  "resumo": {
+    "hoje": { "valor": 812.4, "quantidade": 11 },
+    "semana": { "valor": 5120.0, "quantidade": 63 },
+    "aReceber": { "valor": 380.0, "quantidade": 4 },
+    "canceladas": { "quantidade": 2 }
+  }
+}
+```
+
+- `cliente` é `null` para venda avulsa.
+- `formaPagamento`: `DINHEIRO` · `PIX` · `CARTAO_DEBITO` · `CARTAO_CREDITO` · `FIADO`.
+- `total` e `totalFiltrado` respeitam os filtros; `resumo` ignora os filtros.
+
+### `GET /vendas/{id}`
+
+```json
+{
+  "id": 1532, "dataHora": "2026-11-23T10:42:00", "cliente": "João Pereira", "usuario": "Ana Júlia",
+  "formaPagamento": "PIX", "status": "CONCLUIDA", "desconto": 5.0, "total": 154.7,
+  "itens": [ { "produtoId": 3, "descricao": "Queijo Canastra (kg)", "quantidade": 1, "precoUnitario": 70.0, "subtotal": 70.0 } ]
+}
+```
+
+### `POST /vendas/{id}/cancelar` → `204`
+
+Só ADMINISTRADOR. Devolve os itens ao estoque. Venda já cancelada → `422`.
+
+---
+
+## Produtos e estoque
+
+### `GET /produtos`
+
+Lista **todos os produtos ativos** (sem paginação: a microempresa tem poucas centenas de itens;
+o front filtra e busca localmente).
+
+```json
+[
+  {
+    "id": 3, "codigo": "1042", "descricao": "Queijo Canastra meia-cura (kg)", "tipo": "FISICO",
+    "categoriaId": 2, "categoria": "Frios e queijos",
+    "fornecedorId": 5, "fornecedor": "Laticínios Serra da Canastra",
+    "precoVenda": 89.9, "precoCusto": 58.0,
+    "estoqueAtual": 12, "estoqueMinimo": 5, "ativo": true
+  }
+]
+```
+
+- `tipo`: `FISICO` (tem estoque) ou `SERVICO` (estoque ignorado).
+- `fornecedorId` / `fornecedor` podem ser `null`.
+- A situação (normal / abaixo do mínimo / esgotado) é calculada no front a partir de `estoqueAtual` e `estoqueMinimo`.
+
+### `POST /produtos` → `201` com o produto  ·  `PUT /produtos/{id}` → `200` com o produto
+
+Corpo:
+
+```json
+{ "codigo": "1042", "descricao": "Queijo Canastra meia-cura (kg)", "tipo": "FISICO", "categoriaId": 2, "fornecedorId": 5, "precoVenda": 89.9, "precoCusto": 58.0, "estoqueMinimo": 5 }
+```
+
+- `estoqueAtual` **não** vem no corpo: começa em 0 e só muda por movimentação (triggers do banco).
+- `fornecedorId` pode ser `null`. Para `SERVICO`, o front manda `estoqueMinimo: 0`.
+- Código repetido → `422` com `campos.codigo`.
+
+### `PATCH /produtos/{id}/inativar` → `204`
+
+Só ADMINISTRADOR. O produto some do `GET /produtos`; vendas antigas continuam no histórico.
+
+### `GET /produtos/{id}/movimentacoes`
+
+Mais recentes primeiro (o front mostra as 6 primeiras).
+
+```json
+[ { "id": 88, "tipo": "ENTRADA", "quantidade": 10, "motivo": "Compra de fornecedor", "vendaId": null, "usuario": "Ana Júlia", "criadoEm": "2026-11-22T16:20:00" } ]
+```
+
+### `POST /estoque/movimentacoes` → `201`
+
+```json
+{ "produtoId": 3, "tipo": "ENTRADA", "quantidade": 10, "motivo": "Compra de fornecedor" }
+```
+
+- `tipo`: `ENTRADA` ou `SAIDA`; `quantidade` inteiro > 0; `motivo` até 120 caracteres.
+- Saída maior que o estoque → `422` (a trigger do banco já bloqueia; repassar a mensagem).
+- Produto `SERVICO` → `422`.
+
+---
+
+## Categorias
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `GET /categorias` | – | `[ { "id": 2, "nome": "Frios e queijos", "ativo": true } ]` (só ativas, ordem alfabética) |
+| `POST /categorias` | `{ "nome": "Vinhos" }` | `201` com a categoria |
+| `PUT /categorias/{id}` | `{ "nome": "Vinhos e espumantes" }` | `200` com a categoria |
+| `PATCH /categorias/{id}/inativar` | – | `204` |
+
+Nome repetido → `422`.
+
+## Fornecedores (usado no cadastro de produto)
+
+### `GET /fornecedores`
+
+```json
+[ { "id": 5, "razaoSocial": "Laticínios Serra da Canastra", "cnpj": "12345678000190", "contato": "Paulo", "telefone": "3499999999", "email": "vendas@exemplo.com", "ativo": true } ]
+```
+
+Só ativos. A tela de fornecedores ainda não foi feita; por enquanto o front usa apenas `id` e `razaoSocial`.
+
+---
+
+## Autenticação (implementada no front, desligada até o back ficar pronto)
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `POST /auth/login` | `{ "email": "...", "senha": "..." }` | `200` com `{ "id", "nome", "email", "perfil" }` + cookie HttpOnly com o JWT |
+| `GET /auth/me` | – | `200` com o mesmo objeto, ou `401` |
+| `POST /auth/logout` | – | `204` e apaga o cookie |
+
+`perfil`: `ADMINISTRADOR` ou `OPERADOR`. O front nunca lê o token: depende só do cookie.

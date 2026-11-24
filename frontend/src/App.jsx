@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes } from 'react-router-dom';
-import { useAuth } from './contexts/AuthContext.jsx';
+import { AUTENTICACAO_ATIVA, useAuth } from './contexts/AuthContext.jsx';
 import AppLayout from './components/layout/AppLayout.jsx';
 import Login from './pages/Login.jsx';
 import Painel from './pages/Painel.jsx';
@@ -28,7 +28,7 @@ const ADMIN = 'ADMINISTRADOR';
 export default function App() {
   return (
     <Routes>
-      <Route path="/login" element={<Login />} />
+      <Route path="/login" element={AUTENTICACAO_ATIVA ? <Login /> : <Navigate to="/" replace />} />
       <Route element={<Protegida><AppLayout /></Protegida>}>
         <Route index element={<Navigate to="/painel" replace />} />
         <Route path="painel" element={<Protegida perfil={ADMIN}><Painel /></Protegida>} />

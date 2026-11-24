@@ -5,6 +5,7 @@ import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
 import Chips from '../components/ui/Chips.jsx';
 import Gaveta from '../components/ui/Gaveta.jsx';
+import EstadoVazio from '../components/ui/EstadoVazio.jsx';
 import MensagemErro from '../components/ui/MensagemErro.jsx';
 import { useAuth } from '../contexts/AuthContext.jsx';
 import { useApi } from '../hooks.js';
@@ -170,7 +171,7 @@ export default function Vendas() {
 
   return (
     <>
-      <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : 'Carregando…'}>
+      <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
         <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
       </CabecalhoPagina>
 
@@ -199,7 +200,6 @@ export default function Vendas() {
           </div>
         </div>
 
-        <MensagemErro>{lista.erro}</MensagemErro>
 
         <div className={`overflow-x-auto transition-opacity ${lista.carregando ? 'opacity-60' : ''}`}>
           <table className="tabela">
@@ -226,12 +226,10 @@ export default function Vendas() {
               ))}
             </tbody>
           </table>
-          {d && d.itens.length === 0 && (
-            <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
-              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-fundo text-apoio"><Receipt size={22} /></span>
-              <p className="font-semibold">Nenhuma venda encontrada</p>
-              <p className="text-sm text-apoio">Tente outro filtro ou limpe a busca.</p>
-            </div>
+          {lista.erro && <EstadoVazio erro={lista.erro} onTentarNovamente={lista.recarregar} />}
+          {!lista.erro && d && d.itens.length === 0 && (
+            <EstadoVazio icone={Receipt} titulo="Nenhuma venda encontrada"
+              descricao={status || buscaAplicada || data ? 'Tente outro filtro ou limpe a busca.' : 'As vendas registradas aparecem aqui.'} />
           )}
         </div>
 

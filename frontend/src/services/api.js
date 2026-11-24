@@ -1,40 +1,49 @@
 /**
- * Cliente HTTP da API. O token JWT fica em cookie HttpOnly definido pelo servidor:
- * o front NUNCA lê nem guarda o token (DS-059: sem localStorage/sessionStorage).
+ * Cliente HTTP da API (Spring Boot). Todas as chamadas vão para /api, que o Vite
+ * (em desenvolvimento) e o NGINX (em produção) repassam para o back-end.
  *
- * Em desenvolvimento, as chamadas são respondidas por
- * src/mocks/servidor.js, para desenvolver as telas antes de o back-end existir.
+ * Quando a autenticação for ligada, o token JWT virá em cookie HttpOnly definido
+ * pelo servidor: o front NUNCA lê nem guarda o token (DS-059: sem localStorage).
+ *
+ * Contrato de cada rota: docs/api-contrato.md
  */
-import { responderMock } from '../mocks/servidor.js';
-
 const BASE = '/api';
-// Em desenvolvimento (yarn dev) usa dados de exemplo; para usar a API real: VITE_USAR_MOCK=false
-export const USAR_MOCK = import.meta.env.DEV && import.meta.env.VITE_USAR_MOCK !== 'false';
+
+const SEM_CONEXAO = 'Não foi possível conectar ao servidor. Verifique se a API está rodando e tente de novo.';
 
 export class ErroApi extends Error {
   constructor(status, corpo) {
-    super(corpo?.mensagem || 'Não foi possível concluir a operação.');
+    super(corpo?.mensagem || (status >= 500 || status === 0 ? SEM_CONEXAO : 'Não foi possível concluir a operação.'));
     this.status = status;
     this.campos = corpo?.campos || {};
   }
 }
 
 async function requisitar(metodo, caminho, corpo) {
-  if (USAR_MOCK) {
-    const { status, dados } = await responderMock(metodo, caminho, corpo);
-    if (status >= 400) throw new ErroApi(status, dados);
-    return dados;
+  let resp;
+  try {
+    resp = await fetch(BASE + caminho, {
+      method: metodo,
+      credentials: 'same-origin',
+      headers: corpo ? { 'Content-Type': 'application/json' } : undefined,
+      body: corpo ? JSON.stringify(corpo) : undefined,
+    });
+  } catch {
+    throw new ErroApi(0, null); // rede fora do ar / API desligada
   }
-  const resp = await fetch(BASE + caminho, {
-    method: metodo,
-    credentials: 'same-origin',
-    headers: corpo ? { 'Content-Type': 'application/json' } : undefined,
-    body: corpo ? JSON.stringify(corpo) : undefined,
-  });
   if (resp.status === 204) return null;
-  const dados = await resp.json().catch(() => null);
+  const tipo = resp.headers.get('content-type') || '';
+  const dados = tipo.includes('application/json') ? await resp.json().catch(() => null) : null;
   if (!resp.ok) throw new ErroApi(resp.status, dados);
   return dados;
+}
+
+/** Monta "?a=1&b=2" ignorando valores vazios. */
+export function consulta(parametros) {
+  const q = new URLSearchParams();
+  Object.entries(parametros).forEach(([k, v]) => { if (v !== undefined && v !== null && v !== '') q.set(k, v); });
+  const s = q.toString();
+  return s ? `?${s}` : '';
 }
 
 export const api = {
