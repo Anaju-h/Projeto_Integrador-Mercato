@@ -1,15 +1,8 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import { api } from '../services/api.js';
 
-/**
- * AUTENTICAÇÃO DESLIGADA POR ENQUANTO.
- * Enquanto o back-end não tiver o login pronto, o sistema entra direto com o
- * usuário provisório abaixo (perfil ADMINISTRADOR, vê todas as telas).
- *
- * Para ligar: AUTENTICACAO_ATIVA = true. A tela de login, o /auth/me e o
- * logout já estão implementados e passam a funcionar sem outras mudanças.
- */
-export const AUTENTICACAO_ATIVA = false;
+// A API exige uma sessão autenticada para acessar as rotas protegidas.
+export const AUTENTICACAO_ATIVA = true;
 
 const USUARIO_PROVISORIO = {
   id: 1,
