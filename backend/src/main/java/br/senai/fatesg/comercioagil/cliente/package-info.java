@@ -1,5 +1,5 @@
 /**
  * Módulo cliente.
- * A FAZER: Clientes: CRUD com inativação. CPF gravado com CriptoConverter (LGPD).
+ * Cadastro de clientes com inativação e proteção dos dados pessoais.
  */
 package br.senai.fatesg.comercioagil.cliente;
