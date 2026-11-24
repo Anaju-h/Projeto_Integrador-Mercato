@@ -173,6 +173,10 @@ o front filtra e busca localmente).
 - `fornecedorId` / `fornecedor` podem ser `null`.
 - A situação (normal / abaixo do mínimo / esgotado) é calculada no front a partir de `estoqueAtual` e `estoqueMinimo`.
 
+### `GET /produtos/busca?prefixo=queijo`
+
+Retorna o mesmo formato de `GET /produtos`, em ordem de descrição, para os itens ativos cujo nome começa com o prefixo. A árvore AVL ignora diferenças de acentos e maiúsculas. Uma busca vazia retorna uma lista vazia.
+
 ### `POST /produtos` → `201` com o produto  ·  `PUT /produtos/{id}` → `200` com o produto
 
 Corpo:
