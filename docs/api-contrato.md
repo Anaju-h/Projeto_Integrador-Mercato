@@ -258,6 +258,7 @@ Todos os clientes **ativos**, em ordem alfabética (o front busca e filtra local
 - `cpf` e `telefone` chegam **só com dígitos**. Validar o CPF (dígitos verificadores) e cifrar antes de gravar.
 - No **PUT**, se a chave `cpf` **não vier** no corpo, manter o CPF atual (o front só manda quando o usuário redigita).
   Se vier `null`, apagar o CPF.
+- O mesmo vale para `telefone` e `email`. Ao editar, o front envia apenas os contatos alterados, para preservar os valores mascarados.
 - CPF inválido → `400`/`422` com `campos.cpf`.
 
 ### `PATCH /clientes/{id}/inativar` → `204`
