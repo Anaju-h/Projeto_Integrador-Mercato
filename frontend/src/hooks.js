@@ -1,11 +1,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api } from './services/api.js';
 
-/** Busca dados de uma rota GET: { dados, carregando, erro, recarregar }. */
+/** Busca dados de uma rota GET: { dados, carregando, erro, recarregar }. Com caminho nulo, não busca. */
 export function useApi(caminho) {
   const [estado, setEstado] = useState({ dados: null, carregando: true, erro: '' });
 
   const recarregar = useCallback(() => {
+    if (!caminho) { setEstado({ dados: null, carregando: false, erro: '' }); return; }
     setEstado((e) => ({ ...e, carregando: true, erro: '' }));
     api.get(caminho)
       .then((dados) => setEstado({ dados, carregando: false, erro: '' }))

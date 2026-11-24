@@ -86,3 +86,72 @@ export const alertas = [
     resultado: 'Destaques da classe A: Queijo Canastra, Café especial, Azeite português',
   },
 ];
+
+export const clientes = [
+  { id: 1, nome: 'Carlos Mendes' },
+  { id: 2, nome: 'Juliana Rocha' },
+  { id: 3, nome: 'Roberto Dias' },
+  { id: 4, nome: 'Fernanda Lima' },
+  { id: 5, nome: 'Pedro Alves' },
+  { id: 6, nome: 'Luana Costa' },
+  { id: 7, nome: 'André Souza' },
+];
+
+/** Gerador pseudoaleatório com semente: os dados de exemplo são sempre os mesmos. */
+function sementeAleatoria(semente) {
+  let s = semente;
+  return () => {
+    s = (s * 1103515245 + 12345) % 2147483648;
+    return s / 2147483648;
+  };
+}
+
+/**
+ * Vendas de exemplo dos últimos 30 dias (mais recentes primeiro).
+ * Os itens usam os produtos acima; o total é a soma dos subtotais (como no banco).
+ */
+export function gerarVendas(hoje = new Date()) {
+  const aleatorio = sementeAleatoria(2026);
+  const escolher = (lista) => lista[Math.floor(aleatorio() * lista.length)];
+  const formas = ['PIX', 'PIX', 'PIX', 'CARTAO_CREDITO', 'CARTAO_DEBITO', 'DINHEIRO', 'FIADO'];
+  const vendas = [];
+  let numero = 2150;
+  for (let dia = 29; dia >= 0; dia -= 1) {
+    const quantas = 2 + Math.floor(aleatorio() * 3);
+    const horas = Array.from({ length: quantas }, () => 9 + Math.floor(aleatorio() * 10)).sort((a, b) => a - b);
+    for (const hora of horas) {
+      numero += 1;
+      const data = new Date(hoje);
+      data.setDate(data.getDate() - dia);
+      data.setHours(hora, Math.floor(aleatorio() * 60), 0, 0);
+      if (data > hoje) data.setTime(hoje.getTime() - (horas.length - horas.indexOf(hora)) * 37 * 60000); // nada no futuro
+      const itens = [];
+      const nItens = 1 + Math.floor(aleatorio() * 3);
+      for (let i = 0; i < nItens; i += 1) {
+        const p = escolher(produtos);
+        if (itens.some((it) => it.produtoId === p.id)) continue;
+        const quantidade = 1 + Math.floor(aleatorio() * (p.precoVenda > 50 ? 2 : 3));
+        itens.push({ produtoId: p.id, descricao: p.descricao, quantidade, precoUnitario: p.precoVenda, subtotal: +(quantidade * p.precoVenda).toFixed(2) });
+      }
+      const forma = escolher(formas);
+      const avulso = forma !== 'FIADO' && aleatorio() < 0.45;
+      const cliente = avulso ? null : escolher(clientes);
+      vendas.push({
+        id: numero,
+        dataHora: data.toISOString(),
+        clienteId: cliente?.id ?? null,
+        cliente: cliente?.nome ?? null,
+        formaPagamento: forma,
+        status: forma === 'FIADO' ? 'A_RECEBER' : 'CONCLUIDA',
+        desconto: 0,
+        itens,
+        total: +itens.reduce((s, it) => s + it.subtotal, 0).toFixed(2),
+        usuario: aleatorio() < 0.6 ? 'Ana Júlia' : 'João Pereira',
+      });
+    }
+  }
+  vendas.reverse();
+  // algumas canceladas (uma nesta semana), para o filtro de situação ter conteúdo
+  [6, 31, 58].forEach((i) => { if (vendas[i]) vendas[i].status = 'CANCELADA'; });
+  return vendas;
+}

@@ -1,11 +1,252 @@
-import EmConstrucao from '../components/ui/EmConstrucao.jsx';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Download, Receipt, Search, X } from 'lucide-react';
+import Badge from '../components/ui/Badge.jsx';
+import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
+import Chips from '../components/ui/Chips.jsx';
+import Gaveta from '../components/ui/Gaveta.jsx';
+import MensagemErro from '../components/ui/MensagemErro.jsx';
+import { useAuth } from '../contexts/AuthContext.jsx';
+import { useApi } from '../hooks.js';
+import { api } from '../services/api.js';
+import {
+  FORMAS_PAGAMENTO, SITUACOES_VENDA, formatarDataHoraCompleta, formatarDataHoraCurta, formatarMoeda,
+} from '../utils/formatadores.js';
+import { rotuloLongo } from '../utils/periodo.js';
+
+const FILTROS = [
+  { valor: '', rotulo: 'Todas' },
+  { valor: 'CONCLUIDA', rotulo: 'Concluídas' },
+  { valor: 'A_RECEBER', rotulo: 'A receber' },
+  { valor: 'CANCELADA', rotulo: 'Canceladas' },
+];
+
+/** Card pequeno de resumo no topo da página. */
+function Resumo({ rotulo, valor, selo }) {
+  return (
+    <div className="card flex items-center justify-between gap-3 px-[18px] py-4">
+      <div className="min-w-0">
+        <p className="text-[12.5px] text-apoio">{rotulo}</p>
+        <p className="numero mt-1 text-[21px]">{valor}</p>
+      </div>
+      {selo}
+    </div>
+  );
+}
+
+/** Baixa um CSV com as vendas da página atual (separador ";" abre direto no Excel em pt-BR). */
+function exportarCsv(vendas) {
+  const linhas = [['Venda', 'Data', 'Cliente', 'Itens', 'Pagamento', 'Total', 'Situação']]
+    .concat(vendas.map((v) => [
+      v.id, formatarDataHoraCompleta(v.dataHora), v.cliente || 'Cliente avulso', v.quantidadeItens,
+      FORMAS_PAGAMENTO[v.formaPagamento], String(v.total).replace('.', ','), SITUACOES_VENDA[v.status].rotulo,
+    ]));
+  const csv = `﻿${linhas.map((l) => l.join(';')).join('\n')}`;
+  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
+  const a = Object.assign(document.createElement('a'), { href: url, download: 'vendas.csv' });
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function DetalheVenda({ id, onFechar, onCancelada }) {
+  const { ehAdmin } = useAuth();
+  const venda = useApi(id ? `/vendas/${id}` : null);
+  const [confirmando, setConfirmando] = useState(false);
+  const [erro, setErro] = useState('');
+  const [cancelando, setCancelando] = useState(false);
+  const v = venda.dados;
+
+  useEffect(() => { setConfirmando(false); setErro(''); }, [id]);
+
+  const cancelar = async () => {
+    setCancelando(true);
+    setErro('');
+    try {
+      await api.post(`/vendas/${id}/cancelar`);
+      onCancelada(id);
+      venda.recarregar();
+      setConfirmando(false);
+    } catch (e) {
+      setErro(e.message);
+    } finally {
+      setCancelando(false);
+    }
+  };
+
+  const podeCancelar = ehAdmin && v && v.status !== 'CANCELADA';
+  const rodape = podeCancelar && (
+    confirmando ? (
+      <div className="flex flex-col gap-3">
+        <p className="text-[13px] text-apoio">Cancelar a venda <b className="text-tinta">#{v.id}</b>? Os produtos voltam para o estoque.</p>
+        <div className="flex gap-2">
+          <button type="button" className="btn flex-1 bg-erro hover:bg-[#8A2317]" onClick={cancelar} disabled={cancelando}>
+            {cancelando ? 'Cancelando…' : 'Sim, cancelar venda'}
+          </button>
+          <button type="button" className="btn-contorno" onClick={() => setConfirmando(false)}>Voltar</button>
+        </div>
+      </div>
+    ) : (
+      <button type="button" className="btn-contorno w-full text-erro" onClick={() => setConfirmando(true)}><Ban size={16} />Cancelar venda</button>
+    )
+  );
+
+  return (
+    <Gaveta
+      aberta={Boolean(id)}
+      onFechar={onFechar}
+      titulo={v ? `Venda #${v.id}` : 'Venda'}
+      subtitulo={v && formatarDataHoraCompleta(v.dataHora)}
+      rodape={rodape}
+    >
+      {venda.carregando && !v && <div className="h-40 animate-pulse rounded-card bg-fundo" />}
+      <MensagemErro>{venda.erro || erro}</MensagemErro>
+      {v && (
+        <div className="flex flex-col gap-5">
+          <div className="flex flex-wrap gap-2">
+            <Badge tom={SITUACOES_VENDA[v.status].tom}>{SITUACOES_VENDA[v.status].rotulo}</Badge>
+            <Badge>{FORMAS_PAGAMENTO[v.formaPagamento]}</Badge>
+          </div>
+          <dl className="grid grid-cols-2 gap-3 rounded-card bg-fundo p-4 text-sm">
+            <div><dt className="text-xs text-apoio-claro">Cliente</dt><dd className="mt-0.5 font-semibold">{v.cliente || 'Cliente avulso'}</dd></div>
+            <div><dt className="text-xs text-apoio-claro">Atendido por</dt><dd className="mt-0.5 font-semibold">{v.usuario}</dd></div>
+          </dl>
+          <div>
+            <p className="eyebrow">Itens</p>
+            <ul className="divide-y divide-borda">
+              {v.itens.map((it) => (
+                <li key={it.produtoId} className="flex items-center justify-between gap-3 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate font-semibold">{it.descricao}</p>
+                    <p className="text-xs text-apoio">{it.quantidade} × {formatarMoeda(it.precoUnitario)}</p>
+                  </div>
+                  <span className="numero">{formatarMoeda(it.subtotal)}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="flex flex-col gap-2 border-t border-dashed border-borda-forte pt-4 text-sm">
+            <div className="flex justify-between text-apoio"><span>Subtotal</span><span className="tabular-nums">{formatarMoeda(v.total + v.desconto)}</span></div>
+            <div className="flex justify-between text-apoio"><span>Desconto</span><span className="tabular-nums">{formatarMoeda(v.desconto)}</span></div>
+            <div className="mt-1 flex items-baseline justify-between">
+              <span className="font-titulo text-base font-semibold">Total</span>
+              <span className={`numero text-[26px] ${v.status === 'CANCELADA' ? 'text-apoio-claro line-through' : ''}`}>{formatarMoeda(v.total)}</span>
+            </div>
+          </div>
+        </div>
+      )}
+    </Gaveta>
+  );
+}
 
 export default function Vendas() {
+  const [params, setParams] = useSearchParams();
+  const [status, setStatus] = useState('');
+  const [busca, setBusca] = useState('');
+  const [buscaAplicada, setBuscaAplicada] = useState('');
+  const [pagina, setPagina] = useState(1);
+  const [aberta, setAberta] = useState(null);
+  const data = params.get('data') || '';
+
+  // espera o usuário parar de digitar (300ms) antes de buscar
+  useEffect(() => {
+    const t = setTimeout(() => { setBuscaAplicada(busca); setPagina(1); }, 300);
+    return () => clearTimeout(t);
+  }, [busca]);
+
+  const consulta = useMemo(() => {
+    const q = new URLSearchParams({ pagina: String(pagina) });
+    if (status) q.set('status', status);
+    if (buscaAplicada) q.set('busca', buscaAplicada);
+    if (data) q.set('data', data);
+    return `/vendas?${q}`;
+  }, [status, buscaAplicada, data, pagina]);
+
+  const lista = useApi(consulta);
+  const d = lista.dados;
+  const r = d?.resumo;
+
+  const trocarStatus = (s) => { setStatus(s); setPagina(1); };
+  const limparData = () => { params.delete('data'); setParams(params); setPagina(1); };
+
   return (
-    <EmConstrucao
-      eyebrow="Operação"
-      titulo="Vendas"
-      descricao="Lista de vendas com filtros por período e situação; cancelamento."
-    />
+    <>
+      <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : 'Carregando…'}>
+        <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
+      </CabecalhoPagina>
+
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
+        <Resumo rotulo="Hoje" valor={r ? formatarMoeda(r.hoje.valor) : '—'} selo={r && <Badge>{r.hoje.quantidade} vendas</Badge>} />
+        <Resumo rotulo="Últimos 7 dias" valor={r ? formatarMoeda(r.semana.valor) : '—'} selo={r && <Badge tom="info">{r.semana.quantidade} vendas</Badge>} />
+        <Resumo rotulo="A receber (fiado)" valor={r ? formatarMoeda(r.aReceber.valor) : '—'} selo={r && <Badge tom="aviso">{r.aReceber.quantidade} vendas</Badge>} />
+        <Resumo rotulo="Canceladas na semana" valor={r ? r.canceladas.quantidade : '—'} selo={r && <Badge>na semana</Badge>} />
+      </section>
+
+      <section className="card overflow-hidden p-0">
+        <div className="flex flex-wrap items-center justify-between gap-3 px-[18px] py-4">
+          <Chips rotulo="Situação" opcoes={FILTROS} valor={status} onChange={trocarStatus} />
+          <div className="flex flex-wrap items-center gap-2.5">
+            {data && (
+              <span className="inline-flex h-[38px] items-center gap-2 rounded-[11px] border border-borda-forte bg-white pl-3 pr-1.5 text-[13px] font-semibold">
+                <CalendarDays size={15} className="text-apoio" />{rotuloLongo(data)}
+                <button type="button" onClick={limparData} aria-label="Remover filtro de data" className="rounded-lg p-1 text-apoio hover:bg-fundo hover:text-tinta"><X size={14} /></button>
+              </span>
+            )}
+            <label className="flex h-[38px] w-[260px] items-center gap-2 rounded-[11px] border border-borda-forte bg-white px-3 text-apoio-claro focus-within:border-cobre focus-within:ring-4 focus-within:ring-cobre/15">
+              <Search size={16} />
+              <input type="search" value={busca} onChange={(e) => setBusca(e.target.value)} placeholder="Nº da venda ou cliente" aria-label="Buscar venda"
+                className="w-full bg-transparent text-[13px] text-tinta outline-none placeholder:text-apoio-claro focus-visible:ring-0" />
+            </label>
+          </div>
+        </div>
+
+        <MensagemErro>{lista.erro}</MensagemErro>
+
+        <div className={`overflow-x-auto transition-opacity ${lista.carregando ? 'opacity-60' : ''}`}>
+          <table className="tabela">
+            <thead>
+              <tr><th>Venda</th><th>Data</th><th>Cliente</th><th className="text-right">Itens</th><th>Pagamento</th><th className="text-right">Total</th><th>Situação</th><th className="w-10"><span className="sr-only">Abrir</span></th></tr>
+            </thead>
+            <tbody>
+              {d?.itens.map((v) => (
+                <tr key={v.id} className="group cursor-pointer" onClick={() => setAberta(v.id)}>
+                  <td className="font-semibold">#{v.id}</td>
+                  <td className="text-apoio">{formatarDataHoraCurta(v.dataHora)}</td>
+                  <td className={v.cliente ? '' : 'text-apoio'}>{v.cliente || 'Cliente avulso'}</td>
+                  <td className="text-right">{v.quantidadeItens}</td>
+                  <td className="text-apoio">{FORMAS_PAGAMENTO[v.formaPagamento]}</td>
+                  <td className={`text-right font-semibold ${v.status === 'CANCELADA' ? 'text-apoio-claro line-through' : ''}`}>{formatarMoeda(v.total)}</td>
+                  <td><Badge tom={SITUACOES_VENDA[v.status].tom}>{SITUACOES_VENDA[v.status].rotulo}</Badge></td>
+                  <td className="text-right">
+                    <button type="button" aria-label={`Ver detalhes da venda ${v.id}`} onClick={(e) => { e.stopPropagation(); setAberta(v.id); }}
+                      className="rounded-lg p-1.5 text-apoio-claro transition group-hover:translate-x-0.5 group-hover:text-tinta">
+                      <ChevronRight size={16} />
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {d && d.itens.length === 0 && (
+            <div className="flex flex-col items-center gap-2 px-6 py-14 text-center">
+              <span className="flex h-12 w-12 items-center justify-center rounded-[14px] bg-fundo text-apoio"><Receipt size={22} /></span>
+              <p className="font-semibold">Nenhuma venda encontrada</p>
+              <p className="text-sm text-apoio">Tente outro filtro ou limpe a busca.</p>
+            </div>
+          )}
+        </div>
+
+        {d && d.total > 0 && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-borda px-[18px] py-3">
+            <span className="text-[12.5px] text-apoio">Página {d.pagina} de {d.paginas} · {d.total} vendas</span>
+            <div className="flex gap-1.5">
+              <button type="button" className="btn-contorno h-9 px-3" disabled={pagina <= 1} onClick={() => setPagina((p) => p - 1)} aria-label="Página anterior"><ChevronLeft size={16} /></button>
+              <button type="button" className="btn-contorno h-9 px-3" disabled={pagina >= d.paginas} onClick={() => setPagina((p) => p + 1)} aria-label="Próxima página"><ChevronRight size={16} /></button>
+            </div>
+          </div>
+        )}
+      </section>
+
+      <DetalheVenda id={aberta} onFechar={() => setAberta(null)} onCancelada={() => lista.recarregar()} />
+    </>
   );
 }
