@@ -1,5 +1,5 @@
 /**
  * Módulo estoque.
- * A FAZER: Estoque: entradas e saídas via procedure sp_movimentar_estoque; publicar DadosAlteradosEvent.
+ * Movimentações manuais e histórico de estoque. As triggers do banco mantêm a integridade do saldo.
  */
 package br.senai.fatesg.comercioagil.estoque;
