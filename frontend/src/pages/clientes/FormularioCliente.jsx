@@ -3,6 +3,7 @@ import { ShieldCheck } from 'lucide-react';
 import Campo from '../../components/ui/Campo.jsx';
 import Gaveta from '../../components/ui/Gaveta.jsx';
 import MensagemErro from '../../components/ui/MensagemErro.jsx';
+import { useAuth } from '../../contexts/AuthContext.jsx';
 import { useAviso } from '../../contexts/AvisoContext.jsx';
 import { api } from '../../services/api.js';
 import {
@@ -14,8 +15,9 @@ const VAZIO = { nome: '', cpf: '', telefone: '', email: '', consentimento: false
 /** Cadastro e edição de cliente (POST /clientes · PUT /clientes/{id}). Dados pessoais seguem a LGPD. */
 export default function FormularioCliente({ aberto, cliente, onFechar, onSalvo }) {
   const avisar = useAviso();
+  const { ehAdmin } = useAuth();
   const [form, setForm] = useState(VAZIO);
-  const [cpfAlterado, setCpfAlterado] = useState(false);
+  const [alterados, setAlterados] = useState({});
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -25,38 +27,44 @@ export default function FormularioCliente({ aberto, cliente, onFechar, onSalvo }
     if (!aberto) return;
     setErros({});
     setErroGeral('');
-    setCpfAlterado(false);
+    setAlterados({});
     setForm(cliente ? {
       nome: cliente.nome ?? '',
-      cpf: cliente.cpf ?? '',
-      telefone: mascaraTelefone(cliente.telefone),
-      email: cliente.email ?? '',
+      cpf: '',
+      telefone: ehAdmin ? mascaraTelefone(cliente.telefone) : '',
+      email: ehAdmin ? cliente.email ?? '' : '',
       consentimento: Boolean(cliente.consentimento),
     } : VAZIO);
-  }, [aberto, cliente]);
+  }, [aberto, cliente, ehAdmin]);
 
-  const mudar = (campo, mascara) => (e) => setForm((f) => ({ ...f, [campo]: mascara ? mascara(e.target.value) : e.target.value }));
+  const alterar = (campo, valor) => {
+    setAlterados((a) => ({ ...a, [campo]: true }));
+    setForm((f) => ({ ...f, [campo]: valor }));
+  };
+  const mudar = (campo, mascara) => (e) => alterar(campo, mascara ? mascara(e.target.value) : e.target.value);
 
   const salvar = async (e) => {
     e.preventDefault();
-    const enviarCpf = !editando || cpfAlterado;
+    const enviarCpf = !editando || alterados.cpf;
+    const enviarTelefone = !editando || alterados.telefone;
+    const enviarEmail = !editando || alterados.email;
     const encontrados = {};
     if (form.nome.trim().length < 3) encontrados.nome = 'Informe o nome (mínimo 3 letras).';
     if (enviarCpf && form.cpf && !cpfValido(form.cpf)) encontrados.cpf = 'CPF inválido.';
     const tel = somenteDigitos(form.telefone);
-    if (tel && (tel.length < 10 || tel.length > 11)) encontrados.telefone = 'Telefone com DDD: 10 ou 11 dígitos.';
-    if (form.email && !emailValido(form.email)) encontrados.email = 'E-mail inválido.';
+    if (enviarTelefone && tel && (tel.length < 10 || tel.length > 11)) encontrados.telefone = 'Informe o telefone com DDD e 10 ou 11 dígitos.';
+    if (enviarEmail && form.email && !emailValido(form.email)) encontrados.email = 'E-mail inválido.';
     setErros(encontrados);
     if (Object.keys(encontrados).length) return;
 
     const corpo = {
       nome: form.nome.trim(),
-      telefone: tel || null,
-      email: form.email.trim() || null,
       consentimento: form.consentimento,
     };
     // Na edição, o CPF só vai se foi redigitado (a API devolve o CPF mascarado e mantém o atual).
     if (enviarCpf) corpo.cpf = somenteDigitos(form.cpf) || null;
+    if (enviarTelefone) corpo.telefone = tel || null;
+    if (enviarEmail) corpo.email = form.email.trim() || null;
 
     setSalvando(true);
     setErroGeral('');
@@ -88,14 +96,23 @@ export default function FormularioCliente({ aberto, cliente, onFechar, onSalvo }
       <form id="form-cliente" onSubmit={salvar} noValidate className="flex flex-col gap-4">
         <MensagemErro>{erroGeral}</MensagemErro>
         <Campo id="cli-nome" rotulo="Nome completo" obrigatorio erro={erros.nome} value={form.nome} onChange={mudar('nome')} maxLength={100} autoComplete="off" />
-        <Campo id="cli-cpf" rotulo="CPF" erro={erros.cpf}
-          dica={editando && !cpfAlterado && form.cpf ? 'Guardado de forma protegida. Digite de novo para trocar.' : 'Opcional. Guardado criptografado.'}
-          value={form.cpf} inputMode="numeric" placeholder="000.000.000-00"
-          onFocus={() => { if (editando && !cpfAlterado) { setCpfAlterado(true); setForm((f) => ({ ...f, cpf: '' })); } }}
-          onChange={mudar('cpf', mascaraCpf)} />
+        <div>
+          <Campo id="cli-cpf" rotulo="CPF" erro={erros.cpf}
+            dica={alterados.cpf && !form.cpf && cliente?.cpf ? 'O CPF será removido ao salvar.' : 'Opcional. Guardado criptografado.'}
+            value={form.cpf} inputMode="numeric"
+            placeholder={alterados.cpf ? '000.000.000-00' : cliente?.cpf || '000.000.000-00'}
+            onChange={mudar('cpf', mascaraCpf)} />
+          {cliente?.cpf && !(alterados.cpf && !form.cpf) && (
+            <button type="button" className="mt-1 text-xs font-medium text-apoio underline" onClick={() => alterar('cpf', '')}>Remover CPF</button>
+          )}
+        </div>
         <div className="grid grid-cols-2 gap-3">
-          <Campo id="cli-telefone" rotulo="Telefone / WhatsApp" erro={erros.telefone} value={form.telefone} onChange={mudar('telefone', mascaraTelefone)} inputMode="tel" placeholder="(62) 99999-0000" />
-          <Campo id="cli-email" rotulo="E-mail" erro={erros.email} type="email" value={form.email} onChange={mudar('email')} maxLength={150} />
+          <Campo id="cli-telefone" rotulo="Telefone / WhatsApp" erro={erros.telefone} value={form.telefone}
+            onChange={mudar('telefone', mascaraTelefone)} inputMode="tel"
+            placeholder={ehAdmin || alterados.telefone ? '(62) 99999-0000' : cliente?.telefone || '(62) 99999-0000'} />
+          <Campo id="cli-email" rotulo="E-mail" erro={erros.email} type="email" value={form.email}
+            onChange={mudar('email')} maxLength={150}
+            placeholder={!ehAdmin && !alterados.email ? cliente?.email || '' : ''} />
         </div>
         <label htmlFor="cli-consentimento" className={`flex cursor-pointer gap-3 rounded-[12px] border p-3.5 transition ${form.consentimento ? 'border-garrafa bg-garrafa-suave/60' : 'border-borda-forte'}`}>
           <input id="cli-consentimento" type="checkbox" className="mt-0.5 h-4 w-4 flex-none accent-[#1F3D36]" checked={form.consentimento}
