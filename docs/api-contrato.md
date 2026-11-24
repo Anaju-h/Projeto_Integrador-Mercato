@@ -17,8 +17,10 @@ com o botão **Tentar de novo**, sem quebrar o resto do sistema.
    No `SecurityConfig`, liberar temporariamente todas as rotas (`anyRequest().permitAll()`)
    e desabilitar CSRF até o login ser ligado. Quando o login estiver pronto, basta trocar
    a constante para `true` no front: tela de login, `/auth/me` e logout já estão implementados.
-2. Enquanto não houver usuário logado, movimentações de estoque e vendas precisam de um
+2. Enquanto não houver usuário logado, movimentações de estoque, vendas e despesas precisam de um
    `usuario_id`: usar o usuário administrador do seed (id 1) como padrão provisório.
+   O front se identifica como "Ana Júlia Nunes Souza" (`ana@comercioagil.com.br`, ADMINISTRADOR):
+   vale criar esse usuário no seed para a tela de Usuários reconhecer "você".
 3. O `ProdutoDTO.Response` precisa trazer `precoCusto`, `fornecedorId`, `fornecedor` e
    `categoria` (nome), além do que já tem (ver formato abaixo).
 
@@ -402,6 +404,60 @@ Uma linha por mês do intervalo, em ordem cronológica.
 ### Posição do estoque
 
 Não tem rota própria: usa o `GET /produtos` (só os do tipo `FISICO`).
+
+---
+
+## Usuários
+
+Só ADMINISTRADOR. Senhas sempre com BCrypt; a API **nunca** devolve senha nem hash.
+
+### `GET /usuarios`
+
+Todos, ativos e inativos (o front filtra).
+
+```json
+[ { "id": 2, "nome": "Ana Júlia Nunes Souza", "email": "ana@comercioagil.com.br", "perfil": "ADMINISTRADOR",
+    "ativo": true, "ultimoAcesso": "2026-11-24T08:10:00", "criadoEm": "2026-11-01T09:00:00" } ]
+```
+
+`ultimoAcesso` é `null` se a pessoa nunca entrou (atualizar a cada login).
+
+### `POST /usuarios` → `201`  ·  `PUT /usuarios/{id}` → `200`
+
+```json
+{ "nome": "Carlos Lima", "email": "carlos@comercioagil.com.br", "perfil": "OPERADOR", "senha": "k7Hq2mPx4n" }
+```
+
+- `senha` só no POST (8+ caracteres, com letra e número). No PUT vão só `nome`, `email` e `perfil`.
+- E-mail repetido → `422` com `campos.email`.
+- Ninguém pode tirar o próprio perfil de administrador → `422`.
+
+### `PATCH /usuarios/{id}/senha` → `204`
+
+```json
+{ "senha": "Nova2senha" }
+```
+
+Redefinição feita pelo administrador. Mesma regra de senha.
+
+### `PATCH /usuarios/{id}/inativar` → `204`  ·  `PATCH /usuarios/{id}/reativar` → `204`
+
+- Inativo não consegue fazer login; o histórico (vendas, movimentações) continua.
+- Não pode inativar a si mesmo nem o **último administrador ativo** → `422` com mensagem clara.
+
+## Regras dos alertas (parâmetros)
+
+Só ADMINISTRADOR. Tabela `parametro`.
+
+| Rota | Corpo | Resposta |
+|---|---|---|
+| `GET /parametros` | – | `[ { "chave": "RUPTURA_DIAS_LIMITE", "valor": 3, "descricao": "..." } ]` |
+| `PUT /parametros` | `[ { "chave": "RUPTURA_DIAS_LIMITE", "valor": 5 } ]` (só os alterados) | `204` |
+
+- Chaves usadas pela tela: `MEDIA_MOVEL_DIAS` (3–60), `RUPTURA_DIAS_LIMITE` (1–30), `REPOSICAO_DIAS_COBERTURA` (1–90),
+  `DESPESA_MESES_MEDIA` (1–12), `DESPESA_LIMITE_PERCENTUAL` (5–200), `ABC_LIMITE_A` (50–90), `ABC_LIMITE_B` (60–99, maior que A).
+- Fora da faixa ou chave desconhecida → `422` com `campos.<CHAVE>`.
+- Depois de salvar, **recalcular os alertas** (RN07), para o sino já refletir os novos limites.
 
 ---
 

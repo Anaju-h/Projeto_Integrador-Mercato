@@ -1,0 +1,30 @@
+/** Perfis do sistema (tabela `perfil`) e o que cada um pode fazer. Espelha o SecurityConfig do back-end. */
+export const PERFIS = {
+  ADMINISTRADOR: { rotulo: 'Administrador', tom: 'vinho', descricao: 'Dono(a) ou gerente. Acesso total, incluindo painel, despesas, relatórios e usuários.' },
+  OPERADOR: { rotulo: 'Operador', tom: 'info', descricao: 'Funcionário(a) do caixa. Registra vendas, consulta produtos e estoque e cadastra clientes.' },
+};
+
+export const PERMISSOES = [
+  { grupo: 'Dia a dia', itens: [
+    ['Registrar vendas', true, true],
+    ['Consultar vendas', true, true],
+    ['Cancelar vendas', true, false],
+    ['Ver o painel gerencial', true, false],
+    ['Ver alertas de estoque', true, true],
+    ['Ver alertas de despesa e curva ABC', true, false],
+  ] },
+  { grupo: 'Cadastros', itens: [
+    ['Consultar produtos e estoque', true, true],
+    ['Movimentar estoque', true, true],
+    ['Cadastrar e editar produtos, preços e categorias', true, false],
+    ['Cadastrar e editar clientes', true, true],
+    ['Inativar clientes', true, false],
+    ['Ver dados pessoais completos dos clientes (LGPD)', true, false],
+    ['Fornecedores', true, false],
+  ] },
+  { grupo: 'Financeiro e administração', itens: [
+    ['Despesas', true, false],
+    ['Relatórios', true, false],
+    ['Usuários e regras dos alertas', true, false],
+  ] },
+];
