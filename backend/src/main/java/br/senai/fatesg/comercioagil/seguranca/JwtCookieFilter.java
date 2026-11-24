@@ -32,8 +32,8 @@ public class JwtCookieFilter extends OncePerRequestFilter {
             Arrays.stream(req.getCookies())
                 .filter(c -> jwt.nomeCookie().equals(c.getName()))
                 .findFirst()
-                .map(c -> jwt.validarEObterEmail(c.getValue()))
-                .flatMap(usuarios::buscarAtivo)
+                .map(c -> jwt.validarEObterId(c.getValue()))
+                .flatMap(usuarios::buscarAtivoPorId)
                 .ifPresent(u -> SecurityContextHolder.getContext().setAuthentication(
                     new UsernamePasswordAuthenticationToken(u, null, u.getAuthorities())));
         }

@@ -25,4 +25,10 @@ public class UsuarioDetailsService implements UserDetailsService {
             .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
             .map(UsuarioAutenticado::new);
     }
+
+    public Optional<UsuarioAutenticado> buscarAtivoPorId(Integer id) {
+        return repo.findById(id)
+            .filter(u -> Boolean.TRUE.equals(u.getAtivo()))
+            .map(UsuarioAutenticado::new);
+    }
 }

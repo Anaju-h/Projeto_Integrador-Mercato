@@ -33,7 +33,8 @@ public class TratadorGlobalDeErros {
 
     @ExceptionHandler(RegraNegocioException.class)
     ResponseEntity<ErroResposta> regra(RegraNegocioException e) {
-        return ResponseEntity.unprocessableEntity().body(ErroResposta.de(422, e.getMessage()));
+        return ResponseEntity.unprocessableEntity()
+            .body(new ErroResposta(422, e.getMessage(), e.campos(), LocalDateTime.now()));
     }
 
     @ExceptionHandler(RecursoNaoEncontradoException.class)

@@ -36,7 +36,7 @@ public class JwtService {
     public String gerarToken(UsuarioAutenticado usuario) {
         Instant agora = Instant.now();
         return Jwts.builder()
-            .subject(usuario.getUsername())
+            .subject(usuario.getId().toString())
             .claim("perfil", usuario.getPerfil())
             .issuedAt(Date.from(agora))
             .expiration(Date.from(agora.plus(validade)))
@@ -44,10 +44,11 @@ public class JwtService {
             .compact();
     }
 
-    /** @return e-mail do usuário, ou null se o token for inválido ou expirado */
-    public String validarEObterEmail(String token) {
+    /** @return ID do usuário, ou null se o token for inválido ou expirado */
+    public Integer validarEObterId(String token) {
         try {
-            return Jwts.parser().verifyWith(chave).build().parseSignedClaims(token).getPayload().getSubject();
+            String id = Jwts.parser().verifyWith(chave).build().parseSignedClaims(token).getPayload().getSubject();
+            return Integer.valueOf(id);
         } catch (JwtException | IllegalArgumentException e) {
             return null;
         }
