@@ -101,14 +101,14 @@ export const RELATORIOS = [
   {
     id: 'resultado',
     titulo: 'Resultado do mês',
-    descricao: 'Faturamento menos custo das mercadorias e despesas',
+    descricao: 'Faturamento menos custo estimado das mercadorias e despesas',
     icone: Scale,
     rota: ({ inicio, fim }) => `/relatorios/resultado?inicio=${inicio}&fim=${fim}`,
     linhas: (d) => d || [],
     colunas: [
       { rotulo: 'Mês', valor: (l) => rotuloMes(l.mes), forte: true },
       { rotulo: 'Faturamento', valor: (l) => l.faturamento, formato: 'moeda', direita: true },
-      { rotulo: 'Custo das mercadorias', valor: (l) => l.custoMercadoria, formato: 'moeda', direita: true },
+      { rotulo: 'Custo estimado das mercadorias', valor: (l) => l.custoMercadoria, formato: 'moeda', direita: true },
       { rotulo: 'Despesas', valor: (l) => l.despesas, formato: 'moeda', direita: true },
       { rotulo: 'Resultado', valor: (l) => l.faturamento - l.custoMercadoria - l.despesas, formato: 'resultado', direita: true },
       { rotulo: 'Margem', valor: (l) => (l.faturamento ? ((l.faturamento - l.custoMercadoria - l.despesas) / l.faturamento) * 100 : 0), formato: 'pct', direita: true },
