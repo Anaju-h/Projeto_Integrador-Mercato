@@ -6,8 +6,9 @@ export function baixarCsv(nomeArquivo, cabecalho, linhas) {
   const celula = (v) => {
     if (v == null) return '';
     if (typeof v === 'number') return String(Math.round(v * 100) / 100).replace('.', ',');
-    const s = String(v);
-    return /[;"\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+    const texto = String(v);
+    const s = /^[\s\uFEFF]*[=+@-]|^[\t\r\n]/.test(texto) ? `'${texto}` : texto;
+    return /[;"\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   };
   const csv = `﻿${[cabecalho, ...linhas].map((l) => l.map(celula).join(';')).join('\n')}`;
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
