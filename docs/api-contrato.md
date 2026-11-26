@@ -65,6 +65,8 @@ Ficam na tabela `alerta`, gerados pelo `MotorDeAlertas` (RN07). O front mostra o
 lugares que dividem os mesmos dados: o **sino** do topo (atualiza a cada 2 minutos), o card
 **Alertas** do Painel e a tela **Alertas**.
 
+O motor recalcula na inicialização, diariamente e após a confirmação de mudanças em produtos, estoque, vendas, despesas ou parâmetros. Reposição e ruptura consideram os produtos físicos ativos. Despesas usam o mês corrente e a média configurada. A curva ABC gera um resumo de prioridades do mês corrente.
+
 #### `GET /alertas` e `GET /alertas?status=RESOLVIDO`
 
 Sem parâmetro: os **pendentes** (status `ATIVO` ou `VISTO`). Com `status=RESOLVIDO`: o histórico
