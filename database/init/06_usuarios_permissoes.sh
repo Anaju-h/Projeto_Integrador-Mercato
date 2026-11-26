@@ -5,9 +5,11 @@
 # =====================================================================
 set -e
 mysql -uroot -p"${MYSQL_ROOT_PASSWORD}" "${MYSQL_DATABASE}" <<SQL
--- API: lê e grava, executa procedures; NÃO apaga nem altera estrutura
+-- API: lê, grava, executa procedures e só pode excluir da tabela despesa
 CREATE USER IF NOT EXISTS '${MYSQL_APP_USER}'@'%' IDENTIFIED BY '${MYSQL_APP_PASSWORD}';
 GRANT SELECT, INSERT, UPDATE, EXECUTE ON \`${MYSQL_DATABASE}\`.* TO '${MYSQL_APP_USER}'@'%';
+
+GRANT DELETE ON \`${MYSQL_DATABASE}\`.despesa TO '${MYSQL_APP_USER}'@'%';
 
 -- Relatórios: somente leitura nas views gerenciais
 CREATE ROLE IF NOT EXISTS 'ca_relatorio';

@@ -338,8 +338,8 @@ Só ADMINISTRADOR.
 ```
 
 - Obrigatórios: `descricao`, `valor` (> 0), `data` (não pode ser futura) e `categoriaId`. `fornecedorId` é opcional.
-- `usuario_id`: o usuário logado (enquanto não houver login, o administrador id 1).
-- Depois de gravar, reavaliar o alerta de despesa fora do padrão daquela categoria/mês.
+- `usuario_id`: o usuário logado que registrou o lançamento.
+- O resumo mensal reavalia a regra de despesa fora do padrão a cada consulta. A API publica um evento após criar, editar ou excluir para integração com o motor de alertas.
 
 ### `DELETE /despesas/{id}` → `204`
 
