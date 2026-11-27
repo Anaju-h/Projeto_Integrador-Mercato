@@ -22,6 +22,10 @@ public final class VendaDTO {
 
     public record Linha(long id, LocalDateTime dataHora, String cliente, long quantidadeItens,
                         Pagamento formaPagamento, BigDecimal total, Status status) {}
+    public record Exportacao(long id, LocalDateTime dataHora, String cliente, String operador, Pagamento formaPagamento,
+                             long quantidadeItens, BigDecimal desconto, BigDecimal total, Status status) {}
+    /** Regras que o caixa precisa conhecer. `descontoMaximoPercentual` é null para o administrador (sem limite). */
+    public record Regras(Integer descontoMaximoPercentual) {}
     public record Item(int produtoId, String descricao, int quantidade, BigDecimal precoUnitario, BigDecimal subtotal) {}
     public record Detalhe(long id, LocalDateTime dataHora, String cliente, String usuario,
                           Pagamento formaPagamento, Status status, BigDecimal desconto,

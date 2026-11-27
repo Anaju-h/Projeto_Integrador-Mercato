@@ -1,8 +1,12 @@
 package br.senai.fatesg.comercioagil.venda;
 
 import java.math.BigDecimal;
+import java.math.RoundingMode;
+import java.text.NumberFormat;
 import java.time.LocalDate;
 import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 import org.springframework.context.ApplicationEventPublisher;
@@ -35,13 +39,22 @@ public class VendaService {
 
     @Transactional(readOnly = true)
     public VendaDTO.Pagina listar(long pagina, VendaDTO.Status status, String busca, LocalDate data) {
-        var filtro = new VendaRepository.Filtro(status == null ? null : status.name(),
-            busca == null || busca.isBlank() ? null : busca.strip(), data);
+        var filtro = filtro(status, busca, data);
         var totais = vendas.totais(filtro);
         long paginas = vendas.paginas(totais.total());
         long atual = Math.clamp(pagina, 1, paginas);
         return new VendaDTO.Pagina(vendas.listar(filtro, atual), atual, paginas, totais.total(),
             totais.totalFiltrado(), vendas.resumo());
+    }
+
+    @Transactional(readOnly = true)
+    public List<VendaDTO.Exportacao> exportar(VendaDTO.Status status, String busca, LocalDate data) {
+        return vendas.exportar(filtro(status, busca, data));
+    }
+
+    @Transactional(readOnly = true)
+    public VendaDTO.Regras regras(boolean administrador) {
+        return new VendaDTO.Regras(administrador ? null : vendas.limiteDescontoOperador());
     }
 
     @Transactional(readOnly = true)
@@ -52,7 +65,7 @@ public class VendaService {
     }
 
     @Transactional
-    public VendaDTO.Detalhe registrar(VendaDTO.Request req, Integer usuario) {
+    public VendaDTO.Detalhe registrar(VendaDTO.Request req, Integer usuario, boolean administrador) {
         validarCliente(req);
         BigDecimal desconto = req.desconto() == null ? BigDecimal.ZERO : req.desconto();
         Map<Produto, Integer> itens = carregarItens(req);
@@ -62,6 +75,7 @@ public class VendaService {
         if (desconto.compareTo(subtotal) > 0) {
             throw erro("desconto", "O desconto não pode superar o subtotal.");
         }
+        if (!administrador) validarLimiteDesconto(desconto, subtotal);
         if (subtotal.subtract(desconto).compareTo(TOTAL_MAXIMO) > 0) {
             throw erro("itens", "O valor total ultrapassa o limite por venda.");
         }
@@ -94,6 +108,22 @@ public class VendaService {
         }
         vendas.cancelar(id);
         publicarAlteracao();
+    }
+
+    private static VendaRepository.Filtro filtro(VendaDTO.Status status, String busca, LocalDate data) {
+        return new VendaRepository.Filtro(status == null ? null : status.name(),
+            busca == null || busca.isBlank() ? null : busca.strip(), data);
+    }
+
+    /** RN: o operador só pode dar desconto até o limite configurado pelo administrador (% do subtotal). */
+    private void validarLimiteDesconto(BigDecimal desconto, BigDecimal subtotal) {
+        if (desconto.signum() == 0) return;
+        int limite = vendas.limiteDescontoOperador();
+        BigDecimal maximo = subtotal.multiply(BigDecimal.valueOf(limite)).divide(BigDecimal.valueOf(100), 2, RoundingMode.DOWN);
+        if (desconto.compareTo(maximo) > 0) {
+            throw erro("desconto", "Desconto acima do permitido para o operador (" + limite + "% do subtotal, até "
+                + NumberFormat.getCurrencyInstance(Locale.forLanguageTag("pt-BR")).format(maximo).replace('\u00A0', ' ') + "). Peça ao administrador.");
+        }
     }
 
     private void validarCliente(VendaDTO.Request req) {

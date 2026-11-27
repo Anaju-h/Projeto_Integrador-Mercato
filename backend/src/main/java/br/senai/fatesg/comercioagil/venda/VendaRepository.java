@@ -48,6 +48,26 @@ public class VendaRepository {
             .query(VendaDTO.Linha.class).list();
     }
 
+    /** Todas as vendas do filtro, sem paginação, para a exportação em CSV. */
+    public List<VendaDTO.Exportacao> exportar(Filtro filtro) {
+        return filtrar("""
+            SELECT v.id, v.data_hora, c.nome AS cliente, u.nome AS operador, v.forma_pagamento,
+                   (SELECT COUNT(*) FROM item_venda i WHERE i.venda_id = v.id) AS quantidade_itens,
+                   v.desconto, v.total, v.status
+            """ + FILTROS.replace("LEFT JOIN cliente c ON c.id = v.cliente_id",
+                "LEFT JOIN cliente c ON c.id = v.cliente_id JOIN usuario u ON u.id = v.usuario_id")
+            + "ORDER BY v.data_hora DESC, v.id DESC", filtro)
+            .query(VendaDTO.Exportacao.class).list();
+    }
+
+    /** Limite de desconto do operador em % (tabela `parametro`); usa o padrão se não estiver cadastrado. */
+    public int limiteDescontoOperador() {
+        var valor = db.sql("SELECT valor FROM parametro WHERE chave = 'DESCONTO_LIMITE_OPERADOR'")
+            .query(BigDecimal.class).optional();
+        return br.senai.fatesg.comercioagil.alerta.RegraParametro.DESCONTO_LIMITE_OPERADOR
+            .ler(valor.map(v -> java.util.Map.of("DESCONTO_LIMITE_OPERADOR", v)).orElse(java.util.Map.of()));
+    }
+
     public long paginas(long total) {
         return Math.max(1, (total + TAMANHO_PAGINA - 1) / TAMANHO_PAGINA);
     }

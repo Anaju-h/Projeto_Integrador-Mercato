@@ -36,15 +36,28 @@ function Resumo({ rotulo, valor, selo }) {
   );
 }
 
-/** Baixa um CSV com as vendas da página atual (separador ";" abre direto no Excel em pt-BR). */
-function exportarCsv(vendas, avisar) {
-  const cabecalho = ['Venda', 'Data', 'Cliente', 'Itens', 'Pagamento', 'Total', 'Situação'];
-  const linhas = vendas.map((v) => [
-      v.id, formatarDataHoraCompleta(v.dataHora), v.cliente || 'Cliente avulso', v.quantidadeItens,
-      FORMAS_PAGAMENTO[v.formaPagamento], v.total, SITUACOES_VENDA[v.status].rotulo,
+/**
+ * Baixa um CSV com TODAS as vendas que batem com os filtros (não só a página atual).
+ * Separador ";" abre direto no Excel em pt-BR.
+ */
+async function exportarCsv(filtros, avisar) {
+  const cabecalho = ['Venda', 'Data', 'Cliente', 'Operador', 'Itens', 'Pagamento', 'Desconto', 'Total', 'Situação'];
+  let quantidade = 0;
+  const buscar = async () => {
+    const vendas = await api.get(`/vendas/exportar${filtros.toString() ? `?${filtros}` : ''}`);
+    quantidade = vendas.length;
+    return vendas.map((v) => [
+      v.id, formatarDataHoraCompleta(v.dataHora), v.cliente || 'Cliente avulso', v.operador, v.quantidadeItens,
+      FORMAS_PAGAMENTO[v.formaPagamento], v.desconto, v.total, SITUACOES_VENDA[v.status].rotulo,
     ]);
-  baixarCsv(`vendas-${new Date().toISOString().slice(0, 10)}`, cabecalho, linhas)
-    .then((r) => { const m = avisoExportacao(r, 'Arquivo de vendas'); if (m) avisar(m, { detalhe: `${linhas.length} venda(s) desta página` }); });
+  };
+  try {
+    const r = await baixarCsv(`vendas-${new Date().toISOString().slice(0, 10)}`, cabecalho, buscar);
+    const m = avisoExportacao(r, 'Arquivo de vendas');
+    if (m) avisar(m, { detalhe: `${quantidade} ${quantidade === 1 ? 'venda exportada' : 'vendas exportadas'}` });
+  } catch (falha) {
+    avisar('Não foi possível exportar', { detalhe: falha.message, tom: 'erro' });
+  }
 }
 
 function DetalheVenda({ id, onFechar, onCancelada }) {
@@ -159,13 +172,19 @@ export default function Vendas() {
     return () => clearTimeout(t);
   }, [busca]);
 
-  const consulta = useMemo(() => {
-    const q = new URLSearchParams({ pagina: String(pagina) });
+  const filtros = useMemo(() => {
+    const q = new URLSearchParams();
     if (status) q.set('status', status);
     if (buscaAplicada) q.set('busca', buscaAplicada);
     if (data) q.set('data', data);
-    return `/vendas?${q}`;
-  }, [status, buscaAplicada, data, pagina]);
+    return q;
+  }, [status, buscaAplicada, data]);
+  const consulta = `/vendas?${new URLSearchParams([['pagina', String(pagina)], ...filtros])}`;
+  const [exportando, setExportando] = useState(false);
+  const exportar = async () => {
+    setExportando(true);
+    try { await exportarCsv(filtros, avisar); } finally { setExportando(false); }
+  };
 
   const lista = useApi(consulta);
   const d = lista.dados;
@@ -177,7 +196,8 @@ export default function Vendas() {
   return (
     <>
       <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'}${ehAdmin && d.totalFiltrado != null ? ` · ${formatarMoeda(d.totalFiltrado)}` : ''}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
-        {ehAdmin && <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens, avisar)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>}
+        {ehAdmin && <button type="button" className="btn-contorno" onClick={exportar} disabled={!d?.total || exportando}
+          title={d?.total ? `Exporta as ${d.total} vendas do filtro atual` : undefined}><Download size={16} />{exportando ? 'Exportando…' : 'Exportar'}</button>}
       </CabecalhoPagina>
 
       {ehAdmin && (

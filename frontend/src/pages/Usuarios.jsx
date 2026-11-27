@@ -9,7 +9,7 @@ import AbaUsuarios from './usuarios/AbaUsuarios.jsx';
 const ABAS = [
   { valor: 'usuarios', rotulo: 'Usuários', icone: Users, subtitulo: 'Quem acessa o sistema e com qual perfil.' },
   { valor: 'perfis', rotulo: 'Perfis e permissões', icone: ShieldCheck, subtitulo: 'O que o administrador e o operador podem fazer.' },
-  { valor: 'regras', rotulo: 'Regras dos alertas', icone: SlidersHorizontal, subtitulo: 'Os limites que decidem quando um alerta aparece.' },
+  { valor: 'regras', rotulo: 'Regras e limites', icone: SlidersHorizontal, subtitulo: 'Os limites dos alertas e o desconto máximo do caixa.' },
 ];
 
 export default function Usuarios() {

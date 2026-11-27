@@ -7,6 +7,7 @@ export const PERFIS = {
 export const PERMISSOES = [
   { grupo: 'Dia a dia', itens: [
     ['Registrar vendas', true, true],
+    ['Dar desconto sem limite (o operador tem o limite das regras)', true, false],
     ['Consultar vendas (lista e detalhe)', true, true],
     ['Ver faturamento, totais e ticket médio', true, false],
     ['Exportar dados em CSV', true, false],
@@ -29,6 +30,6 @@ export const PERMISSOES = [
   { grupo: 'Financeiro e administração', itens: [
     ['Despesas', true, false],
     ['Relatórios', true, false],
-    ['Usuários e regras dos alertas', true, false],
+    ['Usuários, regras e limites', true, false],
   ] },
 ];

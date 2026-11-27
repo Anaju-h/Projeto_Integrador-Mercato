@@ -74,6 +74,7 @@ export default function NovaVenda() {
   const avisar = useAviso();
   const navegar = useNavigate();
   const clientes = useApi('/clientes');
+  const regras = useApi('/vendas/regras');
   const busca = useRef(null);
 
   const [itens, setItens] = useState([]);
@@ -94,6 +95,10 @@ export default function NovaVenda() {
     ? Math.round((subtotal * (Number(String(desconto).replace(',', '.')) || 0)) / 100)
     : descontoDigitado;
   const total = Math.max(0, subtotal - (Number.isFinite(descontoCent) ? descontoCent : 0));
+  // RN: o operador só dá desconto até o limite definido pelo administrador (null = sem limite)
+  const limitePct = regras.dados?.descontoMaximoPercentual ?? null;
+  const limiteCent = limitePct == null ? null : Math.floor((subtotal * limitePct) / 100);
+  const acimaDoLimite = limiteCent != null && Number.isFinite(descontoCent) && descontoCent > limiteCent;
   const recebidoCent = recebido === '' ? 0 : centavos(recebido);
   const troco = pagamento === 'DINHEIRO' && recebidoCent > total ? recebidoCent - total : 0;
   const unidades = itens.reduce((s, i) => s + (Number(i.quantidade) || 0), 0);
@@ -147,6 +152,7 @@ export default function NovaVenda() {
     if (!itens.length) { setErro('Adicione pelo menos um item à venda.'); return; }
     if (itens.some((i) => !Number.isInteger(Number(i.quantidade)) || Number(i.quantidade) < 1)) { setErro('Informe uma quantidade inteira maior que zero para cada item.'); return; }
     if (!Number.isFinite(descontoCent) || descontoCent < 0 || descontoCent > subtotal) { setErro('O desconto deve ficar entre zero e o subtotal.'); return; }
+    if (acimaDoLimite) { setErro(`O desconto passa do limite do operador (${limitePct}% do subtotal, até ${reais(limiteCent)}). Peça ao administrador.`); return; }
     if (pagamento === 'DINHEIRO' && recebido !== '' && recebidoCent < total) { setErro('O valor recebido é menor que o total.'); return; }
 
     setEnviando(true);
@@ -258,8 +264,14 @@ export default function NovaVenda() {
                 <button type="button" aria-pressed={descontoEmPct} onClick={() => { setDescontoEmPct(true); setDesconto(''); }} className={`rounded-[7px] px-2 py-0.5 ${descontoEmPct ? 'bg-white text-tinta shadow-suave' : 'text-apoio'}`}><Percent size={11} className="inline" /></button>
               </div>
             </div>
-            <input id="venda-desconto" className="campo" inputMode="decimal" placeholder={descontoEmPct ? '0 %' : 'R$ 0,00'} value={desconto} disabled={enviando}
+            <input id="venda-desconto" className={`campo ${acimaDoLimite ? 'border-erro' : ''}`} inputMode="decimal" placeholder={descontoEmPct ? '0 %' : 'R$ 0,00'} value={desconto} disabled={enviando}
+              aria-invalid={acimaDoLimite} aria-describedby={limitePct != null ? 'venda-desconto-limite' : undefined}
               onChange={(e) => setDesconto(e.target.value.replace(/[^\d.,]/g, ''))} />
+            {limitePct != null && (
+              <p id="venda-desconto-limite" className={`mt-1.5 text-xs ${acimaDoLimite ? 'font-semibold text-erro' : 'text-apoio'}`}>
+                {limitePct === 0 ? 'Desconto só com o administrador.' : `Limite do operador: ${limitePct}%${subtotal > 0 ? ` (até ${reais(limiteCent)})` : ''}.`}
+              </p>
+            )}
           </div>
 
           {pagamento === 'DINHEIRO' && (

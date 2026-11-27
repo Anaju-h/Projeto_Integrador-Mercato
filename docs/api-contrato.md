@@ -156,8 +156,28 @@ Administrador e Operador autenticados podem registrar uma venda. A resposta tem 
 ```
 
 - O preço unitário vem do cadastro e fica gravado no item. A venda, os itens e a baixa dos produtos físicos são gravados em uma transação.
-- Venda avulsa aceita `clienteId: null`. `FIADO` (venda a prazo) é recusado com `400` no campo `formaPagamento`.
+- Venda avulsa aceita `clienteId: null`. `FIADO` (venda a prazo) é recusado com `422` no campo `formaPagamento`.
 - Desconto acima do subtotal, item duplicado, cliente inativo e saldo insuficiente retornam `422`.
+- **RN: limite de desconto do operador.** O OPERADOR só pode dar desconto até `DESCONTO_LIMITE_OPERADOR`% do subtotal (padrão 10). Acima disso → `422` em `campos.desconto`. O ADMINISTRADOR não tem limite.
+
+### `GET /vendas/regras`
+
+Regras que a tela do caixa precisa conhecer antes de finalizar.
+
+```json
+{ "descontoMaximoPercentual": 10 }
+```
+
+`descontoMaximoPercentual` é `null` para o ADMINISTRADOR (sem limite).
+
+### `GET /vendas/exportar?status=&busca=&data=`
+
+Só ADMINISTRADOR. Mesmos filtros da listagem, **sem paginação**: devolve todas as vendas do filtro, da mais nova para a mais antiga, para o CSV.
+
+```json
+[ { "id": 1532, "dataHora": "2026-11-23T10:42:00", "cliente": "João Pereira", "operador": "João Costa", "formaPagamento": "PIX",
+    "quantidadeItens": 3, "desconto": 5.0, "total": 154.7, "status": "CONCLUIDA" } ]
+```
 
 ### `POST /vendas/{id}/cancelar` → `204`
 
@@ -481,7 +501,7 @@ Redefinição feita pelo administrador. Mesma regra de senha.
 - Inativo não consegue fazer login; o histórico (vendas, movimentações) continua.
 - Não pode inativar a si mesmo nem o **último administrador ativo** → `422` com mensagem clara.
 
-## Regras dos alertas (parâmetros)
+## Regras e limites (parâmetros)
 
 Só ADMINISTRADOR. Tabela `parametro`.
 
@@ -491,7 +511,9 @@ Só ADMINISTRADOR. Tabela `parametro`.
 | `PUT /parametros` | `[ { "chave": "RUPTURA_DIAS_LIMITE", "valor": 5 } ]` (só os alterados) | `204` |
 
 - Chaves usadas pela tela: `MEDIA_MOVEL_DIAS` (3–60), `RUPTURA_DIAS_LIMITE` (1–30), `REPOSICAO_DIAS_COBERTURA` (1–90),
-  `DESPESA_MESES_MEDIA` (1–12), `DESPESA_LIMITE_PERCENTUAL` (5–200), `ABC_LIMITE_A` (50–90), `ABC_LIMITE_B` (60–99, maior que A).
+  `DESPESA_MESES_MEDIA` (1–12), `DESPESA_LIMITE_PERCENTUAL` (5–200), `ABC_LIMITE_A` (50–90), `ABC_LIMITE_B` (60–99, maior que A)
+  e `DESCONTO_LIMITE_OPERADOR` (0–100, % do subtotal que o operador pode dar de desconto).
+- `DESCONTO_LIMITE_OPERADOR` é criado na inicialização do back se o banco ainda não tiver (bancos antigos).
 - Fora da faixa ou chave desconhecida → `422` com `campos.<CHAVE>`.
 - Depois de salvar, **recalcular os alertas** (RN07), para o sino já refletir os novos limites.
 

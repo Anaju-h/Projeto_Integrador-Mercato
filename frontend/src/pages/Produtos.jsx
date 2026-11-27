@@ -180,7 +180,7 @@ export default function Produtos() {
                   <th className="text-right">Preço</th>
                   <th>Estoque</th>
                   <th>Situação</th>
-                  <th className="w-12"><span className="sr-only">Ações</span></th>
+                  {ehAdmin && <th className="w-12"><span className="sr-only">Ações</span></th>}
                 </tr>
               </thead>
               <tbody>
@@ -196,13 +196,15 @@ export default function Produtos() {
                       <td className="numero text-right">{formatarMoeda(p.precoVenda)}</td>
                       <td><BarraEstoque p={p} /></td>
                       <td><Badge tom={s.tom}>{s.rotulo}</Badge></td>
-                      <td className="text-right">
-                        <MenuAcoes rotulo={`Ações de ${p.descricao}`} acoes={[
-                          ehAdmin && p.tipo === 'FISICO' && { rotulo: 'Movimentar estoque', icone: ArrowLeftRight, onClick: () => setMovimentar({ aberto: true, produto: p }) },
-                          ehAdmin && { rotulo: 'Editar', icone: Pencil, onClick: () => setFormulario({ aberto: true, produto: p }) },
-                          ehAdmin && { rotulo: 'Inativar', icone: Trash2, perigo: true, onClick: () => setInativar(p) },
-                        ]} />
-                      </td>
+                      {ehAdmin && (
+                        <td className="text-right">
+                          <MenuAcoes rotulo={`Ações de ${p.descricao}`} acoes={[
+                            p.tipo === 'FISICO' && { rotulo: 'Movimentar estoque', icone: ArrowLeftRight, onClick: () => setMovimentar({ aberto: true, produto: p }) },
+                            { rotulo: 'Editar', icone: Pencil, onClick: () => setFormulario({ aberto: true, produto: p }) },
+                            { rotulo: 'Inativar', icone: Trash2, perigo: true, onClick: () => setInativar(p) },
+                          ]} />
+                        </td>
+                      )}
                     </tr>
                   );
                 })}

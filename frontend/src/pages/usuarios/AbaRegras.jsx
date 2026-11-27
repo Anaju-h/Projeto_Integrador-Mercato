@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from 'react';
-import { RotateCcw, Save } from 'lucide-react';
+import { BadgePercent, RotateCcw, Save } from 'lucide-react';
 import EstadoVazio from '../../components/ui/EstadoVazio.jsx';
 import MensagemErro from '../../components/ui/MensagemErro.jsx';
 import { useAlertas } from '../../contexts/AlertasContext.jsx';
@@ -11,6 +11,7 @@ import { tipoAlerta } from '../../utils/alertas.js';
 /**
  * Limites das regras dos alertas (tabela `parametro`). Cada campo tem unidade, faixa
  * permitida e uma frase que mostra, com o valor digitado, como a regra vai funcionar.
+ * O limite de desconto do operador não é um alerta: usa o cobre em vez do mel.
  */
 const GRUPOS = [
   {
@@ -41,6 +42,14 @@ const GRUPOS = [
       { chave: 'ABC_LIMITE_B', rotulo: 'Classe B até', unidade: '% acumulado', min: 60, max: 99 },
     ],
     frase: (v) => `Classe A: produtos que somam até ${v.ABC_LIMITE_A}% do faturamento. B: até ${v.ABC_LIMITE_B}%. C: o restante.`,
+  },
+  {
+    rotulo: 'Desconto no caixa',
+    icone: BadgePercent,
+    campos: [{ chave: 'DESCONTO_LIMITE_OPERADOR', rotulo: 'O operador pode dar até', unidade: '% do subtotal', min: 0, max: 100 }],
+    frase: (v) => (v.DESCONTO_LIMITE_OPERADOR === '0'
+      ? 'O operador não pode dar desconto. Só o administrador concede descontos na venda.'
+      : `Na Nova venda, o operador pode dar até ${v.DESCONTO_LIMITE_OPERADOR}% de desconto sobre o subtotal. Acima disso, só o administrador. O administrador não tem limite.`),
   },
 ];
 const CAMPOS = GRUPOS.flatMap((g) => g.campos);
@@ -73,7 +82,7 @@ export default function AbaRegras() {
     setErroGeral('');
     try {
       await api.put('/parametros', alterados.map((c) => ({ chave: c.chave, valor: Number(valores[c.chave]) })));
-      avisar('Regras atualizadas', { detalhe: 'Os alertas são recalculados com os novos limites.' });
+      avisar('Regras atualizadas', { detalhe: 'Os novos limites já valem para os alertas e para o caixa.' });
       parametros.recarregar();
       alertas.recarregar();
     } catch (e) {
@@ -94,12 +103,12 @@ export default function AbaRegras() {
       <MensagemErro>{erroGeral}</MensagemErro>
       <div className="flex flex-col gap-4">
         {GRUPOS.map((g) => {
-          const t = tipoAlerta(g.tipo);
+          const t = g.tipo ? tipoAlerta(g.tipo) : g;
           return (
-            <section key={g.tipo} className="card grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
+            <section key={g.tipo || g.rotulo} className="card grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
               <div className="flex flex-col gap-4">
                 <h2 className="flex items-center gap-2.5 text-[16px]">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mel-suave text-mel-icone"><t.icone size={16} /></span>
+                  <span className={`flex h-8 w-8 items-center justify-center rounded-[10px] ${g.tipo ? 'bg-mel-suave text-mel-icone' : 'bg-cobre-suave text-cobre'}`}><t.icone size={16} /></span>
                   {t.rotulo}
                 </h2>
                 <div className="flex flex-wrap gap-x-6 gap-y-4">

@@ -83,7 +83,7 @@ export default function Clientes() {
 
   return (
     <div className="flex flex-col gap-6">
-      <CabecalhoPagina eyebrow="Cadastros" titulo="Clientes" subtitulo="Quem compra no empório, quanto já comprou e quem aceita receber novidades.">
+      <CabecalhoPagina eyebrow="Cadastros" titulo="Clientes" subtitulo={ehAdmin ? 'Quem compra no empório, quanto já comprou e quem aceita receber novidades.' : 'Quem compra no empório e quem aceita receber novidades.'}>
         <button type="button" className="btn-acao" onClick={novo}><Plus size={16} />Novo cliente</button>
       </CabecalhoPagina>
 

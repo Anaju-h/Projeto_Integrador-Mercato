@@ -17,7 +17,8 @@ INSERT INTO parametro (chave, valor, descricao) VALUES
  ('DESPESA_LIMITE_PERCENTUAL',25,'Despesa acima da média + este percentual é sinalizada'),
  ('DESPESA_MESES_MEDIA',3,'Meses usados na média histórica de despesas'),
  ('ABC_LIMITE_A',80,'Percentual acumulado da classe A'),
- ('ABC_LIMITE_B',95,'Percentual acumulado da classe B');
+ ('ABC_LIMITE_B',95,'Percentual acumulado da classe B'),
+ ('DESCONTO_LIMITE_OPERADOR',10,'Desconto máximo que o operador pode dar (% do subtotal)');
 INSERT INTO categoria (id, nome) VALUES (1,'Queijos e frios'),(2,'Cafés e chás'),(3,'Azeites e temperos'),(4,'Vinhos e bebidas'),(5,'Mercearia fina'),(6,'Doces e chocolates'),(7,'Pães e massas'),(8,'Serviços');
 INSERT INTO categoria_despesa (id, nome) VALUES (1,'Aluguel'),(2,'Energia'),(3,'Internet e telefone'),(4,'Embalagens e materiais'),(5,'Manutenção'),(6,'Salários'),(7,'Frete');
 INSERT INTO fornecedor (id, razao_social, cnpj, contato, telefone, email) VALUES

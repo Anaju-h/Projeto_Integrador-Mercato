@@ -9,7 +9,8 @@ public enum RegraParametro {
     DESPESA_MESES_MEDIA(1, 12, 3),
     DESPESA_LIMITE_PERCENTUAL(5, 200, 25),
     ABC_LIMITE_A(50, 90, 80),
-    ABC_LIMITE_B(60, 99, 95);
+    ABC_LIMITE_B(60, 99, 95),
+    DESCONTO_LIMITE_OPERADOR(0, 100, 10);
 
     private final int minimo;
     private final int maximo;
