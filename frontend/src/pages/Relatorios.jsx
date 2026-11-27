@@ -14,6 +14,7 @@ import {
 } from '../utils/formatadores.js';
 import { iso } from '../utils/periodo.js';
 import { RELATORIOS } from './relatorios/definicoes.js';
+import CampoData from '../components/ui/CampoData.jsx';
 
 const PERIODOS = [
   { valor: 'mes', rotulo: 'Este mês' },
@@ -121,11 +122,9 @@ export default function Relatorios() {
             : <Chips rotulo="Período" valor={periodo} onChange={setPeriodo} opcoes={PERIODOS} />}
           {!rel.semPeriodo && periodo === 'personalizado' && (
             <div className="flex items-center gap-2">
-              <label htmlFor="rel-inicio" className="sr-only">Data inicial</label>
-              <input id="rel-inicio" type="date" className="campo h-9 w-auto text-[13px]" value={personalizado.inicio} max={personalizado.fim} onChange={(e) => setPersonalizado((p) => ({ ...p, inicio: e.target.value }))} />
+              <div className="w-[150px]"><CampoData id="rel-inicio" aria-label="Data inicial" tamanho="sm" valor={personalizado.inicio} max={personalizado.fim} onChange={(inicio) => setPersonalizado((p) => ({ ...p, inicio }))} /></div>
               <span className="text-xs text-apoio">até</span>
-              <label htmlFor="rel-fim" className="sr-only">Data final</label>
-              <input id="rel-fim" type="date" className="campo h-9 w-auto text-[13px]" value={personalizado.fim} min={personalizado.inicio} max={iso(new Date())} onChange={(e) => setPersonalizado((p) => ({ ...p, fim: e.target.value }))} />
+              <div className="w-[150px]"><CampoData id="rel-fim" aria-label="Data final" tamanho="sm" valor={personalizado.fim} min={personalizado.inicio} max={iso(new Date())} onChange={(fim) => setPersonalizado((p) => ({ ...p, fim }))} /></div>
             </div>
           )}
           {rel.agrupar && <Chips rotulo="Agrupar" valor={agrupamento} onChange={setAgrupamento} opcoes={AGRUPAMENTOS} />}

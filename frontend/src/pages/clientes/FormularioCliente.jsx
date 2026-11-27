@@ -115,7 +115,7 @@ export default function FormularioCliente({ aberto, cliente, onFechar, onSalvo }
             placeholder={!ehAdmin && !alterados.email ? cliente?.email || '' : ''} />
         </div>
         <label htmlFor="cli-consentimento" className={`flex cursor-pointer gap-3 rounded-[12px] border p-3.5 transition ${form.consentimento ? 'border-garrafa bg-garrafa-suave/60' : 'border-borda-forte'}`}>
-          <input id="cli-consentimento" type="checkbox" className="mt-0.5 h-4 w-4 flex-none accent-[#1F3D36]" checked={form.consentimento}
+          <input id="cli-consentimento" type="checkbox" className="mt-0.5" checked={form.consentimento}
             onChange={(e) => setForm((f) => ({ ...f, consentimento: e.target.checked }))} />
           <span>
             <span className="flex items-center gap-1.5 text-[13.5px] font-semibold"><ShieldCheck size={15} className="text-garrafa" />Aceita receber contato</span>

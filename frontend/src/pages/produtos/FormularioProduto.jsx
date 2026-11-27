@@ -5,6 +5,7 @@ import Gaveta from '../../components/ui/Gaveta.jsx';
 import MensagemErro from '../../components/ui/MensagemErro.jsx';
 import { useAviso } from '../../contexts/AvisoContext.jsx';
 import { api } from '../../services/api.js';
+import Seletor from '../../components/ui/Seletor.jsx';
 
 const VAZIO = { codigo: '', descricao: '', tipo: 'FISICO', categoriaId: '', fornecedorId: '', precoVenda: '', precoCusto: '', estoqueMinimo: '0' };
 
@@ -106,17 +107,13 @@ export default function FormularioProduto({ aberto, produto, categorias, fornece
           <Campo id="descricao" rotulo="Descrição" obrigatorio erro={erros.descricao} value={form.descricao} onChange={mudar('descricao')} maxLength={120} placeholder="Ex.: Queijo Canastra meia-cura (kg)" />
         </div>
         <Campo id="categoria" rotulo="Categoria" obrigatorio erro={erros.categoriaId}>
-          <select id="categoria" className={`campo ${erros.categoriaId ? 'border-erro' : ''}`} value={form.categoriaId} onChange={mudar('categoriaId')} aria-invalid={Boolean(erros.categoriaId)}>
-            <option value="">Selecione…</option>
-            {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select>
+          <Seletor id="categoria" valor={form.categoriaId} erro={erros.categoriaId} onChange={(v) => setForm((f) => ({ ...f, categoriaId: v }))}
+            opcoes={categorias.map((c) => ({ valor: String(c.id), rotulo: c.nome }))} vazio="Nenhuma categoria cadastrada" />
         </Campo>
         {form.tipo === 'FISICO' && (
           <Campo id="fornecedor" rotulo="Fornecedor principal" erro={erros.fornecedorId} dica={fornecedores.length ? 'Opcional' : 'Nenhum fornecedor cadastrado ainda'}>
-            <select id="fornecedor" className="campo" value={form.fornecedorId} onChange={mudar('fornecedorId')} disabled={!fornecedores.length}>
-              <option value="">Nenhum</option>
-              {fornecedores.map((f) => <option key={f.id} value={f.id}>{f.razaoSocial}</option>)}
-            </select>
+            <Seletor id="fornecedor" valor={form.fornecedorId} desabilitado={!fornecedores.length} onChange={(v) => setForm((f) => ({ ...f, fornecedorId: v }))}
+              opcoes={[{ valor: '', rotulo: 'Nenhum' }, ...fornecedores.map((f) => ({ valor: String(f.id), rotulo: f.razaoSocial }))]} />
           </Campo>
         )}
         <div className="grid grid-cols-2 gap-3">

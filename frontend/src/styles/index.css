@@ -43,6 +43,39 @@
   .tabela tbody tr { @apply transition-colors hover:bg-[#FAF8F3]; }
 }
 
+/* Campos de número sem as setinhas do navegador (o valor é digitado ou ajustado por botões) */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+input[type='number'] { -moz-appearance: textfield; appearance: textfield; }
+
+/* Caixa de marcar e botão de opção no padrão do sistema */
+input[type='checkbox'], input[type='radio'] {
+  appearance: none; -webkit-appearance: none; flex: none; width: 18px; height: 18px; margin: 0;
+  display: inline-grid; place-content: center; cursor: pointer;
+  border: 1.5px solid #C7BFAE; background: #fff; transition: border-color .15s, background-color .15s, box-shadow .15s;
+}
+input[type='checkbox'] { border-radius: 6px; }
+input[type='radio'] { border-radius: 999px; }
+input[type='checkbox']::before {
+  content: ''; width: 10px; height: 10px; transform: scale(0); transition: transform .12s ease-out;
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%); background: #fff;
+}
+input[type='radio']::before {
+  content: ''; width: 8px; height: 8px; border-radius: 999px; transform: scale(0); transition: transform .12s ease-out; background: #fff;
+}
+input[type='checkbox']:checked, input[type='radio']:checked { background: #1F3D36; border-color: #1F3D36; }
+input[type='checkbox']:checked::before, input[type='radio']:checked::before { transform: scale(1); }
+input[type='checkbox']:hover:not(:disabled), input[type='radio']:hover:not(:disabled) { border-color: #1F3D36; }
+input[type='checkbox']:focus-visible, input[type='radio']:focus-visible { outline: none; box-shadow: 0 0 0 4px rgba(156, 95, 44, .18); border-color: #9C5F2C; }
+input[type='checkbox']:disabled, input[type='radio']:disabled { cursor: not-allowed; opacity: .45; }
+
+/* Barras de rolagem finas e discretas */
+* { scrollbar-width: thin; scrollbar-color: #D6D0C2 transparent; }
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-thumb { background: #D6D0C2; border-radius: 99px; border: 2px solid transparent; background-clip: padding-box; }
+*::-webkit-scrollbar-thumb:hover { background-color: #C7BFAE; }
+*::-webkit-scrollbar-track { background: transparent; }
+
 /* Acessibilidade: sem animações para quem pediu "reduzir movimento" no sistema */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }

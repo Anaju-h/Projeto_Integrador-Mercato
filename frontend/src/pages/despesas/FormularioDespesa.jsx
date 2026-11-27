@@ -5,6 +5,8 @@ import MensagemErro from '../../components/ui/MensagemErro.jsx';
 import { useAviso } from '../../contexts/AvisoContext.jsx';
 import { api } from '../../services/api.js';
 import { iso } from '../../utils/periodo.js';
+import Seletor from '../../components/ui/Seletor.jsx';
+import CampoData from '../../components/ui/CampoData.jsx';
 
 const vazio = () => ({ descricao: '', valor: '', data: iso(new Date()), categoriaId: '', fornecedorId: '' });
 
@@ -85,21 +87,24 @@ export default function FormularioDespesa({ aberto, despesa, categorias, fornece
         <Campo id="des-descricao" rotulo="Descrição" obrigatorio erro={erros.descricao} value={form.descricao} onChange={mudar('descricao')} maxLength={150} placeholder="Ex.: Conta de energia de novembro" autoComplete="off" />
         <div className="grid grid-cols-2 gap-3">
           <Campo id="des-valor" rotulo="Valor (R$)" obrigatorio erro={erros.valor} type="number" inputMode="decimal" min="0.01" step="0.01" value={form.valor} onChange={mudar('valor')} />
-          <Campo id="des-data" rotulo="Data" obrigatorio erro={erros.data} type="date" max={hoje} value={form.data} onChange={mudar('data')} />
+          <Campo id="des-data" rotulo="Data" obrigatorio erro={erros.data}>
+            <CampoData id="des-data" valor={form.data} max={hoje} erro={erros.data} onChange={(v) => setForm((f) => ({ ...f, data: v }))} />
+          </Campo>
         </div>
         <Campo id="des-categoria" rotulo="Categoria" obrigatorio erro={erros.categoriaId}>
-          <select id="des-categoria" className={`campo ${erros.categoriaId ? 'border-erro' : ''}`} value={form.categoriaId} onChange={mudar('categoriaId')} aria-invalid={Boolean(erros.categoriaId)}>
-            <option value="">Selecione…</option>
-            {categoriaHistorica && <option value={despesa.categoriaId}>{despesa.categoria} (inativa)</option>}
-            {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select>
+          <Seletor id="des-categoria" valor={form.categoriaId} erro={erros.categoriaId} onChange={(v) => setForm((f) => ({ ...f, categoriaId: v }))}
+            opcoes={[
+              ...(categoriaHistorica ? [{ valor: String(despesa.categoriaId), rotulo: `${despesa.categoria} (inativa)` }] : []),
+              ...categorias.map((c) => ({ valor: String(c.id), rotulo: c.nome })),
+            ]} vazio="Nenhuma categoria cadastrada" />
         </Campo>
         <Campo id="des-fornecedor" rotulo="Fornecedor" erro={erros.fornecedorId} dica="Opcional. Use para compras de mercadoria.">
-          <select id="des-fornecedor" className="campo" value={form.fornecedorId} onChange={mudar('fornecedorId')} disabled={!fornecedores.length && !fornecedorHistorico}>
-            <option value="">Nenhum</option>
-            {fornecedorHistorico && <option value={despesa.fornecedorId}>{despesa.fornecedor} (inativo)</option>}
-            {fornecedores.map((f) => <option key={f.id} value={f.id}>{f.razaoSocial}</option>)}
-          </select>
+          <Seletor id="des-fornecedor" valor={form.fornecedorId} desabilitado={!fornecedores.length && !fornecedorHistorico} onChange={(v) => setForm((f) => ({ ...f, fornecedorId: v }))}
+            opcoes={[
+              { valor: '', rotulo: 'Nenhum' },
+              ...(fornecedorHistorico ? [{ valor: String(despesa.fornecedorId), rotulo: `${despesa.fornecedor} (inativo)` }] : []),
+              ...fornecedores.map((f) => ({ valor: String(f.id), rotulo: f.razaoSocial })),
+            ]} />
         </Campo>
       </form>
     </Gaveta>

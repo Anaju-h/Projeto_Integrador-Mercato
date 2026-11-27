@@ -21,6 +21,7 @@ import { formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/fo
 import FormularioProduto from './produtos/FormularioProduto.jsx';
 import GerenciarCategorias from '../components/cadastro/GerenciarCategorias.jsx';
 import MovimentarEstoque from './produtos/MovimentarEstoque.jsx';
+import Seletor from '../components/ui/Seletor.jsx';
 
 const SITUACOES = {
   NORMAL: { rotulo: 'Normal', tom: 'sucesso' },
@@ -134,11 +135,10 @@ export default function Produtos() {
       <section className="card p-0">
         <div className="flex flex-wrap items-center gap-3 border-b border-borda px-5 py-4">
           <Chips rotulo="Situação do estoque" valor={situacao} onChange={mudarSituacao} opcoes={FILTROS} />
-          <label htmlFor="filtro-categoria" className="sr-only">Categoria</label>
-          <select id="filtro-categoria" className="campo h-9 w-auto min-w-[170px] py-0 text-[13px]" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-            <option value="">Todas as categorias</option>
-            {cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-          </select>
+          <div className="w-[200px]">
+            <Seletor id="filtro-categoria" aria-label="Categoria" tamanho="sm" valor={categoria} onChange={setCategoria}
+              opcoes={[{ valor: '', rotulo: 'Todas as categorias' }, ...cats.map((c) => ({ valor: String(c.id), rotulo: c.nome }))]} />
+          </div>
           <CampoBusca id="busca-produto" valor={busca} onChange={setBusca} placeholder="Buscar por nome ou código" />
         </div>
 

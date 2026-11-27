@@ -11,6 +11,7 @@ import { useApi } from '../hooks.js';
 import { api } from '../services/api.js';
 import { formatarMoeda } from '../utils/formatadores.js';
 import BuscaProduto from './novaVenda/BuscaProduto.jsx';
+import Seletor from '../components/ui/Seletor.jsx';
 
 const PAGAMENTOS = [
   { valor: 'PIX', rotulo: 'Pix', icone: QrCode },
@@ -228,11 +229,10 @@ export default function NovaVenda() {
         <form id="form-venda" onSubmit={finalizar} noValidate className="card flex flex-col gap-5 lg:sticky lg:top-[96px]">
           <div>
             <label htmlFor="venda-cliente" className="rotulo">Cliente <span className="font-normal text-apoio-claro">(opcional)</span></label>
-            <select id="venda-cliente" className="campo" value={clienteId}
-              disabled={enviando || clientes.carregando} onChange={(e) => setClienteId(e.target.value)}>
-              <option value="">Cliente avulso</option>
-              {clientes.dados?.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-            </select>
+            <Seletor id="venda-cliente" valor={clienteId} onChange={setClienteId} desabilitado={enviando || clientes.carregando} busca
+              placeholder={clientes.carregando ? 'Carregando clientes…' : 'Cliente avulso'}
+              opcoes={[{ valor: '', rotulo: 'Cliente avulso', detalhe: 'Venda sem identificar o cliente' },
+                ...(clientes.dados || []).map((c) => ({ valor: String(c.id), rotulo: c.nome, detalhe: c.telefone ? c.telefone.replace(/^(\d{2})(\d{4,5})(\d{4})$/, '($1) $2-$3') : c.email || undefined }))]} />
           </div>
 
           <fieldset>

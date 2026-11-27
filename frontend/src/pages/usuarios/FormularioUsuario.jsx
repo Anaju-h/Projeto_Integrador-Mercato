@@ -121,7 +121,7 @@ export default function FormularioUsuario({ aberto, usuario, ehVoceMesmo, onFech
               const bloqueado = ehVoceMesmo && valor !== 'ADMINISTRADOR';
               return (
                 <label key={valor} className={`flex gap-3 rounded-[12px] border p-3.5 transition ${marcado ? 'border-garrafa bg-garrafa-suave/60' : 'border-borda-forte'} ${bloqueado ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}>
-                  <input type="radio" name="perfil" value={valor} checked={marcado} disabled={bloqueado} onChange={() => setForm((f) => ({ ...f, perfil: valor }))} className="mt-0.5 h-4 w-4 flex-none accent-[#1F3D36]" />
+                  <input type="radio" name="perfil" value={valor} checked={marcado} disabled={bloqueado} onChange={() => setForm((f) => ({ ...f, perfil: valor }))} className="mt-0.5" />
                   <span>
                     <span className="block text-[13.5px] font-semibold">{p.rotulo}</span>
                     <span className="mt-0.5 block text-xs text-apoio">{p.descricao}</span>

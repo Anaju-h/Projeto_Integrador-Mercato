@@ -8,6 +8,7 @@ import { useAviso } from '../../contexts/AvisoContext.jsx';
 import { useApi } from '../../hooks.js';
 import { api } from '../../services/api.js';
 import { formatarDataHoraCurta } from '../../utils/formatadores.js';
+import Seletor from '../../components/ui/Seletor.jsx';
 
 const MOTIVOS = {
   ENTRADA: ['Compra de fornecedor', 'Devolução de cliente', 'Ajuste de inventário'],
@@ -80,10 +81,8 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
       <form id="form-movimentacao" onSubmit={salvar} noValidate className="flex flex-col gap-4">
         <MensagemErro>{erroGeral}</MensagemErro>
         <Campo id="mov-produto" rotulo="Produto" obrigatorio erro={erros.produtoId}>
-          <select id="mov-produto" className={`campo ${erros.produtoId ? 'border-erro' : ''}`} value={produtoId} onChange={(e) => setProdutoId(e.target.value)}>
-            <option value="">Selecione…</option>
-            {fisicos.map((p) => <option key={p.id} value={p.id}>{p.descricao} (atual: {p.estoqueAtual})</option>)}
-          </select>
+          <Seletor id="mov-produto" valor={produtoId} erro={erros.produtoId} onChange={setProdutoId} busca
+            opcoes={fisicos.map((p) => ({ valor: String(p.id), rotulo: p.descricao, detalhe: `Cód. ${p.codigo} · ${p.estoqueAtual} em estoque (mín. ${p.estoqueMinimo})` }))} />
         </Campo>
         <div>
           <span className="rotulo">Tipo</span>

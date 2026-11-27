@@ -18,6 +18,7 @@ import {
 } from '../utils/formatadores.js';
 import { contem, semAcento } from '../utils/texto.js';
 import FormularioDespesa from './despesas/FormularioDespesa.jsx';
+import Seletor from '../components/ui/Seletor.jsx';
 
 const mesAtual = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
 const somarMes = (mes, n) => { const [a, m] = mes.split('-').map(Number); const d = new Date(a, m - 1 + n, 1); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`; };
@@ -150,11 +151,10 @@ export default function Despesas() {
         <div className="grid grid-cols-1 items-start gap-4 lg:grid-cols-[minmax(0,1fr)_320px]">
           <section className="card p-0">
             <div className="flex flex-wrap items-center gap-3 border-b border-borda px-5 py-4">
-              <label htmlFor="filtro-cat-despesa" className="sr-only">Categoria</label>
-              <select id="filtro-cat-despesa" className="campo h-9 w-auto min-w-[170px] py-0 text-[13px]" value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-                <option value="">Todas as categorias</option>
-                {cats.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
-              </select>
+              <div className="w-[200px]">
+                <Seletor id="filtro-cat-despesa" aria-label="Categoria" tamanho="sm" valor={categoria} onChange={setCategoria}
+                  opcoes={[{ valor: '', rotulo: 'Todas as categorias' }, ...cats.map((c) => ({ valor: String(c.id), rotulo: c.nome }))]} />
+              </div>
               <CampoBusca id="busca-despesa" valor={busca} onChange={setBusca} placeholder="Buscar despesa ou fornecedor" />
             </div>
 

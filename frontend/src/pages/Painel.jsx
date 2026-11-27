@@ -15,6 +15,7 @@ import { useApi } from '../hooks.js';
 import { tipoAlerta } from '../utils/alertas.js';
 import { formatarCompacto, formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
 import { intervaloDoPeriodo, iso, mediaMovel, rotuloCurto, rotuloLongo, saudacao, textoDoPeriodo } from '../utils/periodo.js';
+import CampoData from '../components/ui/CampoData.jsx';
 
 const PERIODOS = [
   { valor: 'hoje', rotulo: 'Hoje' },
@@ -138,10 +139,14 @@ export default function Painel() {
       </CabecalhoPagina>
       {periodo === 'personalizado' && (
         <div className="grid max-w-md grid-cols-2 gap-3">
-          <Campo id="painel-inicio" rotulo="Data inicial" type="date" max={personalizado.fim || iso(new Date())}
-            value={personalizado.inicio} onChange={(e) => setPersonalizado((v) => ({ ...v, inicio: e.target.value }))} />
-          <Campo id="painel-fim" rotulo="Data final" type="date" min={personalizado.inicio} max={iso(new Date())}
-            value={personalizado.fim} onChange={(e) => setPersonalizado((v) => ({ ...v, fim: e.target.value }))} />
+          <Campo id="painel-inicio" rotulo="Data inicial">
+            <CampoData id="painel-inicio" valor={personalizado.inicio} max={personalizado.fim || iso(new Date())}
+              onChange={(inicio) => setPersonalizado((v) => ({ ...v, inicio }))} />
+          </Campo>
+          <Campo id="painel-fim" rotulo="Data final">
+            <CampoData id="painel-fim" valor={personalizado.fim} min={personalizado.inicio} max={iso(new Date())}
+              onChange={(fim) => setPersonalizado((v) => ({ ...v, fim }))} />
+          </Campo>
         </div>
       )}
 
