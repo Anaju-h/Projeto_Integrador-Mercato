@@ -148,6 +148,10 @@ export default function Vendas() {
   const vendaInicial = Number(params.get('venda'));
   const [aberta, setAberta] = useState(() => Number.isSafeInteger(vendaInicial) && vendaInicial > 0 ? vendaInicial : null);
   const data = params.get('data') || '';
+  const buscaUrl = params.get('busca');
+  const vendaUrl = Number(params.get('venda'));
+  useEffect(() => { if (buscaUrl != null) { setBusca(buscaUrl); setBuscaAplicada(buscaUrl); setPagina(1); } }, [buscaUrl]);
+  useEffect(() => { if (Number.isSafeInteger(vendaUrl) && vendaUrl > 0) setAberta(vendaUrl); }, [vendaUrl]);
 
   // espera o usuário parar de digitar (300ms) antes de buscar
   useEffect(() => {

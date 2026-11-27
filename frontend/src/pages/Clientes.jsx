@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   HandCoins, Pencil, Plus, Search, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react';
@@ -39,7 +40,10 @@ export default function Clientes() {
   const avisar = useAviso();
   const clientes = useApi('/clientes');
   const [filtro, setFiltro] = useState('');
-  const [busca, setBusca] = useState('');
+  const [params] = useSearchParams();
+  const buscaUrl = params.get('busca');
+  const [busca, setBusca] = useState(() => buscaUrl || '');
+  useEffect(() => { if (buscaUrl != null) setBusca(buscaUrl); }, [buscaUrl]);
   const [formulario, setFormulario] = useState({ aberto: false, cliente: null });
   const [inativar, setInativar] = useState(null);
   const [inativando, setInativando] = useState(false);

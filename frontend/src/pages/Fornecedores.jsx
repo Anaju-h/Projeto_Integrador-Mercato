@@ -1,4 +1,5 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import {
   Mail, Package, Pencil, Phone, Plus, Receipt, Search, Trash2, Truck,
 } from 'lucide-react';
@@ -20,7 +21,10 @@ import FormularioFornecedor from './fornecedores/FormularioFornecedor.jsx';
 export default function Fornecedores() {
   const avisar = useAviso();
   const fornecedores = useApi('/fornecedores');
-  const [busca, setBusca] = useState('');
+  const [params] = useSearchParams();
+  const buscaUrl = params.get('busca');
+  const [busca, setBusca] = useState(() => buscaUrl || '');
+  useEffect(() => { if (buscaUrl != null) setBusca(buscaUrl); }, [buscaUrl]);
   const [formulario, setFormulario] = useState({ aberto: false, fornecedor: null });
   const [inativar, setInativar] = useState(null);
   const [inativando, setInativando] = useState(false);

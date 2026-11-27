@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeftRight, Boxes, Coins, Package, PackageX, Pencil, Plus, Search, Tags, Trash2,
@@ -61,6 +61,8 @@ export default function Produtos() {
   const situacao = params.get('situacao') || '';
   const [categoria, setCategoria] = useState('');
   const [busca, setBusca] = useState(() => params.get('busca') || '');
+  const buscaUrl = params.get('busca');
+  useEffect(() => { if (buscaUrl != null) setBusca(buscaUrl); }, [buscaUrl]);
 
   const produtos = useApi('/produtos');
   const categorias = useApi('/categorias');

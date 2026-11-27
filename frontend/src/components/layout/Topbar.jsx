@@ -1,46 +1,25 @@
-import { useEffect, useRef } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { ChevronRight, Menu, Plus, Search } from 'lucide-react';
+import { ChevronRight, Menu, Plus } from 'lucide-react';
+import BuscaGlobal from './BuscaGlobal.jsx';
 import SinoAlertas from './SinoAlertas.jsx';
 import { localizar } from './navegacao.js';
 
-/** Barra do topo flutuante e translúcida. Ctrl/⌘ + K foca a busca. */
+/** Barra do topo flutuante e translúcida: caminho, busca (Ctrl/⌘ + K), alertas e Nova venda. */
 export default function Topbar({ onAbrirMenu }) {
   const { pathname } = useLocation();
   const { grupo, rotulo, pai } = localizar(pathname);
-  const busca = useRef(null);
-
-  useEffect(() => {
-    const atalho = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        busca.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', atalho);
-    return () => window.removeEventListener('keydown', atalho);
-  }, []);
 
   return (
     <header className="sticky top-4 z-20 flex h-[60px] items-center gap-3 rounded-[18px] border border-borda/90 bg-white/75 pl-4 pr-2.5 shadow-[0_1px_2px_rgba(40,30,20,.03)] backdrop-blur-md">
       <button type="button" onClick={onAbrirMenu} aria-label="Abrir menu" className="rounded p-1.5 text-apoio lg:hidden"><Menu size={20} /></button>
 
-      <nav aria-label="Você está em" className="hidden items-center gap-1 text-[13px] text-apoio-claro sm:flex">
+      <nav aria-label="Você está em" className="hidden flex-none items-center gap-1 whitespace-nowrap text-[13px] text-apoio-claro sm:flex">
         <span>{pai ? <Link to={pai.para} className="hover:text-tinta">{pai.rotulo}</Link> : grupo}</span>
         <ChevronRight size={14} />
         <span className="font-semibold text-tinta">{rotulo}</span>
       </nav>
 
-      <label className="group ml-0 flex h-10 w-full max-w-[400px] cursor-text items-center gap-2.5 rounded-[12px] bg-[#F1EEE7] px-3.5 text-apoio-claro transition-all duration-200 focus-within:bg-white focus-within:shadow-[0_0_0_1px_#D6D0C2,0_4px_14px_rgba(40,30,20,.06)] hover:bg-[#ECE8DF] focus-within:hover:bg-white sm:ml-6">
-        <Search size={16} className="flex-none transition-colors group-focus-within:text-cobre" />
-        <input
-          ref={busca}
-          type="search"
-          className="w-full appearance-none border-0 bg-transparent p-0 text-[13px] text-tinta outline-none ring-0 placeholder:text-apoio-claro focus:outline-none focus:ring-0 focus-visible:ring-0 [&::-webkit-search-cancel-button]:hidden"
-          placeholder="Buscar produtos, clientes, vendas…"
-          aria-label="Buscar (atalho: Ctrl + K)"
-        />
-      </label>
+      <BuscaGlobal />
 
       <div className="flex-1" />
       <SinoAlertas />
