@@ -390,7 +390,7 @@ totais, o CSV e a impressão a partir destas respostas.
 
 ### `GET /relatorios/curva-abc?inicio=&fim=`
 
-Resultado da `sp_curva_abc`, do mais vendido para o menos vendido (em valor).
+Calculada sobre a view `vw_vendas_produto_dia`, em ordem decrescente do valor bruto dos itens, antes do desconto da venda.
 
 ```json
 [ { "produtoId": 3, "codigo": "1042", "descricao": "Queijo Canastra (kg)", "categoria": "Frios e queijos",
@@ -415,7 +415,7 @@ Uma linha por mês do intervalo, em ordem cronológica.
 [ { "mes": "2026-11", "faturamento": 18450.9, "custoMercadoria": 10230.0, "despesas": 6230.0 } ]
 ```
 
-- `custoMercadoria`: soma de `quantidade × preco_custo` dos itens vendidos no mês.
+- `custoMercadoria`: estimativa pela soma de `quantidade × preco_custo` dos itens vendidos no mês. Usa o custo atual do catálogo, pois o custo histórico ainda não é armazenado no item da venda.
 - O front calcula resultado (`faturamento − custoMercadoria − despesas`) e margem.
 
 ### Posição do estoque

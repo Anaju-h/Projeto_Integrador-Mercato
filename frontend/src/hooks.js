@@ -3,18 +3,22 @@ import { api } from './services/api.js';
 
 /** Busca dados de uma rota GET: { dados, carregando, erro, recarregar }. Com caminho nulo, não busca. */
 export function useApi(caminho) {
-  const [estado, setEstado] = useState({ dados: null, carregando: true, erro: '' });
+  const [estado, setEstado] = useState(null);
+  const [revisao, setRevisao] = useState(0);
+  const recarregar = useCallback(() => setRevisao((r) => r + 1), []);
 
-  const recarregar = useCallback(() => {
-    if (!caminho) { setEstado({ dados: null, carregando: false, erro: '' }); return; }
-    setEstado((e) => ({ ...e, carregando: true, erro: '' }));
+  useEffect(() => {
+    if (!caminho) return undefined;
+    let atual = true;
+    setEstado((e) => ({ caminho, dados: e?.caminho === caminho ? e.dados : null, carregando: true, erro: '' }));
     api.get(caminho)
-      .then((dados) => setEstado({ dados, carregando: false, erro: '' }))
-      .catch((err) => setEstado((e) => ({ dados: e.dados, carregando: false, erro: err.message })));
-  }, [caminho]);
+      .then((dados) => { if (atual) setEstado({ caminho, dados, carregando: false, erro: '' }); })
+      .catch((err) => { if (atual) setEstado((e) => ({ ...e, carregando: false, erro: err.message })); });
+    return () => { atual = false; };
+  }, [caminho, revisao]);
 
-  useEffect(recarregar, [recarregar]);
-  return { ...estado, recarregar };
+  const dadosAtuais = estado?.caminho === caminho ? estado : { dados: null, carregando: Boolean(caminho), erro: '' };
+  return { ...dadosAtuais, recarregar };
 }
 
 /** Anima um número de onde estava até `alvo` (≈0,6s). Respeita "reduzir movimento". */
