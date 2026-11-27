@@ -26,8 +26,12 @@ public class VendaController {
     public VendaDTO.Pagina listar(@RequestParam(defaultValue = "1") long pagina,
                                   @RequestParam(required = false) VendaDTO.Status status,
                                   @RequestParam(required = false) String busca,
-                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data) {
-        return service.listar(pagina, status, busca, data);
+                                  @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate data,
+                                  @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        var resultado = service.listar(pagina, status, busca, data);
+        if (usuario != null && "ADMINISTRADOR".equals(usuario.getPerfil())) return resultado;
+        // Totais e indicadores de faturamento são gerenciais: o operador recebe só a lista para consulta
+        return new VendaDTO.Pagina(resultado.itens(), resultado.pagina(), resultado.paginas(), resultado.total(), null, null);
     }
 
     @GetMapping("/{id}")

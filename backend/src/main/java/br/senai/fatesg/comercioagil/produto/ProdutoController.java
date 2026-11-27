@@ -28,11 +28,11 @@ public class ProdutoController {
         return semCustoParaOperador(service.buscarPorPrefixo(prefixo), usuario);
     }
 
-    /** Custo é informação gerencial (RN05): o operador recebe os produtos sem o preço de custo. */
+    /** Custo e fornecedor são informações gerenciais (RN05): o operador recebe os produtos sem eles. */
     private static List<ProdutoDTO.Response> semCustoParaOperador(List<ProdutoDTO.Response> lista, UsuarioAutenticado usuario) {
         if (usuario != null && "ADMINISTRADOR".equals(usuario.getPerfil())) return lista;
         return lista.stream().map(p -> new ProdutoDTO.Response(p.id(), p.codigo(), p.descricao(), p.tipo(), p.categoriaId(),
-            p.categoria(), p.fornecedorId(), p.fornecedor(), p.precoVenda(), null, p.estoqueAtual(), p.estoqueMinimo(), p.ativo())).toList();
+            p.categoria(), null, null, p.precoVenda(), null, p.estoqueAtual(), p.estoqueMinimo(), p.ativo())).toList();
     }
 
     @PostMapping

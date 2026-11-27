@@ -135,6 +135,7 @@ Se o motor recalcular e a condição continuar valendo depois de resolvido, ele 
 - `cliente` é `null` para venda avulsa.
 - `formaPagamento`: `DINHEIRO` · `PIX` · `CARTAO_DEBITO` · `CARTAO_CREDITO` · `FIADO`.
 - `total` e `totalFiltrado` respeitam os filtros; `resumo` ignora os filtros.
+- Para o OPERADOR, `totalFiltrado` e `resumo` vêm `null`: ele recebe só a lista para consulta.
 
 ### `GET /vendas/{id}`
 
@@ -185,7 +186,7 @@ o front filtra e busca localmente).
 
 - `tipo`: `FISICO` (tem estoque) ou `SERVICO` (estoque ignorado).
 - `fornecedorId` / `fornecedor` podem ser `null`.
-- Para o OPERADOR, `precoCusto` vem sempre `null` (custo é informação gerencial). Vale também para `GET /produtos/busca`.
+- Para o OPERADOR, `precoCusto`, `fornecedorId` e `fornecedor` vêm sempre `null` (informação gerencial). Vale também para `GET /produtos/busca`.
 - A situação (normal / abaixo do mínimo / esgotado) é calculada no front a partir de `estoqueAtual` e `estoqueMinimo`.
 
 ### `GET /produtos/busca?prefixo=queijo`
@@ -261,6 +262,7 @@ Todos os clientes **ativos**, em ordem alfabética (o front busca e filtra local
   saem completos para ADMINISTRADOR e mascarados para OPERADOR (ex.: `"(**) *****-0000"`,
   use a `vw_cliente_mascarado`). O front mostra o que vier.
 - `totalComprado`: soma das vendas não canceladas. `ultimaCompra`: `null` se nunca comprou.
+- Para o OPERADOR, `totalComprado` e `valorAReceber` vêm `null` (informação gerencial).
 - `valorAReceber`: soma das vendas `A_RECEBER` (fiado) do cliente; `0` se não houver.
 
 ### `POST /clientes` → `201`  ·  `PUT /clientes/{id}` → `200`

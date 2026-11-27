@@ -139,6 +139,7 @@ function DetalheVenda({ id, onFechar, onCancelada }) {
 
 export default function Vendas() {
   const avisar = useAviso();
+  const { ehAdmin } = useAuth();
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState(() => params.get('status') || '');
   const [busca, setBusca] = useState(() => params.get('busca') || '');
@@ -171,16 +172,18 @@ export default function Vendas() {
 
   return (
     <>
-      <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
-        <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens, avisar)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
+      <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'}${ehAdmin && d.totalFiltrado != null ? ` · ${formatarMoeda(d.totalFiltrado)}` : ''}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
+        {ehAdmin && <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens, avisar)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>}
       </CabecalhoPagina>
 
+      {ehAdmin && (
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
         <Resumo rotulo="Hoje" valor={r ? formatarMoeda(r.hoje.valor) : '—'} selo={r && <Badge>{r.hoje.quantidade} vendas</Badge>} />
         <Resumo rotulo="Últimos 7 dias" valor={r ? formatarMoeda(r.semana.valor) : '—'} selo={r && <Badge tom="info">{r.semana.quantidade} vendas</Badge>} />
         <Resumo rotulo="Ticket médio (7 dias)" valor={r ? formatarMoeda(r.semana.quantidade ? r.semana.valor / r.semana.quantidade : 0) : '—'} selo={r && <Badge tom="info">por venda</Badge>} />
         <Resumo rotulo="Canceladas" valor={r ? r.canceladas.quantidade : '—'} selo={r && <Badge>7 dias</Badge>} />
       </section>
+      )}
 
       <section className="card overflow-hidden p-0">
         <div className="flex flex-wrap items-center justify-between gap-3 px-[18px] py-4">

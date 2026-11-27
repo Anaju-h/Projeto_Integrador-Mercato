@@ -25,12 +25,18 @@ function Protegida({ children, perfil }) {
 
 const ADMIN = 'ADMINISTRADOR';
 
+/** Tela inicial de cada perfil: o administrador abre no Painel; o operador (caixa), na Nova venda. */
+function Inicio() {
+  const { ehAdmin } = useAuth();
+  return <Navigate to={ehAdmin ? '/painel' : '/vendas/nova'} replace />;
+}
+
 export default function App() {
   return (
     <Routes>
       <Route path="/login" element={AUTENTICACAO_ATIVA ? <Login /> : <Navigate to="/" replace />} />
       <Route element={<Protegida><AppLayout /></Protegida>}>
-        <Route index element={<Navigate to="/painel" replace />} />
+        <Route index element={<Inicio />} />
         <Route path="painel" element={<Protegida perfil={ADMIN}><Painel /></Protegida>} />
         <Route path="vendas" element={<Vendas />} />
         <Route path="vendas/nova" element={<NovaVenda />} />

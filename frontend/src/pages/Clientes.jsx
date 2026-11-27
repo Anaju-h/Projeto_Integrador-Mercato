@@ -83,12 +83,12 @@ export default function Clientes() {
         <button type="button" className="btn-acao" onClick={novo}><Plus size={16} />Novo cliente</button>
       </CabecalhoPagina>
 
-      <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
+      <div className={`grid grid-cols-2 gap-4 ${ehAdmin ? 'xl:grid-cols-4' : 'xl:grid-cols-3'}`}>
         <Kpi rotulo="Clientes ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Users} detalhe="Com cadastro ativo" />
         <Kpi rotulo="Aceitam contato" valor={d ? resumo.contato : '—'} formatar={formatarNumero} icone={ShieldCheck}
           detalhe={d && resumo.total ? `${Math.round((resumo.contato / resumo.total) * 100)}% da base (LGPD)` : 'Consentimento LGPD'} />
         <Kpi rotulo="Compraram em 30 dias" valor={d ? resumo.recentes : '—'} formatar={formatarNumero} icone={UserRound} detalhe="Clientes ativos no mês" />
-        <Kpi rotulo="Total comprado" valor={d ? resumo.comprado : '—'} formatar={formatarMoedaInteira} icone={HandCoins} tom="cobre" detalhe="Soma de todas as compras" />
+        {ehAdmin && <Kpi rotulo="Total comprado" valor={d ? resumo.comprado : '—'} formatar={formatarMoedaInteira} icone={HandCoins} tom="cobre" detalhe="Soma de todas as compras" />}
       </div>
 
       <section className="card p-0">
@@ -119,7 +119,7 @@ export default function Clientes() {
                 <tr>
                   <th>Cliente</th>
                   <th>Telefone</th>
-                  <th className="text-right">Comprou</th>
+                  {ehAdmin && <th className="text-right">Comprou</th>}
                   <th>Última compra</th>
                   <th>Contato</th>
                   <th className="w-12"><span className="sr-only">Ações</span></th>
@@ -138,7 +138,7 @@ export default function Clientes() {
                       </div>
                     </td>
                     <td className="whitespace-nowrap text-apoio">{exibirTelefone(c.telefone)}</td>
-                    <td className="numero text-right">{c.totalComprado != null ? formatarMoeda(c.totalComprado) : '—'}</td>
+                    {ehAdmin && <td className="numero text-right">{c.totalComprado != null ? formatarMoeda(c.totalComprado) : '—'}</td>}
                     <td className="whitespace-nowrap text-apoio">{c.ultimaCompra ? formatarData(c.ultimaCompra) : 'Nunca comprou'}</td>
                     <td>{c.consentimento ? <Badge tom="sucesso">Aceita</Badge> : <Badge>Não autorizou</Badge>}</td>
                     <td className="text-right">
