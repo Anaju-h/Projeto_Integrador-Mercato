@@ -19,7 +19,6 @@ import { baixarCsv } from '../utils/csv.js';
 const FILTROS = [
   { valor: '', rotulo: 'Todas' },
   { valor: 'CONCLUIDA', rotulo: 'Concluídas' },
-  { valor: 'A_RECEBER', rotulo: 'A receber' },
   { valor: 'CANCELADA', rotulo: 'Canceladas' },
 ];
 
@@ -177,7 +176,7 @@ export default function Vendas() {
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
         <Resumo rotulo="Hoje" valor={r ? formatarMoeda(r.hoje.valor) : '—'} selo={r && <Badge>{r.hoje.quantidade} vendas</Badge>} />
         <Resumo rotulo="Últimos 7 dias" valor={r ? formatarMoeda(r.semana.valor) : '—'} selo={r && <Badge tom="info">{r.semana.quantidade} vendas</Badge>} />
-        <Resumo rotulo="A receber (fiado)" valor={r ? formatarMoeda(r.aReceber.valor) : '—'} selo={r && <Badge tom="aviso">{r.aReceber.quantidade} vendas</Badge>} />
+        <Resumo rotulo="Ticket médio (7 dias)" valor={r ? formatarMoeda(r.semana.quantidade ? r.semana.valor / r.semana.quantidade : 0) : '—'} selo={r && <Badge tom="info">por venda</Badge>} />
         <Resumo rotulo="Canceladas na semana" valor={r ? r.canceladas.quantidade : '—'} selo={r && <Badge>na semana</Badge>} />
       </section>
 

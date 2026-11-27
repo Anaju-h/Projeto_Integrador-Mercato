@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Mercato · 05 · Triggers (integridade e regras de negócio)
 -- =====================================================================
+SET NAMES utf8mb4;  -- os scripts estão em UTF-8 (sem isso, textos com acento ficam corrompidos)
 DELIMITER $$
 
 -- RN: produto físico não pode ficar com estoque negativo; serviço não movimenta estoque

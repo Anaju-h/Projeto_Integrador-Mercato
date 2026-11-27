@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, Banknote, CircleCheck, CreditCard, Minus, NotebookPen, Percent, Plus, QrCode, Receipt, ShoppingBasket, Trash2,
+  ArrowRight, Banknote, CircleCheck, CreditCard, Minus, Percent, Plus, QrCode, Receipt, ShoppingBasket, Trash2,
 } from 'lucide-react';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
 import Confirmacao from '../components/ui/Confirmacao.jsx';
@@ -17,7 +17,6 @@ const PAGAMENTOS = [
   { valor: 'DINHEIRO', rotulo: 'Dinheiro', icone: Banknote },
   { valor: 'CARTAO_DEBITO', rotulo: 'Débito', icone: CreditCard },
   { valor: 'CARTAO_CREDITO', rotulo: 'Crédito', icone: CreditCard },
-  { valor: 'FIADO', rotulo: 'Fiado', icone: NotebookPen },
 ];
 
 /** Converte texto digitado ("12,50" ou "12.5") em centavos inteiros (contas sem erro de ponto flutuante). */
@@ -98,14 +97,19 @@ export default function NovaVenda() {
   const troco = pagamento === 'DINHEIRO' && recebidoCent > total ? recebidoCent - total : 0;
   const unidades = itens.reduce((s, i) => s + (Number(i.quantidade) || 0), 0);
   const noCarrinho = useMemo(() => Object.fromEntries(itens.map((i) => [i.id, Number(i.quantidade) || 0])), [itens]);
-  const clienteSelecionado = clientes.dados?.find((c) => String(c.id) === clienteId);
 
   const focarBusca = () => setTimeout(() => busca.current?.focus(), 0);
 
   // F2 volta para a busca; Ctrl+Enter finaliza
   useEffect(() => {
     const atalho = (e) => {
-      if (e.key === 'F2') { e.preventDefault(); busca.current?.focus(); }
+      const alvo = e.target;
+      const digitando = alvo instanceof HTMLElement && (alvo.isContentEditable || ['INPUT', 'TEXTAREA', 'SELECT'].includes(alvo.tagName));
+      if (e.key === 'F2' || (e.key === '/' && !digitando)) { e.preventDefault(); busca.current?.focus(); return; }
+      // Começar a digitar fora de um campo já vai para a busca (como num caixa)
+      if (!digitando && !concluida && e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey && /\S/.test(e.key)) {
+        busca.current?.focus();
+      }
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !concluida) { e.preventDefault(); document.getElementById('form-venda')?.requestSubmit(); }
     };
     window.addEventListener('keydown', atalho);
@@ -141,7 +145,6 @@ export default function NovaVenda() {
     setErro('');
     if (!itens.length) { setErro('Adicione pelo menos um item à venda.'); return; }
     if (itens.some((i) => !Number.isInteger(Number(i.quantidade)) || Number(i.quantidade) < 1)) { setErro('Informe uma quantidade inteira maior que zero para cada item.'); return; }
-    if (pagamento === 'FIADO' && !clienteId) { setErro('Venda fiado precisa de um cliente cadastrado.'); return; }
     if (!Number.isFinite(descontoCent) || descontoCent < 0 || descontoCent > subtotal) { setErro('O desconto deve ficar entre zero e o subtotal.'); return; }
     if (pagamento === 'DINHEIRO' && recebido !== '' && recebidoCent < total) { setErro('O valor recebido é menor que o total.'); return; }
 
@@ -224,31 +227,27 @@ export default function NovaVenda() {
         {/* Resumo e pagamento (fixo ao rolar no desktop) */}
         <form id="form-venda" onSubmit={finalizar} noValidate className="card flex flex-col gap-5 lg:sticky lg:top-[96px]">
           <div>
-            <label htmlFor="venda-cliente" className="rotulo">Cliente{pagamento === 'FIADO' && <span className="text-erro"> *</span>}</label>
-            <select id="venda-cliente" className={`campo ${pagamento === 'FIADO' && !clienteId && erro ? 'border-erro' : ''}`} value={clienteId}
+            <label htmlFor="venda-cliente" className="rotulo">Cliente <span className="font-normal text-apoio-claro">(opcional)</span></label>
+            <select id="venda-cliente" className="campo" value={clienteId}
               disabled={enviando || clientes.carregando} onChange={(e) => setClienteId(e.target.value)}>
               <option value="">Cliente avulso</option>
               {clientes.dados?.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
             </select>
-            {clienteSelecionado && Number(clienteSelecionado.valorAReceber) > 0 && (
-              <p className="mt-1.5 text-xs font-semibold text-aviso">Já deve {formatarMoeda(clienteSelecionado.valorAReceber)} no fiado.</p>
-            )}
           </div>
 
           <fieldset>
             <legend className="rotulo">Forma de pagamento</legend>
-            <div className="grid grid-cols-3 gap-1.5">
+            <div className="grid grid-cols-4 gap-1.5">
               {PAGAMENTOS.map(({ valor, rotulo, icone: Icone }) => {
                 const marcado = pagamento === valor;
                 return (
                   <button key={valor} type="button" aria-pressed={marcado} disabled={enviando} onClick={() => { setPagamento(valor); setRecebido(''); }}
-                    className={`flex flex-col items-center gap-1 rounded-[12px] border px-2 py-2.5 text-[12.5px] font-semibold transition ${marcado ? 'border-garrafa bg-garrafa text-white shadow-botao' : 'border-borda-forte bg-white text-apoio hover:border-garrafa/40 hover:text-tinta'}`}>
+                    className={`flex min-w-0 flex-col items-center gap-1 rounded-[11px] border px-1 py-2 text-[12px] font-semibold transition ${marcado ? 'border-garrafa bg-garrafa text-white shadow-botao' : 'border-borda-forte bg-white text-apoio hover:border-garrafa/40 hover:text-tinta'}`}>
                     <Icone size={17} />{rotulo}
                   </button>
                 );
               })}
             </div>
-            {pagamento === 'FIADO' && <p className="mt-1.5 text-xs text-apoio">Fica em “a receber” no cadastro do cliente.</p>}
           </fieldset>
 
           <div>
@@ -288,7 +287,7 @@ export default function NovaVenda() {
           <button type="submit" className="btn-acao h-12 w-full text-[14px]" disabled={enviando || !itens.length}>
             {enviando ? 'Registrando…' : <>Finalizar venda<ArrowRight size={17} /></>}
           </button>
-          <p className="-mt-2 text-center text-[11.5px] text-apoio-claro">Ctrl + Enter finaliza · F2 volta para a busca</p>
+          <p className="-mt-2 text-center text-[11.5px] text-apoio-claro">Ctrl + Enter finaliza · F2 ou / volta para a busca</p>
         </form>
       </div>
 

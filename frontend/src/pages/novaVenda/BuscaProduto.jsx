@@ -51,13 +51,13 @@ const BuscaProduto = forwardRef(function BuscaProduto({ noCarrinho, onAdicionar,
         <input
           id="busca-caixa" ref={ref} autoFocus autoComplete="off" disabled={desabilitada}
           className="h-10 w-full border-0 bg-transparent p-0 text-[15px] outline-none placeholder:text-apoio-claro focus:ring-0"
-          placeholder="Digite o começo do nome: “que” encontra Queijo Canastra…"
+          placeholder="Buscar produto pelo começo do nome (ex.: queijo, azeite, vinho)"
           value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={tecla}
           role="combobox" aria-expanded={lista.length > 0} aria-controls="resultados-caixa"
           aria-activedescendant={lista.length ? `resultado-${lista[ativo]?.id}` : undefined}
         />
         {busca && <button type="button" onClick={() => setBusca('')} aria-label="Limpar busca" className="rounded-lg p-1.5 text-apoio-claro hover:bg-fundo hover:text-tinta"><X size={16} /></button>}
-        <kbd className="hidden flex-none rounded-md border border-borda bg-fundo px-1.5 py-0.5 font-sans text-[11px] text-apoio sm:block">F2</kbd>
+        <span className="hidden flex-none text-[11px] text-apoio-claro sm:block">atalho <kbd className="rounded-md border border-borda bg-fundo px-1.5 py-0.5 font-sans text-apoio">F2</kbd> ou <kbd className="rounded-md border border-borda bg-fundo px-1.5 py-0.5 font-sans text-apoio">/</kbd></span>
       </div>
 
       {prefixo && (

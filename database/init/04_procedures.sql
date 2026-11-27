@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Mercato · 04 · Stored procedures
 -- =====================================================================
+SET NAMES utf8mb4;  -- os scripts estão em UTF-8 (sem isso, textos com acento ficam corrompidos)
 DELIMITER $$
 
 -- Registra uma venda completa em UMA transação (atomicidade):

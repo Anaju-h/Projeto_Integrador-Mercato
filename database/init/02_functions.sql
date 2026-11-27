@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Mercato · 02 · Functions
 -- =====================================================================
+SET NAMES utf8mb4;  -- os scripts estão em UTF-8 (sem isso, textos com acento ficam corrompidos)
 DELIMITER $$
 
 -- Média diária de unidades vendidas de um produto nos últimos p_dias (média móvel simples)

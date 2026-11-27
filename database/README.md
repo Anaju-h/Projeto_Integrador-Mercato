@@ -10,7 +10,7 @@ MySQL 8.4. Os scripts de `init/` rodam automaticamente, em ordem, na **primeira*
 | `04_procedures.sql` | `sp_registrar_venda` (transação venda + estoque), `sp_movimentar_estoque`, `sp_cancelar_venda`, `sp_curva_abc` |
 | `05_triggers.sql` | Estoque nunca negativo, saldo automático, total da venda, bloqueio de exclusão com histórico, alerta de reposição |
 | `06_usuarios_permissoes.sh` | Usuário da API (exclusão limitada à tabela `despesa`), papel de relatórios (só views), usuário de backup |
-| `07_seed.sql` | Dados fictícios: 12 produtos, 7 clientes, 5 fornecedores, ~640 vendas em 30 dias, 4 meses de despesas |
+| `07_seed.sql` | Dados fictícios do empório: 34 produtos e serviços em 8 categorias, 16 clientes, 7 fornecedores, ~1.600 vendas em 90 dias, compras semanais de estoque e 4 meses de despesas |
 
 Para recriar do zero: `docker compose down -v && docker compose up db`.
 

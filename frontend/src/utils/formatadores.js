@@ -35,7 +35,7 @@ export const FORMAS_PAGAMENTO = {
   DINHEIRO: 'Dinheiro',
   CARTAO_CREDITO: 'Crédito',
   CARTAO_DEBITO: 'Débito',
-  FIADO: 'Fiado',
+  FIADO: 'A prazo', // não é mais oferecido no caixa; mantido para exibir vendas antigas
 };
 
 export const SITUACOES_VENDA = {

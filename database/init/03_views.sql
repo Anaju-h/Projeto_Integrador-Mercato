@@ -1,6 +1,7 @@
 -- =====================================================================
 -- Mercato · 03 · Views
 -- =====================================================================
+SET NAMES utf8mb4;  -- os scripts estão em UTF-8 (sem isso, textos com acento ficam corrompidos)
 
 -- Estoque com situação calculada (usada na tela de produtos e no painel)
 CREATE VIEW vw_produto_estoque AS

@@ -1,5 +1,4 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
 import {
   HandCoins, Pencil, Plus, Search, ShieldCheck, Trash2, UserRound, Users,
 } from 'lucide-react';
@@ -23,7 +22,7 @@ import FormularioCliente from './clientes/FormularioCliente.jsx';
 
 const FILTROS = [
   { valor: '', rotulo: 'Todos' },
-  { valor: 'FIADO', rotulo: 'Com fiado' },
+  { valor: 'RECENTES', rotulo: 'Compraram em 30 dias' },
   { valor: 'CONTATO', rotulo: 'Aceitam contato' },
 ];
 
@@ -31,6 +30,8 @@ const FILTROS = [
 const iniciais = (nome) => nome.split(' ').filter((p) => p.length > 2).map((p) => p[0]).slice(0, 2).join('').toUpperCase() || nome[0]?.toUpperCase();
 
 /** Telefone vem completo (só dígitos) para o administrador e já mascarado pela API para o operador. */
+const compraRecente = (c) => c.ultimaCompra && Date.now() - new Date(c.ultimaCompra).getTime() <= 30 * 86400000;
+
 const exibirTelefone = (t) => (!t ? '—' : /^\d+$/.test(t) ? mascaraTelefone(t) : t);
 
 export default function Clientes() {
@@ -48,13 +49,13 @@ export default function Clientes() {
   const resumo = useMemo(() => ({
     total: lista.length,
     contato: lista.filter((c) => c.consentimento).length,
-    comFiado: lista.filter((c) => Number(c.valorAReceber) > 0).length,
-    aReceber: lista.reduce((s, c) => s + Number(c.valorAReceber || 0), 0),
+    recentes: lista.filter(compraRecente).length,
+    comprado: lista.reduce((s, c) => s + Number(c.totalComprado || 0), 0),
   }), [lista]);
 
   const filtrados = useMemo(() => {
     const termo = semAcento(busca.trim());
-    return lista.filter((c) => (filtro !== 'FIADO' || Number(c.valorAReceber) > 0)
+    return lista.filter((c) => (filtro !== 'RECENTES' || compraRecente(c))
       && (filtro !== 'CONTATO' || c.consentimento)
       && contem(termo, c.nome, c.email, c.telefone));
   }, [lista, filtro, busca]);
@@ -78,7 +79,7 @@ export default function Clientes() {
 
   return (
     <div className="flex flex-col gap-6">
-      <CabecalhoPagina eyebrow="Cadastros" titulo="Clientes" subtitulo="Quem compra no empório, fiado em aberto e quem aceita receber novidades.">
+      <CabecalhoPagina eyebrow="Cadastros" titulo="Clientes" subtitulo="Quem compra no empório, quanto já comprou e quem aceita receber novidades.">
         <button type="button" className="btn-acao" onClick={novo}><Plus size={16} />Novo cliente</button>
       </CabecalhoPagina>
 
@@ -86,8 +87,8 @@ export default function Clientes() {
         <Kpi rotulo="Clientes ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Users} />
         <Kpi rotulo="Aceitam contato" valor={d ? resumo.contato : '—'} formatar={formatarNumero} icone={ShieldCheck}
           detalhe={d && resumo.total ? `${Math.round((resumo.contato / resumo.total) * 100)}% da base (LGPD)` : 'Consentimento LGPD'} />
-        <Kpi rotulo="Com fiado em aberto" valor={d ? resumo.comFiado : '—'} formatar={formatarNumero} icone={UserRound} tom="aviso" detalhe="Vendas a receber" />
-        <Kpi rotulo="Total a receber" valor={d ? resumo.aReceber : '—'} formatar={formatarMoedaInteira} icone={HandCoins} tom="cobre" detalhe="Soma do fiado" para="/vendas" />
+        <Kpi rotulo="Compraram em 30 dias" valor={d ? resumo.recentes : '—'} formatar={formatarNumero} icone={UserRound} detalhe="Clientes ativos no mês" />
+        <Kpi rotulo="Total comprado" valor={d ? resumo.comprado : '—'} formatar={formatarMoedaInteira} icone={HandCoins} tom="cobre" detalhe="Soma de todas as compras" />
       </div>
 
       <section className="card p-0">
@@ -101,7 +102,7 @@ export default function Clientes() {
           <div className="flex flex-col gap-2 p-5">{[0, 1, 2, 3, 4].map((i) => <div key={i} className="h-12 animate-pulse rounded-[10px] bg-fundo" />)}</div>
         )}
         {d && lista.length === 0 && (
-          <EstadoVazio icone={Users} titulo="Nenhum cliente cadastrado" descricao="Cadastre os clientes frequentes para vender fiado e acompanhar o que cada um compra.">
+          <EstadoVazio icone={Users} titulo="Nenhum cliente cadastrado" descricao="Cadastre os clientes frequentes para acompanhar o que cada um compra e enviar novidades a quem autorizou.">
             <button type="button" className="btn-acao" onClick={novo}><Plus size={16} />Cadastrar o primeiro</button>
           </EstadoVazio>
         )}
@@ -120,7 +121,6 @@ export default function Clientes() {
                   <th>Telefone</th>
                   <th className="text-right">Comprou</th>
                   <th>Última compra</th>
-                  <th className="text-right">A receber</th>
                   <th>Contato</th>
                   <th className="w-12"><span className="sr-only">Ações</span></th>
                 </tr>
@@ -140,11 +140,6 @@ export default function Clientes() {
                     <td className="whitespace-nowrap text-apoio">{exibirTelefone(c.telefone)}</td>
                     <td className="numero text-right">{c.totalComprado != null ? formatarMoeda(c.totalComprado) : '—'}</td>
                     <td className="whitespace-nowrap text-apoio">{c.ultimaCompra ? formatarData(c.ultimaCompra) : 'Nunca comprou'}</td>
-                    <td className="text-right">
-                      {Number(c.valorAReceber) > 0
-                        ? <Link to={`/vendas?status=A_RECEBER&busca=${encodeURIComponent(c.nome)}`} className="numero text-aviso hover:underline">{formatarMoeda(c.valorAReceber)}</Link>
-                        : <span className="text-apoio-claro">—</span>}
-                    </td>
                     <td>{c.consentimento ? <Badge tom="sucesso">Aceita</Badge> : <Badge>Não autorizou</Badge>}</td>
                     <td className="text-right">
                       <MenuAcoes rotulo={`Ações de ${c.nome}`} acoes={[
@@ -172,9 +167,7 @@ export default function Clientes() {
       <Confirmacao
         aberta={Boolean(inativar)}
         titulo={`Inativar ${inativar?.nome}?`}
-        descricao={Number(inativar?.valorAReceber) > 0
-          ? `Atenção: este cliente ainda deve ${formatarMoeda(inativar.valorAReceber)}. Ele sai da lista, mas as vendas continuam no histórico.`
-          : 'O cliente sai da lista e das novas vendas. As compras antigas continuam no histórico.'}
+        descricao="O cliente sai da lista e das novas vendas. As compras antigas continuam no histórico."
         rotuloConfirmar="Inativar cliente"
         perigo
         ocupado={inativando}

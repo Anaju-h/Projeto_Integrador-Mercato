@@ -14,13 +14,17 @@ services:
       - db-data:/var/lib/mysql
       - ./database/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-p${DB_ROOT_PASSWORD}"]
+      # 127.0.0.1 (TCP): só responde depois que os scripts de init terminam
+      # (durante o init o MySQL roda sem rede, e "localhost" usaria o socket)
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-p${DB_ROOT_PASSWORD}"]
       interval: 10s
-      retries: 10
+      start_period: 30s
+      retries: 30
 
   backend:
     build: ./backend
     container_name: ca-backend
+    restart: on-failure   # se o banco ainda não estiver pronto, tenta de novo
     depends_on:
       db: { condition: service_healthy }
     environment:
