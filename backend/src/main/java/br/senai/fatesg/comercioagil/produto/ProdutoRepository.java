@@ -11,9 +11,10 @@ public interface ProdutoRepository extends JpaRepository<Produto, Integer> {
     interface EntradaCatalogo {
         Integer getId();
         String getDescricao();
+        String getCodigo();
     }
 
-    @Query("select p.id as id, p.descricao as descricao from Produto p where p.ativo = true")
+    @Query("select p.id as id, p.descricao as descricao, p.codigo as codigo from Produto p where p.ativo = true")
     List<EntradaCatalogo> carregarCatalogoAtivo();
 
     @Query("""

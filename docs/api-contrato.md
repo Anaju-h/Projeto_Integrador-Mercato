@@ -193,6 +193,20 @@ o front filtra e busca localmente).
 
 Retorna o mesmo formato de `GET /produtos`, em ordem de descrição, para os itens ativos cujo nome começa com o prefixo. A árvore AVL ignora diferenças de acentos e maiúsculas. Uma busca vazia retorna uma lista vazia.
 
+### `GET /produtos/busca?prefixo=`
+
+Busca pelos índices em árvore AVL do catálogo: começo de **qualquer palavra** do nome (sem diferenciar acentos) ou código.
+Várias palavras ("queijo serro") devolvem os produtos que têm todas. Mesmo formato de `GET /produtos`.
+
+### `GET /produtos/indice`
+
+Números das árvores AVL do catálogo (para a tela e o relatório técnico):
+
+```json
+{ "produtos": 34, "alturaPorNome": 6, "alturaMinimaPorNome": 6, "palavrasIndexadas": 162, "alturaPorPalavra": 9,
+  "rotacoes": 199, "comparacoesUltimaBusca": 15, "tempoCargaMs": 4, "carregadoEm": "2026-11-27T12:10:00" }
+```
+
 ### `POST /produtos` → `201` com o produto  ·  `PUT /produtos/{id}` → `200` com o produto
 
 Corpo:

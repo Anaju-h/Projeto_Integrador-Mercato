@@ -28,6 +28,12 @@ public class ProdutoController {
         return semCustoParaOperador(service.buscarPorPrefixo(prefixo), usuario);
     }
 
+    /** Números da árvore AVL do catálogo (altura, rotações, comparações da última busca). */
+    @GetMapping("/indice")
+    public CatalogoProdutos.Estatisticas indice() {
+        return service.estatisticasDoCatalogo();
+    }
+
     /** Custo e fornecedor são informações gerenciais (RN05): o operador recebe os produtos sem eles. */
     private static List<ProdutoDTO.Response> semCustoParaOperador(List<ProdutoDTO.Response> lista, UsuarioAutenticado usuario) {
         if (usuario != null && "ADMINISTRADOR".equals(usuario.getPerfil())) return lista;

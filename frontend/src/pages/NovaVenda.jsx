@@ -178,7 +178,7 @@ export default function NovaVenda() {
 
   return (
     <div className="flex flex-col gap-6">
-      <CabecalhoPagina eyebrow="Operação · Caixa" titulo="Nova venda" subtitulo="Busque pelo começo do nome, ajuste as quantidades e finalize.">
+      <CabecalhoPagina eyebrow="Operação · Caixa" titulo="Nova venda" subtitulo="Busque por qualquer palavra do nome ou pelo código, ajuste as quantidades e finalize.">
         <button type="button" className="btn-contorno" onClick={() => (itens.length ? setLimpar(true) : navegar('/vendas'))}>
           {itens.length ? 'Cancelar venda' : 'Voltar para vendas'}
         </button>

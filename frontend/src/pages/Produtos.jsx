@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import {
-  AlertTriangle, ArrowLeftRight, Boxes, Coins, Package, PackageX, Pencil, Plus, Search, Tags, Trash2,
+  AlertTriangle, ArrowLeftRight, Boxes, Coins, Network, Package, PackageX, Pencil, Plus, Search, Tags, Trash2,
 } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
@@ -65,6 +65,7 @@ export default function Produtos() {
   useEffect(() => { if (buscaUrl != null) setBusca(buscaUrl); }, [buscaUrl]);
 
   const produtos = useApi('/produtos');
+  const indice = useApi(ehAdmin ? '/produtos/indice' : null);
   const categorias = useApi('/categorias');
   const fornecedores = useApi(ehAdmin ? '/fornecedores' : null);
 
@@ -207,9 +208,16 @@ export default function Produtos() {
                 })}
               </tbody>
             </table>
-            <p className="border-t border-borda px-5 py-3 text-xs text-apoio">
-              {filtrando ? `${filtrados.length} de ${lista.length} produto(s)` : `${lista.length} produto(s)`}
-            </p>
+            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-borda px-5 py-3 text-xs text-apoio">
+              <span>{filtrando ? `${filtrados.length} de ${lista.length} produto(s)` : `${lista.length} produto(s)`}</span>
+              {ehAdmin && indice.dados && (
+                <span className="inline-flex items-center gap-1.5" title="Estrutura de dados usada para organizar e buscar o catálogo">
+                  <Network size={13} className="text-garrafa" />
+                  Catálogo em árvore AVL: {indice.dados.produtos} produtos · altura {indice.dados.alturaPorNome}
+                  {' '}(mínimo possível {indice.dados.alturaMinimaPorNome}) · {indice.dados.palavrasIndexadas} palavras indexadas
+                </span>
+              )}
+            </div>
           </div>
         )}
       </section>

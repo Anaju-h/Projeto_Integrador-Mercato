@@ -8,8 +8,8 @@ import java.util.Optional;
  * Árvore AVL genérica (árvore binária de busca auto-balanceada), implementação própria
  * para a UC Estrutura de Dados II (não usa TreeMap).
  *
- * Os dados vindos do banco são carregados nela antes de serem usados pelo sistema
- * (ex.: catálogo de produtos para a busca da tela de Nova venda).
+ * Os dados vindos do banco são carregados nela antes de serem usados pelo sistema:
+ * o catálogo de produtos (CatalogoProdutos) organiza a lista, a busca por nome e a busca por código.
  * Altura O(log n): inserção, remoção e busca em O(log n); intervalo em O(log n + k).
  */
 public class ArvoreAVL<K extends Comparable<K>, V> {
@@ -24,10 +24,17 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
 
     private No<K, V> raiz;
     private int tamanho;
+    private long rotacoes;            // total de rotações feitas para manter o balanceamento
+    private int nosVisitados;         // nós comparados na última busca/intervalo (mostra o O(log n) na prática)
 
     public int tamanho()   { return tamanho; }
     public boolean vazia() { return tamanho == 0; }
     public int altura()    { return altura(raiz); }
+    public long rotacoes() { return rotacoes; }
+    public int nosVisitadosNaUltimaConsulta() { return nosVisitados; }
+
+    /** Menor altura possível para n nós em qualquer árvore binária: ⌈log₂(n + 1)⌉. */
+    public static int alturaMinima(int n) { return n <= 0 ? 0 : 32 - Integer.numberOfLeadingZeros(n); }
 
     /** Insere ou substitui o valor da chave. */
     public void inserir(K chave, V valor) {
@@ -36,8 +43,10 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
     }
 
     public Optional<V> buscar(K chave) {
+        nosVisitados = 0;
         No<K, V> n = raiz;
         while (n != null) {
+            nosVisitados++;
             int c = chave.compareTo(n.chave);
             if (c == 0) return Optional.of(n.valor);
             n = c < 0 ? n.esq : n.dir;
@@ -58,6 +67,7 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
 
     /** Valores com chave no intervalo [min, max], em ordem. Visita só os ramos necessários. */
     public List<V> intervalo(K min, K max) {
+        nosVisitados = 0;
         List<V> lista = new ArrayList<>();
         intervalo(raiz, min, max, lista);
         return lista;
@@ -102,6 +112,7 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
 
     private void intervalo(No<K, V> n, K min, K max, List<V> lista) {
         if (n == null) return;
+        nosVisitados++;
         if (min.compareTo(n.chave) < 0) intervalo(n.esq, min, max, lista);
         if (min.compareTo(n.chave) <= 0 && max.compareTo(n.chave) >= 0) lista.add(n.valor);
         if (max.compareTo(n.chave) > 0) intervalo(n.dir, min, max, lista);
@@ -128,6 +139,7 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
     }
 
     private No<K, V> rotacaoDireita(No<K, V> y) {
+        rotacoes++;
         No<K, V> x = y.esq;
         y.esq = x.dir;
         x.dir = y;
@@ -137,6 +149,7 @@ public class ArvoreAVL<K extends Comparable<K>, V> {
     }
 
     private No<K, V> rotacaoEsquerda(No<K, V> x) {
+        rotacoes++;
         No<K, V> y = x.dir;
         x.dir = y.esq;
         y.esq = x;

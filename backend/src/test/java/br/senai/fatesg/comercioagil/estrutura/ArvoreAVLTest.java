@@ -29,4 +29,23 @@ class ArvoreAVLTest {
         assertFalse(arvore.contem("pao de mel"));
         assertEquals(4, arvore.tamanho());
     }
+
+    @Test
+    void alturaFicaNoMinimoTeoricoEBuscaVisitaPoucosNos() {
+        var arvore = new ArvoreAVL<Integer, Integer>();
+        IntStream.rangeClosed(1, 100_000).forEach(i -> arvore.inserir(i, i));
+        // inserção em ordem crescente seria o pior caso de uma árvore binária comum (vira uma lista de altura 100.000)
+        assertTrue(arvore.altura() <= ArvoreAVL.alturaMinima(100_000) + 1, "altura " + arvore.altura());
+        assertTrue(arvore.rotacoes() > 0, "o balanceamento precisa de rotações");
+        assertEquals(java.util.Optional.of(73_519), arvore.buscar(73_519));
+        assertTrue(arvore.nosVisitadosNaUltimaConsulta() <= arvore.altura(), "busca visita no máximo a altura");
+    }
+
+    @Test
+    void alturaMinimaTeorica() {
+        assertEquals(0, ArvoreAVL.alturaMinima(0));
+        assertEquals(1, ArvoreAVL.alturaMinima(1));
+        assertEquals(6, ArvoreAVL.alturaMinima(34));
+        assertEquals(17, ArvoreAVL.alturaMinima(100_000));
+    }
 }

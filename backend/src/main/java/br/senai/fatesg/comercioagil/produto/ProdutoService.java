@@ -34,17 +34,25 @@ public class ProdutoService {
         this.eventos = eventos;
     }
 
+    /** Lista na ordem do catálogo (percurso em ordem da árvore AVL); preço e estoque vêm do banco na hora. */
     @Transactional(readOnly = true)
     public List<ProdutoDTO.Response> listar() {
-        return produtos.listarAtivos().stream().map(this::resposta).toList();
+        return naOrdem(catalogo.idsEmOrdem());
     }
 
+    /** Busca pelo começo de qualquer palavra do nome ou pelo código, usando os índices AVL do catálogo. */
     @Transactional(readOnly = true)
     public List<ProdutoDTO.Response> buscarPorPrefixo(String prefixo) {
         if (prefixo.length() > 120) return List.of();
-        var ids = catalogo.buscarIds(prefixo);
-        if (ids.isEmpty()) return List.of();
+        return naOrdem(catalogo.buscarIds(prefixo));
+    }
 
+    public CatalogoProdutos.Estatisticas estatisticasDoCatalogo() {
+        return catalogo.estatisticas();
+    }
+
+    private List<ProdutoDTO.Response> naOrdem(List<Integer> ids) {
+        if (ids.isEmpty()) return List.of();
         var porId = produtos.listarAtivosPorIds(ids).stream()
             .collect(Collectors.toMap(Produto::getId, Function.identity()));
         return ids.stream().filter(porId::containsKey).map(porId::get).map(this::resposta).toList();

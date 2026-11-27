@@ -5,8 +5,8 @@ import { formatarMoeda, formatarNumero } from '../../utils/formatadores.js';
 import { situacaoEstoque } from '../../utils/estoque.js';
 
 /**
- * Busca de produtos do caixa. Usa GET /produtos/busca, que consulta a árvore AVL do
- * back-end pelo início do nome. Teclado: ↑/↓ escolhem, Enter adiciona, Esc limpa.
+ * Busca de produtos do caixa. Usa GET /produtos/busca, que consulta os índices em árvore AVL
+ * do back-end pelo começo de qualquer palavra do nome ou pelo código. Teclado: ↑/↓ escolhem, Enter adiciona, Esc limpa.
  */
 const BuscaProduto = forwardRef(function BuscaProduto({ noCarrinho, onAdicionar, desabilitada }, ref) {
   const [busca, setBusca] = useState('');
@@ -51,7 +51,7 @@ const BuscaProduto = forwardRef(function BuscaProduto({ noCarrinho, onAdicionar,
         <input
           id="busca-caixa" ref={ref} autoFocus autoComplete="off" disabled={desabilitada}
           className="h-10 w-full border-0 bg-transparent p-0 text-[15px] outline-none placeholder:text-apoio-claro focus:ring-0"
-          placeholder="Buscar produto pelo começo do nome (ex.: queijo, azeite, vinho)"
+          placeholder="Buscar produto por nome ou código (ex.: canastra, azeite, 1101)"
           value={busca} onChange={(e) => setBusca(e.target.value)} onKeyDown={tecla}
           role="combobox" aria-expanded={lista.length > 0} aria-controls="resultados-caixa"
           aria-activedescendant={lista.length ? `resultado-${lista[ativo]?.id}` : undefined}
@@ -65,7 +65,7 @@ const BuscaProduto = forwardRef(function BuscaProduto({ noCarrinho, onAdicionar,
           {!atual && <p className="px-5 py-4 text-sm text-apoio">Buscando…</p>}
           {atual?.erro && <p className="px-5 py-4 text-sm text-erro">{atual.erro}</p>}
           {atual && !atual.erro && lista.length === 0 && (
-            <p className="px-5 py-4 text-sm text-apoio">Nada começa com “{prefixo}”. Tente as primeiras letras do nome.</p>
+            <p className="px-5 py-4 text-sm text-apoio">Nenhum produto com “{prefixo}”. Tente outra palavra do nome ou o código.</p>
           )}
           {lista.length > 0 && (
             <ul id="resultados-caixa" role="listbox" className="max-h-[320px] overflow-y-auto p-1.5">
