@@ -24,10 +24,11 @@ public class RegraReposicao {
             if (p.estoqueAtual() > p.estoqueMinimo()) continue;
             saida.add(new Recomendacao(TipoAlerta.REPOSICAO, p.produtoId(),
                 "Repor " + p.descricao(),
-                String.format(PT_BR, "estoque atual %d · mínimo %d · consumo médio %.1f un./dia",
+                String.format(PT_BR, "Estoque atual: %d un. · mínimo: %d un. · consumo médio de %.1f un. por dia",
                     p.estoqueAtual(), p.estoqueMinimo(), p.consumoMedioDiario()),
-                "estoque_atual ≤ estoque_mínimo → sugerir ⌈consumo × " + diasCobertura + "⌉ + mínimo − atual",
-                "comprar " + quantidadeSugerida(p) + " unidades (cobre " + diasCobertura + " dias)"));
+                "Alerta quando o estoque chega ao mínimo. Sugestão = consumo médio × " + diasCobertura
+                    + " dias (arredondado para cima) + mínimo − estoque atual.",
+                "Comprar " + quantidadeSugerida(p) + " unidades para cobrir " + diasCobertura + " dias de venda."));
         }
         return saida;
     }

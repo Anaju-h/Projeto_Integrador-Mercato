@@ -26,13 +26,14 @@ public class RegraDespesaForaDoPadrao {
             if (c.totalMesAtual().compareTo(c.mediaHistorica().multiply(fator)) <= 0) continue;
             BigDecimal variacao = c.totalMesAtual().subtract(c.mediaHistorica())
                 .multiply(BigDecimal.valueOf(100)).divide(c.mediaHistorica(), 0, RoundingMode.HALF_UP);
+            String limite = limitePercentual.stripTrailingZeros().toPlainString();
             saida.add(new Recomendacao(TipoAlerta.DESPESA_FORA_PADRAO, c.categoriaId(),
                 c.categoria() + " " + variacao + "% acima da média",
-                "mês atual: R$ " + c.totalMesAtual().setScale(2, RoundingMode.HALF_UP)
-                    + " · média dos " + c.mesesMedia() + " meses anteriores: R$ " + c.mediaHistorica().setScale(2, RoundingMode.HALF_UP),
-                "sinalizar se total > média × " + fator.stripTrailingZeros().toPlainString()
-                    + " (limite de " + limitePercentual.stripTrailingZeros().toPlainString() + "%)",
-                "+" + variacao + "%: acima do limite"));
+                "Total do mês: " + Moeda.formatar(c.totalMesAtual()) + " · média dos " + c.mesesMedia()
+                    + " meses anteriores: " + Moeda.formatar(c.mediaHistorica()),
+                "Variação = (total do mês − média) ÷ média. Alerta se o total do mês passar da média em mais de "
+                    + limite + "%.",
+                "Gasto " + variacao + "% acima da média, além do limite de " + limite + "%. Vale revisar os lançamentos desta categoria."));
         }
         return saida;
     }

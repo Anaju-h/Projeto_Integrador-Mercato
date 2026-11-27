@@ -23,6 +23,8 @@ import static br.senai.fatesg.comercioagil.alerta.RegraParametro.*;
 @Service
 public class MotorDeAlertas {
     private static final Locale PT_BR = Locale.forLanguageTag("pt-BR");
+    private static final java.time.format.DateTimeFormatter DIA_MES = java.time.format.DateTimeFormatter.ofPattern("dd/MM");
+    private static final java.time.format.DateTimeFormatter MES_ANO = java.time.format.DateTimeFormatter.ofPattern("MMMM 'de' yyyy", PT_BR);
 
     private record Chave(TipoAlerta tipo, AlertaDTO.Referencia referencia, Integer referenciaId) {}
 
@@ -82,10 +84,11 @@ public class MotorDeAlertas {
         var total = linhas.stream().map(ClassificacaoAbc.Linha::valor).reduce(BigDecimal.ZERO, BigDecimal::add);
         var mes = YearMonth.from(hoje);
         return List.of(new Recomendacao(TipoAlerta.CURVA_ABC, mes.getYear() * 100 + mes.getMonthValue(),
-            "Produtos prioritários na curva ABC de " + mes,
-            String.format(PT_BR, "%d produtos vendidos de %s a %s · valor bruto dos itens: R$ %,.2f", linhas.size(), inicio, hoje, total),
-            "Ordenar por valor vendido e usar o percentual acumulado anterior ao produto. A abaixo de "
-                + limiteA + "%, B abaixo de " + limiteB + "% e C para os demais.",
+            "Produtos prioritários na curva ABC de " + mes.format(MES_ANO),
+            String.format(PT_BR, "%d produtos vendidos de %s a %s · valor bruto dos itens: %s",
+                linhas.size(), inicio.format(DIA_MES), hoje.format(DIA_MES), Moeda.formatar(total)),
+            "Produtos ordenados pelo valor vendido. Classe A se o percentual acumulado antes do produto for menor que "
+                + limiteA + "%, B se for menor que " + limiteB + "% e C para os demais.",
             "Priorize o acompanhamento de " + prioritarios.size() + " produto(s) da classe A. Entre eles: " + exemplos + "."));
     }
 

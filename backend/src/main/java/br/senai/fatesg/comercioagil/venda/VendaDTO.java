@@ -10,7 +10,9 @@ import jakarta.validation.constraints.*;
 public final class VendaDTO {
     private VendaDTO() {}
 
-    public enum Pagamento { DINHEIRO, PIX, CARTAO_DEBITO, CARTAO_CREDITO, FIADO }
+    public enum Pagamento { DINHEIRO, PIX, CARTAO_DEBITO, CARTAO_CREDITO,
+        /** Só para exibir vendas antigas: o caixa não aceita mais venda a prazo. */
+        FIADO }
     public enum Status { CONCLUIDA, A_RECEBER, CANCELADA }
 
     public record ItemRequest(@NotNull @Positive Integer produtoId, @NotNull @Positive Integer quantidade) {}

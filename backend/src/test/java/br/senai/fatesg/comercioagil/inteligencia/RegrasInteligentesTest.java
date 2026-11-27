@@ -15,7 +15,7 @@ class RegrasInteligentesTest {
             new RegraReposicao.Entrada(1, "Café em grãos 500g", 3, 10, 2.4),
             new RegraReposicao.Entrada(2, "Água mineral 500ml", 60, 24, 8)));
         assertEquals(1, r.size());
-        assertEquals("comprar 24 unidades (cobre 7 dias)", r.get(0).resultado());   // ⌈2,4×7⌉ = 17 + 10 − 3
+        assertEquals("Comprar 24 unidades para cobrir 7 dias de venda.", r.get(0).resultado());   // ⌈2,4×7⌉ = 17 + 10 − 3
     }
 
     @Test
@@ -31,7 +31,8 @@ class RegrasInteligentesTest {
             new RegraDespesaForaDoPadrao.Entrada(2, "Energia", new BigDecimal("526"), new BigDecimal("390"), 3),
             new RegraDespesaForaDoPadrao.Entrada(1, "Aluguel", new BigDecimal("2200"), new BigDecimal("2200"), 3)));
         assertEquals(1, r.size());
-        assertEquals("+35%: acima do limite", r.get(0).resultado());
+        assertEquals("Energia 35% acima da média", r.get(0).titulo());
+        assertEquals("Total do mês: R$ 526,00 · média dos 3 meses anteriores: R$ 390,00", r.get(0).dadosEntrada());
     }
 
     @Test

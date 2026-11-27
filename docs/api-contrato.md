@@ -133,7 +133,7 @@ Se o motor recalcular e a condição continuar valendo depois de resolvido, ele 
 ```
 
 - `cliente` é `null` para venda avulsa.
-- `formaPagamento`: `DINHEIRO` · `PIX` · `CARTAO_DEBITO` · `CARTAO_CREDITO` · `FIADO`.
+- `formaPagamento`: `DINHEIRO` · `PIX` · `CARTAO_DEBITO` · `CARTAO_CREDITO`. `FIADO` só aparece em vendas antigas.
 - `total` e `totalFiltrado` respeitam os filtros; `resumo` ignora os filtros.
 - Para o OPERADOR, `totalFiltrado` e `resumo` vêm `null`: ele recebe só a lista para consulta.
 
@@ -156,7 +156,7 @@ Administrador e Operador autenticados podem registrar uma venda. A resposta tem 
 ```
 
 - O preço unitário vem do cadastro e fica gravado no item. A venda, os itens e a baixa dos produtos físicos são gravados em uma transação.
-- Venda avulsa aceita `clienteId: null`. `FIADO` exige um cliente ativo e inicia com situação `A_RECEBER`.
+- Venda avulsa aceita `clienteId: null`. `FIADO` (venda a prazo) é recusado com `400` no campo `formaPagamento`.
 - Desconto acima do subtotal, item duplicado, cliente inativo e saldo insuficiente retornam `422`.
 
 ### `POST /vendas/{id}/cancelar` → `204`

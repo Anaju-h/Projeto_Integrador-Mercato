@@ -97,12 +97,10 @@ public class VendaService {
     }
 
     private void validarCliente(VendaDTO.Request req) {
-        if (req.clienteId() == null) {
-            if (req.formaPagamento() == VendaDTO.Pagamento.FIADO) {
-                throw erro("clienteId", "Selecione um cliente para a venda fiada.");
-            }
-            return;
+        if (req.formaPagamento() == VendaDTO.Pagamento.FIADO) {
+            throw erro("formaPagamento", "Venda a prazo não é aceita. Use PIX, dinheiro ou cartão.");
         }
+        if (req.clienteId() == null) return;
         if (!clientes.bloquearAtivo(req.clienteId()).orElse(false)) {
             throw erro("clienteId", "Selecione um cliente ativo.");
         }
