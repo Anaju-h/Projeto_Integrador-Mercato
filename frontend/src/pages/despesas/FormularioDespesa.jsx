@@ -17,6 +17,8 @@ export default function FormularioDespesa({ aberto, despesa, categorias, fornece
   const [salvando, setSalvando] = useState(false);
   const editando = Boolean(despesa?.id);
   const hoje = iso(new Date());
+  const categoriaHistorica = despesa?.categoriaId && !categorias.some((c) => c.id === despesa.categoriaId);
+  const fornecedorHistorico = despesa?.fornecedorId && !fornecedores.some((f) => f.id === despesa.fornecedorId);
 
   useEffect(() => {
     if (!aberto) return;
@@ -88,12 +90,14 @@ export default function FormularioDespesa({ aberto, despesa, categorias, fornece
         <Campo id="des-categoria" rotulo="Categoria" obrigatorio erro={erros.categoriaId}>
           <select id="des-categoria" className={`campo ${erros.categoriaId ? 'border-erro' : ''}`} value={form.categoriaId} onChange={mudar('categoriaId')} aria-invalid={Boolean(erros.categoriaId)}>
             <option value="">Selecione…</option>
+            {categoriaHistorica && <option value={despesa.categoriaId}>{despesa.categoria} (inativa)</option>}
             {categorias.map((c) => <option key={c.id} value={c.id}>{c.nome}</option>)}
           </select>
         </Campo>
         <Campo id="des-fornecedor" rotulo="Fornecedor" erro={erros.fornecedorId} dica="Opcional. Use para compras de mercadoria.">
-          <select id="des-fornecedor" className="campo" value={form.fornecedorId} onChange={mudar('fornecedorId')} disabled={!fornecedores.length}>
+          <select id="des-fornecedor" className="campo" value={form.fornecedorId} onChange={mudar('fornecedorId')} disabled={!fornecedores.length && !fornecedorHistorico}>
             <option value="">Nenhum</option>
+            {fornecedorHistorico && <option value={despesa.fornecedorId}>{despesa.fornecedor} (inativo)</option>}
             {fornecedores.map((f) => <option key={f.id} value={f.id}>{f.razaoSocial}</option>)}
           </select>
         </Campo>

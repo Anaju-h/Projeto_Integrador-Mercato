@@ -1,5 +1,5 @@
 /**
  * Módulo despesa.
- * A FAZER: Despesas e categorias de despesa.
+ * Despesas, categorias de despesa e comparação mensal com a média histórica.
  */
 package br.senai.fatesg.comercioagil.despesa;
