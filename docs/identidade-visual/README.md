@@ -6,13 +6,15 @@ Sistema de gestão do **Mercato**, empório & mercearia gourmet. Uma interface l
 
 ## Marca
 
-- **Selo:** círculo verde-garrafa com o "M" em Lora, um aro em cobre e um ponto mel. Foi desenhado para ficar legível em tamanhos pequenos (menu e aba do navegador).
+- **Selo:** o favo de mel (três hexágonos) dentro de um selo redondo com aro em cobre.
+  - **Versão escura** (usada nas telas): selo verde-garrafa com o favo em creme, rosé e mel.
+  - **Versão clara** (usada no ícone da aba e em fundos escuros, como o login): selo branco com o favo em verde-garrafa, vinho e mel.
 - **Arquivos:**
   - `logo.png`: selo + nome + descritor
-  - `simbolo.svg`: só o selo
-  - `icone-app.svg`: ícone e favicon
+  - `simbolo.svg`: selo escuro
+  - `icone-app.svg`: selo claro, usado no favicon
   - `capa-logo.png`: capa para slides e documentos
-- **No código:** `frontend/src/components/ui/Logo.jsx` (`<Logo />` e `<Selo />`). Em fundo escuro, use `claro`: o selo fica creme e o "M" verde.
+- **No código:** `frontend/src/components/ui/Logo.jsx` (`<Logo />` e `<Selo />`; `claro` usa a versão clara).
 - **Descritor:** "EMPÓRIO & MERCEARIA", em caixa alta e com espaçamento entre letras.
 
 ## Cores
