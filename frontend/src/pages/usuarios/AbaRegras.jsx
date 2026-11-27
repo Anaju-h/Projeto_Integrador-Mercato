@@ -64,7 +64,7 @@ export default function AbaRegras() {
     CAMPOS.forEach((c) => {
       const v = Number(valores[c.chave]);
       if (valores[c.chave] === '' || Number.isNaN(v)) encontrados[c.chave] = 'Informe um número.';
-      else if (v < c.min || v > c.max) encontrados[c.chave] = `Use entre ${c.min} e ${c.max}.`;
+      else if (!Number.isInteger(v) || v < c.min || v > c.max) encontrados[c.chave] = `Use um número inteiro entre ${c.min} e ${c.max}.`;
     });
     if (!encontrados.ABC_LIMITE_B && Number(valores.ABC_LIMITE_B) <= Number(valores.ABC_LIMITE_A)) encontrados.ABC_LIMITE_B = 'Precisa ser maior que o limite da classe A.';
     setErros(encontrados);

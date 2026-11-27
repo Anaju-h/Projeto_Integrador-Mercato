@@ -4,6 +4,7 @@ import { AlertTriangle, ArrowRight, BarChart3, CalendarDays, ChevronRight, Shopp
 import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
 import Carregando from '../components/ui/Carregando.jsx';
+import Campo from '../components/ui/Campo.jsx';
 import Chips from '../components/ui/Chips.jsx';
 import GraficoBarras from '../components/ui/GraficoBarras.jsx';
 import Kpi from '../components/ui/Kpi.jsx';
@@ -13,7 +14,7 @@ import { useAlertas } from '../contexts/AlertasContext.jsx';
 import { useApi } from '../hooks.js';
 import { tipoAlerta } from '../utils/alertas.js';
 import { formatarCompacto, formatarMoeda, formatarMoedaInteira, formatarNumero } from '../utils/formatadores.js';
-import { intervaloDoPeriodo, mediaMovel, rotuloCurto, rotuloLongo, saudacao, textoDoPeriodo } from '../utils/periodo.js';
+import { intervaloDoPeriodo, iso, mediaMovel, rotuloCurto, rotuloLongo, saudacao, textoDoPeriodo } from '../utils/periodo.js';
 
 const PERIODOS = [
   { valor: 'hoje', rotulo: 'Hoje' },
@@ -36,8 +37,9 @@ function CardFaturamento({ serie }) {
   const chave = metrica === 'reais' ? 'faturamento' : 'vendas';
   const valores = dias.map((d) => d[chave]);
   const media = mediaMovel(serie.map((d) => d[chave]), 3).slice(-janela);
-  const pontos = dias.map((d, i) => ({
-    rotulo: rotuloCurto(d.data, i === dias.length - 1),
+  const hoje = iso(new Date());
+  const pontos = dias.map((d) => ({
+    rotulo: rotuloCurto(d.data, d.data === hoje),
     valor: d[chave],
     valorTexto: metrica === 'reais' ? formatarMoeda(d.faturamento) : `${d.vendas} vendas`,
   }));
@@ -53,7 +55,7 @@ function CardFaturamento({ serie }) {
         </p>
         <div className="flex justify-between text-white/80">
           <span>{metrica === 'reais' ? `${d.vendas} vendas` : formatarMoeda(d.faturamento)}</span>
-          <span>ticket {formatarMoeda(d.faturamento / d.vendas)}</span>
+          <span>ticket {formatarMoeda(d.vendas ? d.faturamento / d.vendas : 0)}</span>
         </div>
         {comparacao != null && (
           <p className={`mt-2 border-t border-white/10 pt-2 font-semibold ${comparacao >= 0 ? 'text-green-300' : 'text-red-300'}`}>
@@ -122,16 +124,26 @@ function CardAlertas() {
 export default function Painel() {
   const { usuario } = useAuth();
   const [periodo, setPeriodo] = useState('mes');
-  const intervalo = useMemo(() => intervaloDoPeriodo(periodo === 'personalizado' ? 'mes' : periodo), [periodo]);
-  const painel = useApi(`/painel?inicio=${intervalo.inicio}&fim=${intervalo.fim}`);
+  const [personalizado, setPersonalizado] = useState(() => intervaloDoPeriodo('mes'));
+  const intervalo = useMemo(() => periodo === 'personalizado' ? personalizado : intervaloDoPeriodo(periodo), [periodo, personalizado]);
+  const datasValidas = Boolean(intervalo.inicio && intervalo.fim && intervalo.inicio <= intervalo.fim);
+  const painel = useApi(datasValidas ? `/painel?inicio=${intervalo.inicio}&fim=${intervalo.fim}` : null);
   const d = painel.dados;
   const primeiroNome = usuario?.nome?.split(' ')[0];
 
   return (
     <>
-      <CabecalhoPagina eyebrow="Visão geral" titulo={`${saudacao()}, ${primeiroNome}`} subtitulo={`Resumo de ${textoDoPeriodo(intervalo)}`}>
+      <CabecalhoPagina eyebrow="Visão geral" titulo={`${saudacao()}, ${primeiroNome}`} subtitulo={datasValidas ? `Resumo de ${textoDoPeriodo(intervalo)}` : 'Selecione um período válido.'}>
         <Chips rotulo="Período" opcoes={PERIODOS} valor={periodo} onChange={setPeriodo} />
       </CabecalhoPagina>
+      {periodo === 'personalizado' && (
+        <div className="grid max-w-md grid-cols-2 gap-3">
+          <Campo id="painel-inicio" rotulo="Data inicial" type="date" max={personalizado.fim || iso(new Date())}
+            value={personalizado.inicio} onChange={(e) => setPersonalizado((v) => ({ ...v, inicio: e.target.value }))} />
+          <Campo id="painel-fim" rotulo="Data final" type="date" min={personalizado.inicio} max={iso(new Date())}
+            value={personalizado.fim} onChange={(e) => setPersonalizado((v) => ({ ...v, fim: e.target.value }))} />
+        </div>
+      )}
 
       {painel.erro && !d && <section className="card p-0"><EstadoVazio erro={painel.erro} onTentarNovamente={painel.recarregar} /></section>}
       {painel.carregando && !d && <Carregando />}
@@ -158,7 +170,7 @@ export default function Painel() {
           <section className="card overflow-hidden p-0">
             <div className="flex items-center justify-between px-[18px] py-4">
               <h2 className="text-[15px]">Mais vendidos no período</h2>
-              <Link to="/relatorios" className="link">Curva ABC completa <ArrowRight size={14} /></Link>
+              <Link to="/relatorios?relatorio=abc" className="link">Curva ABC completa <ArrowRight size={14} /></Link>
             </div>
             <div className="overflow-x-auto">
               <table className="tabela">

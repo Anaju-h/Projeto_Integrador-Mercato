@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
-import { Ban, CalendarDays, ChevronLeft, ChevronRight, Download, Receipt, Search, X } from 'lucide-react';
+import { Link, useSearchParams } from 'react-router-dom';
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Receipt, Search, X } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
 import Chips from '../components/ui/Chips.jsx';
@@ -14,6 +14,7 @@ import {
   FORMAS_PAGAMENTO, SITUACOES_VENDA, formatarDataHoraCompleta, formatarDataHoraCurta, formatarMoeda,
 } from '../utils/formatadores.js';
 import { rotuloLongo } from '../utils/periodo.js';
+import { baixarCsv } from '../utils/csv.js';
 
 const FILTROS = [
   { valor: '', rotulo: 'Todas' },
@@ -37,16 +38,12 @@ function Resumo({ rotulo, valor, selo }) {
 
 /** Baixa um CSV com as vendas da página atual (separador ";" abre direto no Excel em pt-BR). */
 function exportarCsv(vendas) {
-  const linhas = [['Venda', 'Data', 'Cliente', 'Itens', 'Pagamento', 'Total', 'Situação']]
-    .concat(vendas.map((v) => [
+  const cabecalho = ['Venda', 'Data', 'Cliente', 'Itens', 'Pagamento', 'Total', 'Situação'];
+  const linhas = vendas.map((v) => [
       v.id, formatarDataHoraCompleta(v.dataHora), v.cliente || 'Cliente avulso', v.quantidadeItens,
-      FORMAS_PAGAMENTO[v.formaPagamento], String(v.total).replace('.', ','), SITUACOES_VENDA[v.status].rotulo,
-    ]));
-  const csv = `﻿${linhas.map((l) => l.join(';')).join('\n')}`;
-  const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }));
-  const a = Object.assign(document.createElement('a'), { href: url, download: 'vendas.csv' });
-  a.click();
-  URL.revokeObjectURL(url);
+      FORMAS_PAGAMENTO[v.formaPagamento], v.total, SITUACOES_VENDA[v.status].rotulo,
+    ]);
+  baixarCsv('vendas', cabecalho, linhas);
 }
 
 function DetalheVenda({ id, onFechar, onCancelada }) {
@@ -145,7 +142,8 @@ export default function Vendas() {
   const [busca, setBusca] = useState(() => params.get('busca') || '');
   const [buscaAplicada, setBuscaAplicada] = useState(() => params.get('busca') || '');
   const [pagina, setPagina] = useState(1);
-  const [aberta, setAberta] = useState(null);
+  const vendaInicial = Number(params.get('venda'));
+  const [aberta, setAberta] = useState(() => Number.isSafeInteger(vendaInicial) && vendaInicial > 0 ? vendaInicial : null);
   const data = params.get('data') || '';
 
   // espera o usuário parar de digitar (300ms) antes de buscar
@@ -173,6 +171,7 @@ export default function Vendas() {
     <>
       <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
         <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
+        <Link className="btn-acao" to="/vendas/nova"><Plus size={16} />Nova venda</Link>
       </CabecalhoPagina>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
@@ -244,7 +243,14 @@ export default function Vendas() {
         )}
       </section>
 
-      <DetalheVenda id={aberta} onFechar={() => setAberta(null)} onCancelada={() => lista.recarregar()} />
+      <DetalheVenda key={aberta} id={aberta} onFechar={() => {
+        setAberta(null);
+        if (params.has('venda')) {
+          const novos = new URLSearchParams(params);
+          novos.delete('venda');
+          setParams(novos, { replace: true });
+        }
+      }} onCancelada={() => lista.recarregar()} />
     </>
   );
 }

@@ -9,10 +9,16 @@ MySQL 8.4. Os scripts de `init/` rodam automaticamente, em ordem, na **primeira*
 | `03_views.sql` | `vw_produto_estoque`, `vw_produtos_abaixo_minimo`, `vw_faturamento_diario`, `vw_vendas_produto_dia`, `vw_despesas_categoria_mes`, `vw_cliente_mascarado` |
 | `04_procedures.sql` | `sp_registrar_venda` (transação venda + estoque), `sp_movimentar_estoque`, `sp_cancelar_venda`, `sp_curva_abc` |
 | `05_triggers.sql` | Estoque nunca negativo, saldo automático, total da venda, bloqueio de exclusão com histórico, alerta de reposição |
-| `06_usuarios_permissoes.sh` | Usuário da API (sem `DELETE`/DDL), papel de relatórios (só views), usuário de backup |
+| `06_usuarios_permissoes.sh` | Usuário da API (exclusão limitada à tabela `despesa`), papel de relatórios (só views), usuário de backup |
 | `07_seed.sql` | Dados fictícios: 12 produtos, 7 clientes, 5 fornecedores, ~640 vendas em 30 dias, 4 meses de despesas |
 
 Para recriar do zero: `docker compose down -v && docker compose up db`.
+
+Em um volume existente, abra o MySQL com `docker compose exec db mysql -uroot -p` e aplique a permissão abaixo. Use o banco e o usuário definidos em `DB_NAME` e `DB_APP_USER` caso sejam diferentes dos exemplos.
+
+```sql
+GRANT DELETE ON `comercio_agil`.despesa TO 'ca_app'@'%';
+```
 
 ## Backup e recuperação
 

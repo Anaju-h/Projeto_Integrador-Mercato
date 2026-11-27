@@ -31,7 +31,8 @@ public class RegraRiscoRuptura {
             if (dias >= limiteDias) continue;
             int n = p.vendasDiarias().size();
             saida.add(new Recomendacao(TipoAlerta.RISCO_RUPTURA, p.produtoId(),
-                p.descricao() + " pode acabar em " + Math.max(1, Math.round(dias)) + " dia(s)",
+                p.estoqueAtual() == 0 ? p.descricao() + " está sem estoque"
+                    : p.descricao() + " pode acabar em " + Math.max(1, Math.round(dias)) + " dia(s)",
                 "vendas dos últimos " + janela + " dias: " + p.vendasDiarias().subList(Math.max(0, n - janela), n)
                     + " · estoque " + p.estoqueAtual(),
                 String.format(PT_BR, "média móvel de %d dias = %.1f un./dia · dias_restantes = estoque ÷ média", janela, media),
@@ -43,6 +44,6 @@ public class RegraRiscoRuptura {
     static double mediaMovel(List<Integer> serie, int janela) {
         if (serie.isEmpty()) return 0;
         int ini = Math.max(0, serie.size() - janela);
-        return serie.subList(ini, serie.size()).stream().mapToInt(Integer::intValue).sum() / (double) janela;
+        return serie.subList(ini, serie.size()).stream().mapToLong(Integer::longValue).sum() / (double) janela;
     }
 }

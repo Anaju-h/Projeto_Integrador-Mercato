@@ -1,5 +1,5 @@
 /**
  * Módulo venda.
- * A FAZER: Vendas: registrar via procedure sp_registrar_venda (venda + baixa de estoque na mesma transação), listar com filtros e cancelar.
+ * Registro transacional de vendas, consultas com filtros e cancelamento com devolução ao estoque.
  */
 package br.senai.fatesg.comercioagil.venda;

@@ -29,11 +29,13 @@ public class SecurityConfig {
             .authorizeHttpRequests(a -> a
                 .requestMatchers("/auth/login", "/auth/logout", "/actuator/health").permitAll()
                 // RN: só ADMINISTRADOR altera cadastros sensíveis e vê dados gerenciais
-                .requestMatchers("/usuarios/**", "/painel/**", "/relatorios/**", "/despesas/**", "/fornecedores/**").hasRole("ADMINISTRADOR")
+                .requestMatchers("/usuarios/**", "/painel/**", "/relatorios/**", "/despesas/**",
+                    "/categorias-despesa/**", "/fornecedores/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.POST,  "/produtos/**", "/categorias/**", "/estoque/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PUT,   "/produtos/**", "/categorias/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PATCH, "/produtos/**", "/categorias/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PATCH, "/clientes/*/inativar").hasRole("ADMINISTRADOR")
+                .requestMatchers(HttpMethod.POST, "/vendas/*/cancelar").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.DELETE, "/**").denyAll()   // RN: inativar, nunca excluir
                 .anyRequest().authenticated())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)

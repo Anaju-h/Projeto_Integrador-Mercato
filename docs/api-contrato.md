@@ -65,6 +65,8 @@ Ficam na tabela `alerta`, gerados pelo `MotorDeAlertas` (RN07). O front mostra o
 lugares que dividem os mesmos dados: o **sino** do topo (atualiza a cada 2 minutos), o card
 **Alertas** do Painel e a tela **Alertas**.
 
+O motor recalcula na inicialização, diariamente e após a confirmação de mudanças em produtos, estoque, vendas, despesas ou parâmetros. Reposição e ruptura consideram os produtos físicos ativos. Despesas usam o mês corrente e a média configurada. A curva ABC gera um resumo de prioridades do mês corrente.
+
 #### `GET /alertas` e `GET /alertas?status=RESOLVIDO`
 
 Sem parâmetro: os **pendentes** (status `ATIVO` ou `VISTO`). Com `status=RESOLVIDO`: o histórico
@@ -144,9 +146,21 @@ Se o motor recalcular e a condição continuar valendo depois de resolvido, ele 
 }
 ```
 
+### `POST /vendas` → `201`
+
+Administrador e Operador autenticados podem registrar uma venda. A resposta tem o mesmo formato do detalhe.
+
+```json
+{ "clienteId": 6, "formaPagamento": "PIX", "desconto": 5, "itens": [{ "produtoId": 3, "quantidade": 2 }] }
+```
+
+- O preço unitário vem do cadastro e fica gravado no item. A venda, os itens e a baixa dos produtos físicos são gravados em uma transação.
+- Venda avulsa aceita `clienteId: null`. `FIADO` exige um cliente ativo e inicia com situação `A_RECEBER`.
+- Desconto acima do subtotal, item duplicado, cliente inativo e saldo insuficiente retornam `422`.
+
 ### `POST /vendas/{id}/cancelar` → `204`
 
-Só ADMINISTRADOR. Devolve os itens ao estoque. Venda já cancelada → `422`.
+Só ADMINISTRADOR. Devolve ao estoque as quantidades baixadas na venda original. Venda já cancelada → `422`. Se um item com baixa foi convertido em serviço, o cancelamento informa que é preciso voltar o cadastro para produto físico.
 
 ---
 
@@ -338,8 +352,8 @@ Só ADMINISTRADOR.
 ```
 
 - Obrigatórios: `descricao`, `valor` (> 0), `data` (não pode ser futura) e `categoriaId`. `fornecedorId` é opcional.
-- `usuario_id`: o usuário logado (enquanto não houver login, o administrador id 1).
-- Depois de gravar, reavaliar o alerta de despesa fora do padrão daquela categoria/mês.
+- `usuario_id`: o usuário logado que registrou o lançamento.
+- O resumo mensal reavalia a regra de despesa fora do padrão a cada consulta. A API publica um evento após criar, editar ou excluir para integração com o motor de alertas.
 
 ### `DELETE /despesas/{id}` → `204`
 
@@ -378,7 +392,7 @@ totais, o CSV e a impressão a partir destas respostas.
 
 ### `GET /relatorios/curva-abc?inicio=&fim=`
 
-Resultado da `sp_curva_abc`, do mais vendido para o menos vendido (em valor).
+Calculada sobre a view `vw_vendas_produto_dia`, em ordem decrescente do valor bruto dos itens, antes do desconto da venda.
 
 ```json
 [ { "produtoId": 3, "codigo": "1042", "descricao": "Queijo Canastra (kg)", "categoria": "Frios e queijos",
@@ -403,7 +417,7 @@ Uma linha por mês do intervalo, em ordem cronológica.
 [ { "mes": "2026-11", "faturamento": 18450.9, "custoMercadoria": 10230.0, "despesas": 6230.0 } ]
 ```
 
-- `custoMercadoria`: soma de `quantidade × preco_custo` dos itens vendidos no mês.
+- `custoMercadoria`: estimativa pela soma de `quantidade × preco_custo` dos itens vendidos no mês. Usa o custo atual do catálogo, pois o custo histórico ainda não é armazenado no item da venda.
 - O front calcula resultado (`faturamento − custoMercadoria − despesas`) e margem.
 
 ### Posição do estoque

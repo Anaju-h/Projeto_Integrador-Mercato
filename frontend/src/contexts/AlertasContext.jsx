@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { api } from '../services/api.js';
 import { ordenarAlertas } from '../utils/alertas.js';
+import { useAuth } from './AuthContext.jsx';
 
 /**
  * Alertas pendentes (status ATIVO ou VISTO), compartilhados entre o sino do topo,
@@ -11,42 +12,46 @@ const AlertasContext = createContext(null);
 const INTERVALO = 120000;
 
 export function AlertasProvider({ children }) {
-  const [estado, setEstado] = useState({ dados: null, carregando: true, erro: '' });
+  const { usuario } = useAuth();
+  const sessao = usuario ? `${usuario.id}:${usuario.perfil}` : null;
+  const [estado, setEstado] = useState(null);
+  const [revisao, setRevisao] = useState(0);
 
-  const recarregar = useCallback(() => {
-    setEstado((e) => ({ ...e, carregando: true }));
-    api.get('/alertas')
-      .then((dados) => setEstado({ dados: ordenarAlertas(dados || []), carregando: false, erro: '' }))
-      .catch((err) => setEstado((e) => ({ ...e, carregando: false, erro: err.message })));
-  }, []);
+  const recarregar = useCallback(() => setRevisao((r) => r + 1), []);
 
   useEffect(() => {
-    recarregar();
+    if (!sessao) return undefined;
+    let ativa = true;
+    setEstado((e) => ({ sessao, dados: e?.sessao === sessao ? e.dados : null, carregando: true, erro: '' }));
+    api.get('/alertas')
+      .then((dados) => {
+        if (ativa) setEstado({ sessao, dados: ordenarAlertas(dados || []), carregando: false, erro: '' });
+      })
+      .catch((err) => {
+        if (ativa) setEstado((e) => ({ ...e, carregando: false, erro: err.message }));
+      });
+    return () => { ativa = false; };
+  }, [revisao, sessao]);
+
+  useEffect(() => {
+    if (!sessao) return undefined;
     const id = setInterval(recarregar, INTERVALO);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      setEstado(null);
+    };
+  }, [recarregar, sessao]);
+
+  const mudarStatus = useCallback(async (ids, status) => {
+    await api.patch('/alertas/status', { ids, status });
+    recarregar();
   }, [recarregar]);
 
-  /** Muda o status de um ou mais alertas. Atualiza a tela na hora e desfaz se a API recusar. */
-  const mudarStatus = useCallback(async (ids, status) => {
-    const anterior = estado.dados;
-    setEstado((e) => ({
-      ...e,
-      dados: e.dados && (status === 'RESOLVIDO'
-        ? e.dados.filter((a) => !ids.includes(a.id))
-        : e.dados.map((a) => (ids.includes(a.id) ? { ...a, status } : a))),
-    }));
-    try {
-      await api.patch('/alertas/status', { ids, status });
-    } catch (err) {
-      setEstado((e) => ({ ...e, dados: anterior }));
-      throw err;
-    }
-  }, [estado.dados]);
-
   const valor = useMemo(() => {
-    const lista = estado.dados || [];
-    return { ...estado, lista, novos: lista.filter((a) => a.status === 'ATIVO').length, recarregar, mudarStatus };
-  }, [estado, recarregar, mudarStatus]);
+    const atual = estado?.sessao === sessao ? estado : { dados: null, carregando: Boolean(sessao), erro: '' };
+    const lista = atual.dados || [];
+    return { ...atual, lista, novos: lista.filter((a) => a.status === 'ATIVO').length, recarregar, mudarStatus };
+  }, [estado, sessao, recarregar, mudarStatus]);
 
   return <AlertasContext.Provider value={valor}>{children}</AlertasContext.Provider>;
 }

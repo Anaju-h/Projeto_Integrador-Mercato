@@ -32,3 +32,13 @@
 | Resultado esperado | Mensagem "Estoque insuficiente de Café em grãos 500g: pedido 5, disponível 3."; nenhuma venda ou item gravado; estoque continua 3 |
 | Resultado obtido | _[preencher]_ |
 | Evidência | _[print + SELECT mostrando que nada foi gravado]_ |
+
+### Validação pela API com Docker e MySQL
+
+Em 26/11/2026, um operador registrou a venda de duas unidades de produto físico a R$ 38,90 e um serviço a R$ 10,00. Com desconto de R$ 7,80, a API retornou `201` e total de **R$ 80,00**. O estoque do produto caiu de 5 para 3. A consulta de histórico mostrou a saída de duas unidades vinculada à venda.
+
+Com 3 unidades disponíveis, uma nova tentativa de comprar 5 retornou `422` com a quantidade solicitada e o saldo disponível. A consulta filtrada pelo cliente continuou retornando apenas a venda válida e o histórico manteve o mesmo número de movimentações.
+
+O operador recebeu `403` ao tentar cancelar. O administrador cancelou a venda e o estoque voltou a 5. A repetição do cancelamento retornou `422`. Uma venda de serviço a fiado passou a `A_RECEBER` e apareceu no saldo do cliente. As vendas de teste foram canceladas e os cadastros temporários ficaram inativos. Os cenários manuais CT01 e CT02 ainda aguardam capturas da interface.
+
+Em um teste de concorrência, duas requisições venderam simultaneamente a última unidade de um mesmo produto. Uma retornou `201` e a outra, `422`. O saldo final foi zero e houve uma única saída no histórico. A venda de teste foi cancelada e o produto temporário ficou inativo.

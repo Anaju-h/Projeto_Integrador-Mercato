@@ -58,9 +58,9 @@ _[Descrever o fluxo do negócio: compra de fornecedores → entrada no estoque �
 | ID | Regra | Onde é garantida |
 | --- | --- | --- |
 | RN01 | Produto tem identificador único, descrição, preço não negativo e categoria | `produto` (UNIQUE, CHECK, FK) + validação da API |
-| RN02 | Venda tem ao menos um item; total = soma dos subtotais | `sp_registrar_venda` + `trg_item_venda_ai` |
+| RN02 | Venda tem ao menos um item; total = soma dos subtotais menos o desconto | Validação da API + `trg_item_venda_ai` |
 | RN03 | Produto físico não fica com estoque negativo; bloqueio com mensagem clara | `trg_mov_estoque_bi` |
-| RN04 | Confirmação da venda e baixa do estoque na mesma transação | `sp_registrar_venda` (START TRANSACTION … COMMIT/ROLLBACK) |
+| RN04 | Confirmação da venda e baixa do estoque na mesma transação | `VendaService.registrar` com transação Spring e bloqueio dos produtos no MySQL |
 | RN05 | Só usuários autorizados alteram cadastros sensíveis e veem dados gerenciais | Spring Security (perfis) + permissões do banco |
 | RN06 | Registros referenciados por vendas não são excluídos; são inativados | `trg_produto_bd`, `trg_cliente_bd`, coluna `ativo` |
 | RN07 | Alertas e recomendações são recalculados quando os dados mudam | `DadosAlteradosEvent` → `MotorDeAlertas`; `trg_produto_au_reposicao` |
