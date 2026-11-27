@@ -5,7 +5,7 @@ import { AUTENTICACAO_ATIVA, useAuth } from '../../contexts/AuthContext.jsx';
 import { GRUPOS } from './navegacao.js';
 
 const classeItem = ({ isActive }) =>
-  `flex h-[34px] items-center gap-3 rounded px-3 text-[13.5px] font-medium transition-colors ${
+  `item-menu flex items-center gap-3 rounded px-3 text-[13.5px] font-medium transition-colors ${
     isActive
       ? 'bg-garrafa text-white shadow-[0_6px_14px_rgba(31,61,54,.18)] [&_svg]:text-garrafa-claro'
       : 'text-[#3F4E49] hover:bg-[#F4F1EA] [&_svg]:text-apoio-claro'
@@ -37,7 +37,7 @@ export default function Sidebar({ aberto, onFechar }) {
             if (!itens.length) return null;
             return (
               <div key={g.titulo}>
-                <p className="px-3 pb-1 pt-2.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-apoio-claro">{g.titulo}</p>
+                <p className="titulo-menu px-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-apoio-claro">{g.titulo}</p>
                 <div className="flex flex-col gap-px">
                   {itens.map(({ para, rotulo, icone: Icone }) => (
                     <NavLink key={para} to={para} className={classeItem} onClick={onFechar}>

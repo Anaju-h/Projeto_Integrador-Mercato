@@ -79,7 +79,7 @@ export default function AbaUsuarios() {
   return (
     <>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Kpi rotulo="Usuários ativos" valor={d ? ativos.length : '—'} formatar={formatarNumero} icone={Users} />
+        <Kpi rotulo="Usuários ativos" valor={d ? ativos.length : '—'} formatar={formatarNumero} icone={Users} detalhe="Podem entrar no sistema" />
         <Kpi rotulo="Administradores" valor={d ? adminsAtivos : '—'} formatar={formatarNumero} icone={ShieldCheck} tom="cobre" detalhe="Acesso total" />
         <Kpi rotulo="Operadores" valor={d ? ativos.length - adminsAtivos : '—'} formatar={formatarNumero} icone={UserCheck} detalhe="Caixa e atendimento" />
       </div>

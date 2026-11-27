@@ -41,6 +41,15 @@
   .tabela td { @apply whitespace-nowrap border-b border-[#EFEBE3] px-4 py-3 tabular-nums; }
   .tabela tr:last-child td { @apply border-b-0; }
   .tabela tbody tr { @apply transition-colors hover:bg-[#FAF8F3]; }
+  .tabela-compacta th, .tabela-compacta td { @apply px-3; }
+
+  /* Menu lateral: itens e títulos crescem com a altura da tela (compactos em notebooks,
+     mais espaçados em monitores maiores), para o menu ocupar o espaço sem sobrar nem rolar. */
+  /* 9 itens + 4 títulos ocupam a altura útil do menu (≈ altura da tela − 300 px) */
+  .item-menu { height: clamp(32px, calc((100vh - 300px) / 9), 46px); }
+  .titulo-menu { padding-top: 10px; }
+  .tabela-compacta th:first-child, .tabela-compacta td:first-child { @apply pl-5; }
+  .tabela-compacta th:last-child, .tabela-compacta td:last-child { @apply pr-5; }
 }
 
 /* Campos de número sem as setinhas do navegador (o valor é digitado ou ajustado por botões) */

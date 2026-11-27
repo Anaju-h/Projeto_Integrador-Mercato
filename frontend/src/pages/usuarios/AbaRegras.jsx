@@ -85,35 +85,42 @@ export default function AbaRegras() {
   };
 
   if (parametros.erro && !parametros.dados) return <section className="card p-0"><EstadoVazio erro={parametros.erro} onTentarNovamente={parametros.recarregar} /></section>;
-  if (!parametros.dados) return <div className="grid gap-4 md:grid-cols-2">{[0, 1, 2, 3].map((i) => <div key={i} className="h-48 animate-pulse rounded-card bg-white" />)}</div>;
+  if (!parametros.dados) return <div className="flex flex-col gap-4">{[0, 1, 2, 3].map((i) => <div key={i} className="h-32 animate-pulse rounded-card bg-white" />)}</div>;
 
   const atual = Object.fromEntries(CAMPOS.map((c) => [c.chave, valores[c.chave] || '?']));
 
   return (
     <>
       <MensagemErro>{erroGeral}</MensagemErro>
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="flex flex-col gap-4">
         {GRUPOS.map((g) => {
           const t = tipoAlerta(g.tipo);
           return (
-            <section key={g.tipo} className="card flex flex-col gap-4">
-              <h2 className="flex items-center gap-2.5 text-[16px]">
-                <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mel-suave text-mel-icone"><t.icone size={16} /></span>
-                {t.rotulo}
-              </h2>
-              {g.campos.map((c) => (
-                <div key={c.chave}>
-                  <label htmlFor={`par-${c.chave}`} className="rotulo">{c.rotulo}</label>
-                  <div className="flex items-center gap-2.5">
-                    <input id={`par-${c.chave}`} type="number" inputMode="numeric" min={c.min} max={c.max} step="1"
-                      className={`campo w-28 text-right ${erros[c.chave] ? 'border-erro' : ''} ${valores[c.chave] !== originais[c.chave] ? 'border-cobre bg-cobre-suave/40' : ''}`}
-                      value={valores[c.chave] ?? ''} onChange={(e) => setValores((v) => ({ ...v, [c.chave]: e.target.value }))} aria-invalid={Boolean(erros[c.chave])} />
-                    <span className="text-sm text-apoio">{c.unidade}</span>
-                  </div>
-                  {erros[c.chave] && <p className="mt-1.5 text-xs font-semibold text-erro">{erros[c.chave]}</p>}
+            <section key={g.tipo} className="card grid grid-cols-1 gap-5 md:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] md:items-center">
+              <div className="flex flex-col gap-4">
+                <h2 className="flex items-center gap-2.5 text-[16px]">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-mel-suave text-mel-icone"><t.icone size={16} /></span>
+                  {t.rotulo}
+                </h2>
+                <div className="flex flex-wrap gap-x-6 gap-y-4">
+                  {g.campos.map((c) => (
+                    <div key={c.chave}>
+                      <label htmlFor={`par-${c.chave}`} className="rotulo">{c.rotulo}</label>
+                      <div className="flex items-center gap-2.5">
+                        <input id={`par-${c.chave}`} type="number" inputMode="numeric" min={c.min} max={c.max} step="1"
+                          className={`campo w-24 text-right ${erros[c.chave] ? 'border-erro' : ''} ${valores[c.chave] !== originais[c.chave] ? 'border-cobre bg-cobre-suave/40' : ''}`}
+                          value={valores[c.chave] ?? ''} onChange={(e) => setValores((v) => ({ ...v, [c.chave]: e.target.value }))} aria-invalid={Boolean(erros[c.chave])} />
+                        <span className="text-sm text-apoio">{c.unidade}</span>
+                      </div>
+                      {erros[c.chave] && <p className="mt-1.5 text-xs font-semibold text-erro">{erros[c.chave]}</p>}
+                    </div>
+                  ))}
                 </div>
-              ))}
-              <p className="mt-auto rounded-[12px] bg-fundo p-3 text-[13px] leading-relaxed text-apoio">{g.frase(atual)}</p>
+              </div>
+              <p className="rounded-[12px] bg-fundo p-4 text-[13.5px] leading-relaxed text-apoio">
+                <span className="mb-1 block text-[11px] font-semibold uppercase tracking-[0.12em] text-vinho">Como funciona</span>
+                {g.frase(atual)}
+              </p>
             </section>
           );
         })}

@@ -135,7 +135,7 @@ export const RELATORIOS = [
     rota: () => '/produtos',
     linhas: (d) => (d || []).filter((p) => p.tipo === 'FISICO').sort((a, b) => a.descricao.localeCompare(b.descricao)),
     colunas: [
-      { rotulo: 'Código', valor: (l) => l.codigo },
+      { rotulo: 'Código', valor: (l) => l.codigo, soCsv: true },
       { rotulo: 'Produto', valor: (l) => l.descricao, forte: true },
       { rotulo: 'Categoria', valor: (l) => l.categoria },
       { rotulo: 'Estoque', valor: (l) => l.estoqueAtual, formato: 'numero', direita: true },

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
-import { Ban, CalendarDays, ChevronLeft, ChevronRight, Download, Plus, Receipt, Search, X } from 'lucide-react';
+import { useSearchParams } from 'react-router-dom';
+import { Ban, CalendarDays, ChevronLeft, ChevronRight, Download, Receipt, Search, X } from 'lucide-react';
 import Badge from '../components/ui/Badge.jsx';
 import CabecalhoPagina from '../components/ui/CabecalhoPagina.jsx';
 import Chips from '../components/ui/Chips.jsx';
@@ -25,12 +25,12 @@ const FILTROS = [
 /** Card pequeno de resumo no topo da página. */
 function Resumo({ rotulo, valor, selo }) {
   return (
-    <div className="card flex items-center justify-between gap-3 px-[18px] py-4">
-      <div className="min-w-0">
-        <p className="text-[12.5px] text-apoio">{rotulo}</p>
-        <p className="numero mt-1 text-[21px]">{valor}</p>
+    <div className="card flex flex-col gap-2 px-[18px] py-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[12.5px] text-apoio">{rotulo}</p>
+        <span className="flex-none">{selo}</span>
       </div>
-      {selo}
+      <p className="numero truncate text-[21px]">{valor}</p>
     </div>
   );
 }
@@ -170,14 +170,13 @@ export default function Vendas() {
     <>
       <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
         <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
-        <Link className="btn-acao" to="/vendas/nova"><Plus size={16} />Nova venda</Link>
       </CabecalhoPagina>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">
         <Resumo rotulo="Hoje" valor={r ? formatarMoeda(r.hoje.valor) : '—'} selo={r && <Badge>{r.hoje.quantidade} vendas</Badge>} />
         <Resumo rotulo="Últimos 7 dias" valor={r ? formatarMoeda(r.semana.valor) : '—'} selo={r && <Badge tom="info">{r.semana.quantidade} vendas</Badge>} />
         <Resumo rotulo="Ticket médio (7 dias)" valor={r ? formatarMoeda(r.semana.quantidade ? r.semana.valor / r.semana.quantidade : 0) : '—'} selo={r && <Badge tom="info">por venda</Badge>} />
-        <Resumo rotulo="Canceladas na semana" valor={r ? r.canceladas.quantidade : '—'} selo={r && <Badge>na semana</Badge>} />
+        <Resumo rotulo="Canceladas" valor={r ? r.canceladas.quantidade : '—'} selo={r && <Badge>7 dias</Badge>} />
       </section>
 
       <section className="card overflow-hidden p-0">

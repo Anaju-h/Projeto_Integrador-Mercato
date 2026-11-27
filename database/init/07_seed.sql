@@ -5068,21 +5068,21 @@ INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id
 INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1586,NULL,1,CURRENT_DATE - INTERVAL 1 DAY + INTERVAL '19:28' HOUR_MINUTE,'PIX','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1586,13,1,46.90);
 INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (13,'SAIDA',1,'Venda #1586',1586,1,CURRENT_DATE - INTERVAL 1 DAY + INTERVAL '19:28' HOUR_MINUTE);
-INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1587,12,1,NOW() - INTERVAL 342 MINUTE,'CARTAO_CREDITO','CONCLUIDA',0.00);
+INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1587,NULL,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.128 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE),'DINHEIRO','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1587,18,1,74.90),(1587,28,1,79.90);
-INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (18,'SAIDA',1,'Venda #1587',1587,1,NOW() - INTERVAL 342 MINUTE),(28,'SAIDA',1,'Venda #1587',1587,1,NOW() - INTERVAL 342 MINUTE);
-INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1588,1,1,NOW() - INTERVAL 179 MINUTE,'CARTAO_CREDITO','CONCLUIDA',0.00);
+INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (18,'SAIDA',1,'Venda #1587',1587,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.128 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE)),(28,'SAIDA',1,'Venda #1587',1587,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.128 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE));
+INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1588,NULL,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.133 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE),'PIX','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1588,11,1,64.90),(1588,16,1,89.90);
-INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (11,'SAIDA',1,'Venda #1588',1588,1,NOW() - INTERVAL 179 MINUTE),(16,'SAIDA',1,'Venda #1588',1588,1,NOW() - INTERVAL 179 MINUTE);
-INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1589,NULL,1,NOW() - INTERVAL 128 MINUTE,'PIX','CONCLUIDA',0.00);
+INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (11,'SAIDA',1,'Venda #1588',1588,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.133 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE)),(16,'SAIDA',1,'Venda #1588',1588,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.133 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE));
+INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1589,10,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.328 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE),'CARTAO_DEBITO','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1589,31,2,24.90),(1589,32,1,16.90);
-INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (31,'SAIDA',2,'Venda #1589',1589,1,NOW() - INTERVAL 128 MINUTE),(32,'SAIDA',1,'Venda #1589',1589,1,NOW() - INTERVAL 128 MINUTE);
-INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1590,NULL,1,NOW() - INTERVAL 72 MINUTE,'CARTAO_CREDITO','CONCLUIDA',0.00);
+INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (31,'SAIDA',2,'Venda #1589',1589,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.328 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE)),(32,'SAIDA',1,'Venda #1589',1589,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.328 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE));
+INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1590,NULL,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.353 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE),'DINHEIRO','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1590,27,1,22.90),(1590,21,1,26.90);
-INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (27,'SAIDA',1,'Venda #1590',1590,1,NOW() - INTERVAL 72 MINUTE),(21,'SAIDA',1,'Venda #1590',1590,1,NOW() - INTERVAL 72 MINUTE);
-INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1591,1,1,NOW() - INTERVAL 41 MINUTE,'PIX','CONCLUIDA',0.00);
+INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (27,'SAIDA',1,'Venda #1590',1590,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.353 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE)),(21,'SAIDA',1,'Venda #1590',1590,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.353 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE));
+INSERT INTO venda (id, cliente_id, usuario_id, data_hora, forma_pagamento, status, desconto) VALUES (1591,9,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.634 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE),'CARTAO_DEBITO','CONCLUIDA',0.00);
 INSERT INTO item_venda (venda_id, produto_id, quantidade, preco_unitario) VALUES (1591,28,1,79.90);
-INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (28,'SAIDA',1,'Venda #1591',1591,1,NOW() - INTERVAL 41 MINUTE);
+INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id, criado_em) VALUES (28,'SAIDA',1,'Venda #1591',1591,1,LEAST(NOW() - INTERVAL 1 MINUTE, CURRENT_DATE + INTERVAL 9 HOUR + INTERVAL ROUND(0.634 * GREATEST(TIMESTAMPDIFF(MINUTE, CURRENT_DATE + INTERVAL 9 HOUR, NOW()), 0)) MINUTE));
 -- despesas dos últimos 4 meses (energia do mês atual acima da média para demonstrar o alerta).
 -- Compras de mercadoria não são despesa: entram no estoque e no custo das mercadorias vendidas.
 INSERT INTO despesa (categoria_despesa_id, descricao, valor, data_despesa, fornecedor_id, usuario_id) VALUES
@@ -5090,29 +5090,29 @@ INSERT INTO despesa (categoria_despesa_id, descricao, valor, data_despesa, forne
  (2,'Conta de energia (câmara fria e iluminação)',612.40,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 11 DAY, CURRENT_DATE),NULL,1),
  (3,'Internet e telefone',149.90,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 9 DAY, CURRENT_DATE),NULL,1),
  (6,'Salários da equipe (2 atendentes)',4380.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
- (4,'Sacolas kraft e papel de seda',390.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
- (7,'Frete dos vinhos',235.77,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
- (7,'Frete dos queijos e frios',159.06,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
+ (4,'Sacolas kraft e papel de seda',394.36,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
+ (7,'Frete dos vinhos',200.93,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
+ (7,'Frete dos queijos e frios',126.50,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 3 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
  (1,'Aluguel do ponto',4200.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
  (2,'Conta de energia (câmara fria e iluminação)',598.70,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 11 DAY, CURRENT_DATE),NULL,1),
  (3,'Internet e telefone',149.90,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 9 DAY, CURRENT_DATE),NULL,1),
  (6,'Salários da equipe (2 atendentes)',4380.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
- (4,'Sacolas kraft e papel de seda',388.60,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
- (7,'Frete dos vinhos',188.33,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
- (7,'Frete dos queijos e frios',146.99,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
+ (4,'Sacolas kraft e papel de seda',439.25,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
+ (7,'Frete dos vinhos',229.53,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
+ (7,'Frete dos queijos e frios',162.20,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
  (5,'Manutenção da câmara fria',690.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 2 MONTH + INTERVAL 19 DAY, CURRENT_DATE),NULL,1),
  (1,'Aluguel do ponto',4200.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
  (2,'Conta de energia (câmara fria e iluminação)',641.10,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 11 DAY, CURRENT_DATE),NULL,1),
  (3,'Internet e telefone',149.90,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 9 DAY, CURRENT_DATE),NULL,1),
  (6,'Salários da equipe (2 atendentes)',4380.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
- (4,'Sacolas kraft e papel de seda',420.84,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
- (7,'Frete dos vinhos',186.57,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
- (7,'Frete dos queijos e frios',141.36,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
+ (4,'Sacolas kraft e papel de seda',457.22,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
+ (7,'Frete dos vinhos',236.09,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
+ (7,'Frete dos queijos e frios',130.72,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 1 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
  (1,'Aluguel do ponto',4200.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
  (2,'Conta de energia (câmara fria e iluminação)',868.30,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 11 DAY, CURRENT_DATE),NULL,1),
  (3,'Internet e telefone',149.90,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 9 DAY, CURRENT_DATE),NULL,1),
  (6,'Salários da equipe (2 atendentes)',4380.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 4 DAY, CURRENT_DATE),NULL,1),
- (4,'Sacolas kraft e papel de seda',425.65,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
- (7,'Frete dos vinhos',214.51,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
- (7,'Frete dos queijos e frios',161.32,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
+ (4,'Sacolas kraft e papel de seda',443.93,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 7 DAY, CURRENT_DATE),7,1),
+ (7,'Frete dos vinhos',192.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 14 DAY, CURRENT_DATE),4,1),
+ (7,'Frete dos queijos e frios',160.24,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 17 DAY, CURRENT_DATE),1,1),
  (5,'Afiação e revisão do fatiador de frios',240.00,LEAST(DATE_FORMAT(CURRENT_DATE,'%Y-%m-01') - INTERVAL 0 MONTH + INTERVAL 2 DAY, CURRENT_DATE),NULL,1);

@@ -85,6 +85,8 @@ export default function Relatorios() {
     baixarCsv(`${rel.id}-${rel.semPeriodo ? iso(new Date()) : `${datas.inicio}_a_${datas.fim}`}`, rel.colunas.map((c) => c.rotulo), [...corpo, rel.total(linhas)]);
   };
 
+  const resumo = linhas.length ? rel.resumo(consulta.dados, linhas) : [];
+  const visiveis = rel.colunas.map((c, i) => ({ ...c, i })).filter((c) => !c.soCsv);
   const grafico = rel.grafico && linhas.length > 1 ? rel.grafico(linhas, agrupamento) : null;
   const total = linhas.length ? rel.total(linhas) : null;
 
@@ -145,8 +147,8 @@ export default function Relatorios() {
 
         {linhas.length > 0 && (
           <>
-            <div className="grid grid-cols-2 gap-px border-b border-borda bg-borda md:grid-cols-4">
-              {rel.resumo(consulta.dados, linhas).map((r) => (
+            <div className={`grid grid-cols-2 gap-px border-b border-borda bg-borda ${resumo.length === 3 ? 'md:grid-cols-3' : resumo.length === 2 ? 'md:grid-cols-2' : 'md:grid-cols-4'}`}>
+              {resumo.map((r) => (
                 <div key={r.rotulo} className="bg-white px-5 py-4">
                   <p className="flex items-center gap-2 text-xs text-apoio">{r.classe && <Celula valor={r.classe} formato="classe" />}{r.rotulo}</p>
                   <p className={`numero mt-1 truncate text-[19px] ${r.tom === 'positivo' ? 'text-sucesso' : r.tom === 'negativo' ? 'text-erro' : ''}`}>{r.valor}</p>
@@ -173,14 +175,14 @@ export default function Relatorios() {
             )}
 
             <div className="overflow-x-auto">
-              <table className="tabela">
+              <table className="tabela tabela-compacta">
                 <thead>
-                  <tr>{rel.colunas.map((c) => <th key={c.rotulo} className={c.direita ? 'text-right' : ''}>{c.rotulo}</th>)}</tr>
+                  <tr>{visiveis.map((c) => <th key={c.rotulo} className={c.direita ? 'text-right' : ''}>{c.rotulo}</th>)}</tr>
                 </thead>
                 <tbody>
                   {linhas.map((l, i) => (
                     <tr key={l.id ?? l.produtoId ?? l.periodo ?? l.mes ?? l.categoria ?? i}>
-                      {rel.colunas.map((c) => (
+                      {visiveis.map((c) => (
                         <td key={c.rotulo} className={`${c.direita ? 'text-right' : ''} ${c.forte ? 'font-semibold' : ''}`}><Celula valor={c.valor(l, agrupamento)} formato={c.formato} /></td>
                       ))}
                     </tr>
@@ -189,9 +191,9 @@ export default function Relatorios() {
                 {total && (
                   <tfoot>
                     <tr className="bg-fundo/70">
-                      {total.map((v, i) => (
-                        <td key={rel.colunas[i].rotulo} className={`border-t border-borda-forte px-4 py-3 font-semibold ${rel.colunas[i].direita ? 'text-right' : ''}`}>
-                          <Celula valor={v} formato={['classe', 'situacao', 'barra'].includes(rel.colunas[i].formato) ? 'pct' : rel.colunas[i].formato} />
+                      {visiveis.map((c) => (
+                        <td key={c.rotulo} className={`border-t border-borda-forte py-3 font-semibold ${c.direita ? 'text-right' : ''}`}>
+                          <Celula valor={total[c.i]} formato={['classe', 'situacao', 'barra'].includes(c.formato) ? 'pct' : c.formato} />
                         </td>
                       ))}
                     </tr>

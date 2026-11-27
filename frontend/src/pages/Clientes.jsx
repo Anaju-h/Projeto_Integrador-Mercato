@@ -84,7 +84,7 @@ export default function Clientes() {
       </CabecalhoPagina>
 
       <div className="grid grid-cols-2 gap-4 xl:grid-cols-4">
-        <Kpi rotulo="Clientes ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Users} />
+        <Kpi rotulo="Clientes ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Users} detalhe="Com cadastro ativo" />
         <Kpi rotulo="Aceitam contato" valor={d ? resumo.contato : '—'} formatar={formatarNumero} icone={ShieldCheck}
           detalhe={d && resumo.total ? `${Math.round((resumo.contato / resumo.total) * 100)}% da base (LGPD)` : 'Consentimento LGPD'} />
         <Kpi rotulo="Compraram em 30 dias" valor={d ? resumo.recentes : '—'} formatar={formatarNumero} icone={UserRound} detalhe="Clientes ativos no mês" />

@@ -62,9 +62,9 @@ export default function Fornecedores() {
       </CabecalhoPagina>
 
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
-        <Kpi rotulo="Fornecedores ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Truck} />
+        <Kpi rotulo="Fornecedores ativos" valor={d ? resumo.total : '—'} formatar={formatarNumero} icone={Truck} detalhe="Com cadastro ativo" />
         <Kpi rotulo="Produtos vinculados" valor={d ? resumo.produtos : '—'} formatar={formatarNumero} icone={Package} detalhe="Como fornecedor principal" para="/produtos" />
-        <Kpi rotulo="Compras no mês" valor={d ? resumo.compras : '—'} formatar={formatarMoedaInteira} icone={Receipt} tom="cobre" detalhe="Despesas lançadas com fornecedor" para="/despesas" />
+        <Kpi rotulo="Gastos no mês" valor={d ? resumo.compras : '—'} formatar={formatarMoedaInteira} icone={Receipt} tom="cobre" detalhe="Fretes e materiais lançados em despesas" para="/despesas" />
       </div>
 
       <section className="card p-0">
@@ -96,7 +96,7 @@ export default function Fornecedores() {
                   <th>Fornecedor</th>
                   <th>Contato</th>
                   <th className="text-right">Produtos</th>
-                  <th className="text-right">Compras no mês</th>
+                  <th className="text-right">Gastos no mês</th>
                   <th className="w-12"><span className="sr-only">Ações</span></th>
                 </tr>
               </thead>

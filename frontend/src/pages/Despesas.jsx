@@ -174,7 +174,7 @@ export default function Despesas() {
 
             {filtrados.length > 0 && (
               <div className="overflow-x-auto">
-                <table className="tabela">
+                <table className="tabela tabela-compacta">
                   <thead>
                     <tr>
                       <th>Data</th>
@@ -187,7 +187,7 @@ export default function Despesas() {
                   <tbody>
                     {filtrados.map((x) => (
                       <tr key={x.id}>
-                        <td className="whitespace-nowrap text-apoio">{formatarDataIso(x.data)}</td>
+                        <td className="numero whitespace-nowrap font-medium text-apoio">{formatarDataIso(x.data).slice(0, 5)}</td>
                         <td>
                           <p className="font-semibold">{x.descricao}</p>
                           {x.fornecedor && <p className="text-xs text-apoio-claro">{x.fornecedor}</p>}
