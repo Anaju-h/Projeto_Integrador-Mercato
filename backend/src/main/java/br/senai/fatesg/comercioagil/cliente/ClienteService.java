@@ -54,6 +54,12 @@ public class ClienteService {
             throw new RegraNegocioException(mensagem, Map.of("nome", mensagem));
         }
 
+        // LGPD: o operador recebe e-mail e telefone mascarados; um valor mascarado nunca pode ser gravado
+        if (req.getEmail() != null && req.getEmail().contains("*")) {
+            String mensagem = "Este e-mail está protegido. Só o administrador pode alterá-lo.";
+            throw new RegraNegocioException(mensagem, Map.of("email", mensagem));
+        }
+
         String cpf = req.getCpf();
         if (cpf != null && (cpf.chars().distinct().count() == 1
                 || digito(cpf, 9) != cpf.charAt(9) - '0'

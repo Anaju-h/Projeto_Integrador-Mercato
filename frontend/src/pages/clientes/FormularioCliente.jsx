@@ -108,9 +108,11 @@ export default function FormularioCliente({ aberto, cliente, onFechar, onSalvo }
         </div>
         <div className="grid grid-cols-2 gap-3">
           <Campo id="cli-telefone" rotulo="Telefone / WhatsApp" erro={erros.telefone} value={form.telefone}
+            dica={!ehAdmin && editando && !alterados.telefone && cliente?.telefone ? 'Protegido (LGPD). Digite só para trocar.' : undefined}
             onChange={mudar('telefone', mascaraTelefone)} inputMode="tel"
             placeholder={ehAdmin || alterados.telefone ? '(62) 99999-0000' : cliente?.telefone || '(62) 99999-0000'} />
           <Campo id="cli-email" rotulo="E-mail" erro={erros.email} type="email" value={form.email}
+            dica={!ehAdmin && editando && !alterados.email && cliente?.email ? 'Protegido (LGPD). Digite só para trocar.' : undefined}
             onChange={mudar('email')} maxLength={150}
             placeholder={!ehAdmin && !alterados.email ? cliente?.email || '' : ''} />
         </div>

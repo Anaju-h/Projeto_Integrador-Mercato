@@ -42,3 +42,7 @@ app:
     nome: ${ADMIN_NOME:Administrador}
     email: ${ADMIN_EMAIL:admin@comercioagil.com.br}
     senha: ${ADMIN_SENHA:Admin@123}
+  operador:   # opcional: operador de demonstração criado no primeiro start (em branco = não cria)
+    nome: ${OPERADOR_NOME:}
+    email: ${OPERADOR_EMAIL:}
+    senha: ${OPERADOR_SENHA:}

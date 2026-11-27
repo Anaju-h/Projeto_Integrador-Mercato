@@ -85,6 +85,7 @@ export default function Produtos() {
       esgotado: fisicos.filter((p) => situacaoEstoque(p) === 'ESGOTADO').length,
       valor: fisicos.reduce((s, p) => s + p.estoqueAtual * Number(p.precoCusto ?? 0), 0),
       semCusto: fisicos.some((p) => p.estoqueAtual > 0 && p.precoCusto == null),
+      unidades: fisicos.reduce((s, p) => s + p.estoqueAtual, 0),
     };
   }, [lista]);
 
@@ -119,9 +120,11 @@ export default function Produtos() {
     <div className="flex flex-col gap-6">
       <CabecalhoPagina eyebrow="Cadastros" titulo="Produtos e estoque" subtitulo="Prateleira, serviços e o quanto falta para repor.">
         {ehAdmin && <button type="button" className="btn-contorno" onClick={() => setGerirCategorias(true)}><Tags size={16} />Categorias</button>}
-        <button type="button" className="btn-contorno" onClick={() => setMovimentar({ aberto: true, produto: null })} disabled={!lista.some((p) => p.tipo === 'FISICO')}>
-          <ArrowLeftRight size={16} />Movimentar estoque
-        </button>
+        {ehAdmin && (
+          <button type="button" className="btn-contorno" onClick={() => setMovimentar({ aberto: true, produto: null })} disabled={!lista.some((p) => p.tipo === 'FISICO')}>
+            <ArrowLeftRight size={16} />Movimentar estoque
+          </button>
+        )}
         {ehAdmin && <button type="button" className="btn-acao" onClick={() => setFormulario({ aberto: true, produto: null })}><Plus size={16} />Novo produto</button>}
       </CabecalhoPagina>
 
@@ -129,7 +132,11 @@ export default function Produtos() {
         <Kpi rotulo="Produtos ativos" valor={produtos.dados ? resumo.total : '—'} formatar={formatarNumero} icone={Package} detalhe={produtos.dados ? `${cats.length} categoria(s)` : ''} />
         <Kpi rotulo="Abaixo do mínimo" valor={produtos.dados ? resumo.baixo : '—'} formatar={formatarNumero} icone={AlertTriangle} tom="aviso" detalhe="Hora de repor" />
         <Kpi rotulo="Esgotados" valor={produtos.dados ? resumo.esgotado : '—'} formatar={formatarNumero} icone={PackageX} tom="perigo" detalhe="Sem unidades" />
-        <Kpi rotulo="Valor em estoque" valor={produtos.dados ? resumo.valor : '—'} formatar={formatarMoedaInteira} icone={Coins} tom="cobre" detalhe={resumo.semCusto ? 'Há produtos sem custo informado' : 'Pelo preço de custo'} />
+        {ehAdmin ? (
+          <Kpi rotulo="Valor em estoque" valor={produtos.dados ? resumo.valor : '—'} formatar={formatarMoedaInteira} icone={Coins} tom="cobre" detalhe={resumo.semCusto ? 'Há produtos sem custo informado' : 'Pelo preço de custo'} />
+        ) : (
+          <Kpi rotulo="Unidades em estoque" valor={produtos.dados ? resumo.unidades : '—'} formatar={formatarNumero} icone={Boxes} tom="cobre" detalhe="Somando todos os produtos" />
+        )}
       </div>
 
       <section className="card p-0">
@@ -188,7 +195,7 @@ export default function Produtos() {
                       <td><Badge tom={s.tom}>{s.rotulo}</Badge></td>
                       <td className="text-right">
                         <MenuAcoes rotulo={`Ações de ${p.descricao}`} acoes={[
-                          p.tipo === 'FISICO' && { rotulo: 'Movimentar estoque', icone: ArrowLeftRight, onClick: () => setMovimentar({ aberto: true, produto: p }) },
+                          ehAdmin && p.tipo === 'FISICO' && { rotulo: 'Movimentar estoque', icone: ArrowLeftRight, onClick: () => setMovimentar({ aberto: true, produto: p }) },
                           ehAdmin && { rotulo: 'Editar', icone: Pencil, onClick: () => setFormulario({ aberto: true, produto: p }) },
                           ehAdmin && { rotulo: 'Inativar', icone: Trash2, perigo: true, onClick: () => setInativar(p) },
                         ]} />

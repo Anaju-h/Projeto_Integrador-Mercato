@@ -185,6 +185,7 @@ o front filtra e busca localmente).
 
 - `tipo`: `FISICO` (tem estoque) ou `SERVICO` (estoque ignorado).
 - `fornecedorId` / `fornecedor` podem ser `null`.
+- Para o OPERADOR, `precoCusto` vem sempre `null` (custo é informação gerencial). Vale também para `GET /produtos/busca`.
 - A situação (normal / abaixo do mínimo / esgotado) é calculada no front a partir de `estoqueAtual` e `estoqueMinimo`.
 
 ### `GET /produtos/busca?prefixo=queijo`

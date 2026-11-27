@@ -12,7 +12,11 @@ import br.senai.fatesg.comercioagil.usuario.PerfilRepository;
 import br.senai.fatesg.comercioagil.usuario.Usuario;
 import br.senai.fatesg.comercioagil.usuario.UsuarioRepository;
 
-/** Cria o primeiro administrador (dados do .env) se não houver nenhum ativo. Nenhuma senha fica no código ou no SQL. */
+/**
+ * Cria os usuários iniciais a partir do .env. Nenhuma senha fica no código ou no SQL.
+ * - administrador: se não houver nenhum administrador ativo;
+ * - operador de demonstração (opcional): se OPERADOR_EMAIL estiver preenchido e ainda não existir usuário com esse e-mail.
+ */
 @Component
 public class DadosIniciais implements CommandLineRunner {
 
@@ -24,6 +28,9 @@ public class DadosIniciais implements CommandLineRunner {
     @Value("${app.admin.nome}")  private String nome;
     @Value("${app.admin.email}") private String email;
     @Value("${app.admin.senha}") private String senha;
+    @Value("${app.operador.nome:}")  private String operadorNome;
+    @Value("${app.operador.email:}") private String operadorEmail;
+    @Value("${app.operador.senha:}") private String operadorSenha;
 
     public DadosIniciais(UsuarioRepository usuarios, PerfilRepository perfis, PasswordEncoder encoder) {
         this.usuarios = usuarios;
@@ -34,14 +41,24 @@ public class DadosIniciais implements CommandLineRunner {
     @Override
     @Transactional
     public void run(String... args) {
-        if (usuarios.existsByPerfilNomeAndAtivoTrue("ADMINISTRADOR")) return;
-        var admin = new Usuario();
-        admin.setNome(nome);
-        admin.setEmail(email);
-        admin.setSenhaHash(encoder.encode(senha));
-        admin.setPerfil(perfis.findByNome("ADMINISTRADOR").orElseThrow());
-        admin.setAtivo(true);
-        usuarios.save(admin);
-        log.info("Administrador inicial criado: {}", email);
+        if (!usuarios.existsByPerfilNomeAndAtivoTrue("ADMINISTRADOR")) {
+            criar(nome, email, senha, "ADMINISTRADOR");
+            log.info("Administrador inicial criado: {}", email);
+        }
+        if (operadorEmail != null && !operadorEmail.isBlank() && operadorSenha != null && !operadorSenha.isBlank()
+                && usuarios.findByEmailIgnoreCase(operadorEmail.strip()).isEmpty()) {
+            criar(operadorNome == null || operadorNome.isBlank() ? "Operador" : operadorNome.strip(), operadorEmail.strip(), operadorSenha, "OPERADOR");
+            log.info("Operador de demonstração criado: {}", operadorEmail);
+        }
+    }
+
+    private void criar(String nomeUsuario, String emailUsuario, String senhaUsuario, String perfil) {
+        var usuario = new Usuario();
+        usuario.setNome(nomeUsuario);
+        usuario.setEmail(emailUsuario);
+        usuario.setSenhaHash(encoder.encode(senhaUsuario));
+        usuario.setPerfil(perfis.findByNome(perfil).orElseThrow());
+        usuario.setAtivo(true);
+        usuarios.save(usuario);
     }
 }

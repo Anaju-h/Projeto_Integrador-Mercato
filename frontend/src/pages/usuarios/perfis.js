@@ -15,7 +15,8 @@ export const PERMISSOES = [
   ] },
   { grupo: 'Cadastros', itens: [
     ['Consultar produtos e estoque', true, true],
-    ['Movimentar estoque', true, true],
+    ['Ver custos e valor do estoque', true, false],
+    ['Movimentar estoque (entradas, perdas e ajustes)', true, false],
     ['Cadastrar e editar produtos, preços e categorias', true, false],
     ['Cadastrar e editar clientes', true, true],
     ['Inativar clientes', true, false],

@@ -3,7 +3,10 @@ package br.senai.fatesg.comercioagil.produto;
 import java.util.List;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
+
+import br.senai.fatesg.comercioagil.seguranca.UsuarioAutenticado;
 
 @RestController
 @RequestMapping("/produtos")
@@ -15,13 +18,21 @@ public class ProdutoController {
     }
 
     @GetMapping
-    public List<ProdutoDTO.Response> listar() {
-        return service.listar();
+    public List<ProdutoDTO.Response> listar(@AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return semCustoParaOperador(service.listar(), usuario);
     }
 
     @GetMapping("/busca")
-    public List<ProdutoDTO.Response> buscar(@RequestParam(defaultValue = "") String prefixo) {
-        return service.buscarPorPrefixo(prefixo);
+    public List<ProdutoDTO.Response> buscar(@RequestParam(defaultValue = "") String prefixo,
+                                            @AuthenticationPrincipal UsuarioAutenticado usuario) {
+        return semCustoParaOperador(service.buscarPorPrefixo(prefixo), usuario);
+    }
+
+    /** Custo é informação gerencial (RN05): o operador recebe os produtos sem o preço de custo. */
+    private static List<ProdutoDTO.Response> semCustoParaOperador(List<ProdutoDTO.Response> lista, UsuarioAutenticado usuario) {
+        if (usuario != null && "ADMINISTRADOR".equals(usuario.getPerfil())) return lista;
+        return lista.stream().map(p -> new ProdutoDTO.Response(p.id(), p.codigo(), p.descricao(), p.tipo(), p.categoriaId(),
+            p.categoria(), p.fornecedorId(), p.fornecedor(), p.precoVenda(), null, p.estoqueAtual(), p.estoqueMinimo(), p.ativo())).toList();
     }
 
     @PostMapping
