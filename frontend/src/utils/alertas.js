@@ -10,11 +10,14 @@ export const TIPOS_ALERTA = {
 
 export const tipoAlerta = (tipo) => TIPOS_ALERTA[tipo] || { rotulo: tipo, curto: tipo, icone: TrendingUp, prioridade: 9 };
 
-/** Novos primeiro, depois por prioridade do tipo, depois os mais recentes. */
+/**
+ * Ordem estável: prioridade do tipo, depois os mais recentes, depois o id.
+ * Não depende de "novo"/"visto": abrir um alerta não muda a posição dele na lista.
+ */
 export const ordenarAlertas = (lista) => [...lista].sort((a, b) => (
-  (a.status === 'ATIVO' ? 0 : 1) - (b.status === 'ATIVO' ? 0 : 1)
-  || tipoAlerta(a.tipo).prioridade - tipoAlerta(b.tipo).prioridade
+  tipoAlerta(a.tipo).prioridade - tipoAlerta(b.tipo).prioridade
   || String(b.criadoEm).localeCompare(String(a.criadoEm))
+  || a.id - b.id
 ));
 
 /** Para onde o alerta leva (o item que o originou). */

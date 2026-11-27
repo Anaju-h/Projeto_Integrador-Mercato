@@ -42,9 +42,24 @@ export function AlertasProvider({ children }) {
     };
   }, [recarregar, sessao]);
 
+  /** Atualiza na tela na hora (sem reordenar) e confirma com o servidor; desfaz se a API recusar. */
   const mudarStatus = useCallback(async (ids, status) => {
-    await api.patch('/alertas/status', { ids, status });
-    recarregar();
+    let anterior = null;
+    setEstado((e) => {
+      if (!e?.dados) return e;
+      anterior = e.dados;
+      const dados = status === 'RESOLVIDO'
+        ? e.dados.filter((a) => !ids.includes(a.id))
+        : e.dados.map((a) => (ids.includes(a.id) ? { ...a, status } : a));
+      return { ...e, dados };
+    });
+    try {
+      await api.patch('/alertas/status', { ids, status });
+      recarregar();
+    } catch (err) {
+      if (anterior) setEstado((e) => ({ ...e, dados: anterior }));
+      throw err;
+    }
   }, [recarregar]);
 
   const valor = useMemo(() => {
