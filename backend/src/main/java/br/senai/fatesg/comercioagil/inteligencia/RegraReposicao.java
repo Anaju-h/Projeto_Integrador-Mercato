@@ -32,8 +32,8 @@ public class RegraReposicao {
         return saida;
     }
 
-    int quantidadeSugerida(Entrada p) {
-        int consumoPeriodo = (int) Math.ceil(p.consumoMedioDiario() * diasCobertura);
+    long quantidadeSugerida(Entrada p) {
+        long consumoPeriodo = (long) Math.ceil(p.consumoMedioDiario() * diasCobertura);
         return Math.max(consumoPeriodo + p.estoqueMinimo() - p.estoqueAtual(), 1);
     }
 }
