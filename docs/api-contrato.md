@@ -144,9 +144,21 @@ Se o motor recalcular e a condição continuar valendo depois de resolvido, ele 
 }
 ```
 
+### `POST /vendas` → `201`
+
+Administrador e Operador autenticados podem registrar uma venda. A resposta tem o mesmo formato do detalhe.
+
+```json
+{ "clienteId": 6, "formaPagamento": "PIX", "desconto": 5, "itens": [{ "produtoId": 3, "quantidade": 2 }] }
+```
+
+- O preço unitário vem do cadastro e fica gravado no item. A venda, os itens e a baixa dos produtos físicos são gravados em uma transação.
+- Venda avulsa aceita `clienteId: null`. `FIADO` exige um cliente ativo e inicia com situação `A_RECEBER`.
+- Desconto acima do subtotal, item duplicado, cliente inativo e saldo insuficiente retornam `422`.
+
 ### `POST /vendas/{id}/cancelar` → `204`
 
-Só ADMINISTRADOR. Devolve os itens ao estoque. Venda já cancelada → `422`.
+Só ADMINISTRADOR. Devolve ao estoque as quantidades baixadas na venda original. Venda já cancelada → `422`. Se um item com baixa foi convertido em serviço, o cancelamento informa que é preciso voltar o cadastro para produto físico.
 
 ---
 

@@ -27,7 +27,7 @@ Navegador ──HTTPS──▶ NGINX (container frontend)
 | --- | --- |
 | Spring Boot em vez de Quarkus (DS-059) | Equipe já conhece; mais material de estudo; mesma arquitetura em camadas e Hibernate |
 | MySQL em vez de SQL Server (DS-059) | Gratuito, leve no Docker, suporta views, procedures, functions, triggers e transações ACID |
-| Venda + baixa de estoque numa **stored procedure** | Garante atomicidade no próprio banco (RN04) e serve de demonstração de ACID |
+| Venda + baixa de estoque em uma **transação MySQL** | A API bloqueia os produtos, valida saldo e desconto e usa as triggers para gravar total e saldo. A procedure SQL permanece disponível para a demonstração da disciplina. |
 | Regras de estoque em **triggers** | A regra vale para qualquer caminho de escrita, não só para a API |
 | JWT em **cookie HttpOnly + SameSite=Strict** | Exigência DS-059 (sem localStorage); protege contra roubo de token por XSS |
 | Regras inteligentes como **classes Java puras** (`inteligencia/`) | Testáveis sem banco; cada uma devolve a justificativa (entrada, regra e resultado) |
@@ -42,7 +42,7 @@ Navegador ──HTTPS──▶ NGINX (container frontend)
 | --- | --- | --- |
 | Casos de uso | `uml/casos-de-uso.*` | Atores: Administrador, Operador |
 | Atividades | `uml/atividades-venda.*` | Fluxo principal: registrar venda |
-| Sequência | `uml/sequencia-venda.*` | Front → API → procedure → triggers |
+| Sequência | `uml/sequencia-venda.*` | Front → API → transação MySQL → triggers |
 | Classes | `uml/classes.*` | Entidades e serviços principais |
 | Implantação | `uml/implantacao.*` | Containers NGINX, Spring Boot e MySQL |
 

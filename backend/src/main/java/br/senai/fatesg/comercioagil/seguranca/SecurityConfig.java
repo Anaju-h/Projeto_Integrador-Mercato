@@ -34,6 +34,7 @@ public class SecurityConfig {
                 .requestMatchers(HttpMethod.PUT,   "/produtos/**", "/categorias/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PATCH, "/produtos/**", "/categorias/**").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.PATCH, "/clientes/*/inativar").hasRole("ADMINISTRADOR")
+                .requestMatchers(HttpMethod.POST, "/vendas/*/cancelar").hasRole("ADMINISTRADOR")
                 .requestMatchers(HttpMethod.DELETE, "/**").denyAll()   // RN: inativar, nunca excluir
                 .anyRequest().authenticated())
             .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class)
