@@ -2,7 +2,8 @@ import { useState } from 'react';
 
 /**
  * Gráfico de barras interativo (SVG, sem biblioteca).
- * - pontos: [{ rotulo, valor }]; linha: série opcional (média móvel), mesmo tamanho
+ * - pontos: [{ rotulo, valor, rotuloCompleto? }]; linha: série opcional (média móvel), mesmo tamanho
+ *   (rotulo curto vai no eixo; rotuloCompleto, se houver, é lido pelo leitor de tela)
  * - detalhe(i): conteúdo do cartão mostrado ao passar o mouse / focar a barra
  * - onSelecionar(i): clique na barra
  * Acessível: cada barra é um botão (Tab navega, Enter seleciona).
@@ -17,7 +18,18 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
   const x = (i) => 14 + i * passo + (passo - larg) / 2;
   const y = (v) => base - (v / max) * (base - 12);
   const eixo = [0.25, 0.5, 0.75, 1].map((f) => max * f / 1.12);
-  const mostrarRotulo = (i) => pontos.length <= 10 || i % 5 === 4 || i === pontos.length - 1;
+  // Mostra um rótulo a cada N barras, com N calculado para os textos nunca se encostarem.
+  // Conta a partir da última barra, para o dia mais recente sempre aparecer.
+  const largRotulo = Math.max(...pontos.map((p) => String(p.rotulo).length)) * 7 + 12;
+  const cada = Math.max(1, Math.ceil(largRotulo / passo));
+  const mostrarRotulo = (i) => (pontos.length - 1 - i) % cada === 0;
+  // Primeiro e último rótulos encostam na borda em vez de serem cortados
+  const ancora = (i) => {
+    const centro = x(i) + larg / 2;
+    if (centro - largRotulo / 2 < 0) return { x: Math.max(centro - larg / 2, 2), textAnchor: 'start' };
+    if (centro + largRotulo / 2 > L) return { x: centro + larg / 2, textAnchor: 'end' };
+    return { x: centro, textAnchor: 'middle' };
+  };
   const pts = (linha || []).map((v, i) => (v == null ? null : `${x(i) + larg / 2},${y(v)}`)).filter(Boolean).join(' ');
   const ultimo = pontos.length - 1;
 
@@ -44,7 +56,7 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
               style={{ transition: 'y .35s ease, height .35s ease, fill .15s' }}
             />
             {mostrarRotulo(i) && (
-              <text x={x(i) + larg / 2} y={altura - 9} textAnchor="middle" fontSize="12" fill={ativo === i ? '#1C2B27' : '#7B8882'} fontWeight={ativo === i ? 600 : 400}>
+              <text {...ancora(i)} y={altura - 9} fontSize="12" fill={ativo === i ? '#1C2B27' : '#7B8882'} fontWeight={ativo === i ? 600 : 400}>
                 {p.rotulo}
               </text>
             )}
@@ -61,7 +73,7 @@ export default function GraficoBarras({ pontos, linha, detalhe, onSelecionar, fo
             key={p.rotulo + i}
             type="button"
             className="h-full flex-1 rounded-md focus-visible:bg-garrafa/5"
-            aria-label={`${p.rotulo}: ${p.valorTexto ?? p.valor}`}
+            aria-label={`${p.rotuloCompleto ?? p.rotulo}: ${p.valorTexto ?? p.valor}`}
             onMouseEnter={() => setAtivo(i)}
             onFocus={() => setAtivo(i)}
             onBlur={() => setAtivo(null)}

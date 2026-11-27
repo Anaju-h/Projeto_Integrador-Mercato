@@ -53,7 +53,12 @@ export const RELATORIOS = [
         { rotulo: 'Forma mais usada', valor: forma ? FORMAS_PAGAMENTO[forma.formaPagamento] || forma.formaPagamento : '—', detalhe: forma ? `${pct((forma.valor / (fat || 1)) * 100)} do valor` : '' },
       ];
     },
-    grafico: (ls, ag) => ls.map((l) => ({ rotulo: rotuloPeriodo(l.periodo, ag).replace('Semana de ', ''), valor: Number(l.faturamento), valorTexto: formatarMoeda(l.faturamento), linha: l })),
+    // No eixo vai a data curta (dd/mm); o cartão e o leitor de tela mostram a completa
+    grafico: (ls, ag) => ls.map((l) => ({
+      rotulo: ag === 'DIA' ? formatarDataIso(l.periodo).slice(0, 5) : rotuloPeriodo(l.periodo, ag).replace('Semana de ', ''),
+      rotuloCompleto: rotuloPeriodo(l.periodo, ag),
+      valor: Number(l.faturamento), valorTexto: formatarMoeda(l.faturamento), linha: l,
+    })),
   },
   {
     id: 'abc',

@@ -170,7 +170,7 @@ export default function Relatorios() {
                   rotuloAcessivel={`Faturamento ${AGRUPAMENTOS.find((a) => a.valor === agrupamento).rotulo.toLowerCase()}`}
                   detalhe={(i) => (
                     <>
-                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-vinho-claro">{grafico[i].rotulo}</p>
+                      <p className="text-[10.5px] font-semibold uppercase tracking-[0.06em] text-vinho-claro">{grafico[i].rotuloCompleto}</p>
                       <p className="numero my-1 text-[19px]">{formatarMoeda(grafico[i].linha.faturamento)}</p>
                       <p className="text-white/80">{grafico[i].linha.vendas} vendas</p>
                     </>
