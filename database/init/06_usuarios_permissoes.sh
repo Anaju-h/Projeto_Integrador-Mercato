@@ -1,6 +1,6 @@
 #!/bin/bash
 # =====================================================================
-# Comércio Ágil · 06 · Usuários do banco e permissões (menor privilégio)
+# Mercato · 06 · Usuários do banco e permissões (menor privilégio)
 # Executado pelo container do MySQL na primeira inicialização.
 # =====================================================================
 set -e

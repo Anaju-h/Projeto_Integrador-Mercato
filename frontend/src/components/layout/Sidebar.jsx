@@ -27,7 +27,7 @@ export default function Sidebar({ aberto, onFechar }) {
         className={`fixed bottom-4 left-4 top-4 z-40 flex w-[248px] flex-col rounded-menu border border-borda bg-white px-3.5 pb-3.5 pt-5 shadow-suave transition-transform duration-300 lg:translate-x-0 ${aberto ? 'translate-x-0' : '-translate-x-[120%]'}`}
       >
         <div className="flex items-start justify-between px-2 pb-4">
-          <Logo tamanho={16} />
+          <Logo tamanho={21} />
           <button type="button" onClick={onFechar} aria-label="Fechar menu" className="rounded p-1 text-apoio lg:hidden"><X size={18} /></button>
         </div>
 

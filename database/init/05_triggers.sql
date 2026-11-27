@@ -1,5 +1,5 @@
 -- =====================================================================
--- Comércio Ágil · 05 · Triggers (integridade e regras de negócio)
+-- Mercato · 05 · Triggers (integridade e regras de negócio)
 -- =====================================================================
 DELIMITER $$
 

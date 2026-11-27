@@ -1,5 +1,5 @@
 -- =====================================================================
--- Comércio Ágil · 07 · Dados iniciais e de demonstração (fictícios)
+-- Mercato · 07 · Dados iniciais e de demonstração (fictícios)
 -- Datas relativas a CURRENT_DATE para o painel sempre ter dados recentes.
 -- O administrador real é criado pela API no primeiro start (.env).
 -- =====================================================================

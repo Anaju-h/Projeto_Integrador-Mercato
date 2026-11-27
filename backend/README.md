@@ -1,4 +1,4 @@
-# Backend – API Comércio Ágil
+# Backend – API do Mercato
 
 Java 21 · Spring Boot 3 · Spring Security (JWT em cookie) · JPA/Hibernate · MapStruct · Maven.
 

@@ -54,7 +54,7 @@ export default function Login() {
     <div className="flex min-h-screen gap-4 p-4">
       <section className="relative hidden w-[620px] flex-none flex-col justify-between overflow-hidden rounded-[24px] bg-garrafa p-12 text-white lg:flex">
         <Colmeia />
-        <div className="relative"><Logo tamanho={22} claro /></div>
+        <div className="relative"><Logo tamanho={26} claro /></div>
         <div className="relative max-w-[400px]">
           <p className="mb-2.5 text-[11px] font-semibold uppercase tracking-[0.16em] text-vinho-claro">Empório &amp; mercearia</p>
           <h1 className="text-[40px] leading-[1.15] text-white">O balcão organizado, do queijo ao café.</h1>
@@ -72,7 +72,7 @@ export default function Login() {
 
       <section className="flex flex-1 items-center justify-center">
         <form onSubmit={enviar} className="flex w-full max-w-[400px] animate-surgir flex-col gap-[18px]" noValidate>
-          <div className="mb-2 lg:hidden"><Logo tamanho={18} /></div>
+          <div className="mb-2 lg:hidden"><Logo tamanho={21} /></div>
           <div>
             <h2 className="text-[32px]">Bem-vindo(a) de volta</h2>
             <p className="mt-1.5 text-apoio">Entre com seu e-mail e senha.</p>

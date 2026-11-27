@@ -1,5 +1,5 @@
 -- =====================================================================
--- Comércio Ágil · 03 · Views
+-- Mercato · 03 · Views
 -- =====================================================================
 
 -- Estoque com situação calculada (usada na tela de produtos e no painel)

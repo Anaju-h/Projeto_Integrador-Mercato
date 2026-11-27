@@ -4,9 +4,9 @@
 
 ## 1. Problema, usuários e escopo
 
-**Problema.** A microempresa fictícia *Comércio Ágil* controla vendas, estoque e despesas em planilhas e anotações dispersas. A falta de integração gera retrabalho, inconsistência de saldos, dificuldade para identificar produtos com estoque baixo e pouca visibilidade financeira.
+**Problema.** A microempresa fictícia do enunciado (*Comércio Ágil*), aqui representada pelo empório **Mercato**, controla vendas, estoque e despesas em planilhas e anotações dispersas. A falta de integração gera retrabalho, inconsistência de saldos, dificuldade para identificar produtos com estoque baixo e pouca visibilidade financeira.
 
-**Segmento escolhido:** _[a definir pelo grupo: comércio varejista, serviços ou pequeno estabelecimento alimentício]_. Particularidades do segmento: _[descrever]_.
+**Segmento escolhido:** comércio varejista, como **empório e mercearia gourmet** (queijos, cafés, azeites, vinhos e mercearia fina). Particularidades do segmento: _[descrever: produtos com validade, venda fracionada por peso, fiado para clientes frequentes, compras de pequenos fornecedores]_.
 
 **Usuários**
 

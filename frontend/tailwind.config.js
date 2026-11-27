@@ -1,5 +1,5 @@
 /**
- * Tokens da identidade visual do Comércio Ágil Empório (docs/identidade-visual).
+ * Tokens da identidade visual do Mercato (empório & mercearia) (docs/identidade-visual).
  * Gourmet na marca, leve no sistema: fundo creme, cards brancos,
  * verde-garrafa como cor principal, cobre nas ações, VINHO só em detalhes
  * e mel EXCLUSIVO da parte inteligente (alertas e recomendações).

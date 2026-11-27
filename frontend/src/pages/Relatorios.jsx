@@ -110,7 +110,7 @@ export default function Relatorios() {
       <section className="card p-0">
         {/* Cabeçalho que só aparece na impressão */}
         <div className="so-impressao border-b border-borda px-5 pb-4 pt-2">
-          <Logo tamanho={14} />
+          <Logo tamanho={17} />
           <p className="mt-3 font-titulo text-xl font-semibold">{rel.titulo}</p>
           <p className="text-xs text-apoio">{textoPeriodo} · emitido em {formatarDataHoraCompleta(new Date())}</p>
         </div>

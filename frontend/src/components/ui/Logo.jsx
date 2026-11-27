@@ -1,52 +1,32 @@
-import { useId } from 'react';
-
-const hex = (cx, cy, r) => Array.from({ length: 6 }, (_, k) => {
-  const a = (Math.PI / 3) * k + Math.PI / 6;
-  return `${(cx + r * Math.cos(a)).toFixed(2)},${(cy + r * Math.sin(a)).toFixed(2)}`;
-}).join(' ');
-
-/** Selo redondo do empório: anel com o nome e a colmeia (verde, vinho e mel) no centro. */
-export function Selo({ tamanho = 40, claro = false }) {
-  const id = useId().replace(/:/g, '');
-  const cor = claro ? '#FFFFFF' : '#1F3D36';
-  const vinho = claro ? '#E3B7C0' : '#4A1823';
+/**
+ * Marca do Mercato: selo redondo verde-garrafa com o "M" em Lora, aro em cobre e um
+ * ponto mel (o toque de empório). Desenhado para continuar legível em tamanhos
+ * pequenos (menu, aba do navegador). `claro` inverte as cores para fundos escuros.
+ */
+export function Selo({ tamanho = 44, claro = false }) {
+  const fundo = claro ? '#F8F6F1' : '#1F3D36';
+  const letra = claro ? '#1F3D36' : '#F8F6F1';
   return (
     <svg width={tamanho} height={tamanho} viewBox="0 0 100 100" aria-hidden="true" className="flex-none">
-      <defs><path id={`selo-${id}`} d="M50,50 m-35,0 a35,35 0 1,1 70,0 a35,35 0 1,1 -70,0" /></defs>
-      <circle cx="50" cy="50" r="47" fill="none" stroke={cor} strokeWidth="2.6" />
-      <circle cx="50" cy="50" r="25" fill="none" stroke={cor} strokeWidth="1" />
-      <text fontFamily="Inter, sans-serif" fontWeight="600" fontSize="8.4" fill={cor}>
-        <textPath href={`#selo-${id}`} textLength="216" lengthAdjust="spacing">COMÉRCIO ÁGIL · EMPÓRIO · DESDE 2026 ·</textPath>
-      </text>
-      <polygon points={hex(43, 44, 7)} fill={cor} />
-      <polygon points={hex(57, 44, 7)} fill={vinho} />
-      <polygon points={hex(50, 56, 7)} fill="#D9A632" />
+      <circle cx="50" cy="50" r="48" fill={fundo} />
+      <circle cx="50" cy="50" r="41.5" fill="none" stroke="#C98B55" strokeWidth="1.6" />
+      <text x="50" y="66" textAnchor="middle" fontFamily="Lora, Georgia, serif" fontWeight="600" fontSize="48" fill={letra}>M</text>
+      <circle cx="50" cy="79" r="2.6" fill="#D9A632" />
     </svg>
   );
 }
 
-/** Símbolo simplificado (só a colmeia), para tamanhos pequenos como favicon. */
-export function Colmeia({ tamanho = 24 }) {
+/** Logotipo completo: selo + "Mercato" em Lora + descritor. `claro` para fundos escuros. */
+export default function Logo({ tamanho = 20, claro = false, descritor = true }) {
   return (
-    <svg height={tamanho} viewBox="5 4 38 36" aria-hidden="true">
-      <polygon points={hex(15, 15, 9.5)} fill="#1F3D36" />
-      <polygon points={hex(33, 15, 9.5)} fill="#4A1823" />
-      <polygon points={hex(24, 30.5, 9.5)} fill="#D9A632" />
-    </svg>
-  );
-}
-
-/** Logotipo completo: selo + nome em Lora + descritor. `claro` para fundos escuros. */
-export default function Logo({ tamanho = 17, claro = false, descritor = true }) {
-  return (
-    <div className="flex items-center gap-2.5">
-      <Selo tamanho={tamanho * 2.2} claro={claro} />
+    <div className="flex items-center gap-3">
+      <Selo tamanho={Math.round(tamanho * 2.2)} claro={claro} />
       <div className="leading-none">
-        <span className={`font-titulo font-semibold tracking-[-0.01em] ${claro ? 'text-white' : 'text-tinta'}`} style={{ fontSize: tamanho }}>
-          Comércio Ágil
+        <span className={`block font-titulo font-semibold tracking-[-0.01em] ${claro ? 'text-white' : 'text-tinta'}`} style={{ fontSize: tamanho }}>
+          Mercato
         </span>
         {descritor && (
-          <span className={`mt-1.5 block text-[8px] font-semibold tracking-[0.22em] ${claro ? 'text-white/70' : 'text-apoio-claro'}`}>
+          <span className={`mt-1.5 block font-semibold tracking-[0.14em] ${claro ? 'text-white/70' : 'text-apoio'}`} style={{ fontSize: Math.max(9, tamanho * 0.45) }}>
             EMPÓRIO &amp; MERCEARIA
           </span>
         )}

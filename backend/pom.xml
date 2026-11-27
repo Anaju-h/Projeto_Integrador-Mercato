@@ -14,7 +14,7 @@
   <groupId>br.senai.fatesg</groupId>
   <artifactId>comercio-agil-api</artifactId>
   <version>0.1.0</version>
-  <name>Comércio Ágil API</name>
+  <name>Mercato API</name>
   <description>API do sistema de gestão inteligente para microempresas</description>
 
   <properties>

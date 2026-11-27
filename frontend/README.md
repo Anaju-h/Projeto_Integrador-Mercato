@@ -1,4 +1,4 @@
-# Frontend – Comércio Ágil
+# Frontend – Mercato
 
 React 18 (JavaScript) · Vite · Tailwind CSS · React Router · lucide-react · Yarn.
 

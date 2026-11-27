@@ -3,7 +3,7 @@
 > Entrega: relatório técnico (ABNT) relacionando a estrutura de dados ao sistema. Versão final em PDF na pasta [`pdf/`](pdf).
 
 ## 1. Introdução
-_[Apresentar o Comércio Ágil, o objetivo do relatório e a relação com a disciplina.]_
+_[Apresentar o Mercato, o objetivo do relatório e a relação com a disciplina.]_
 
 ## 2. Desenvolvimento
 

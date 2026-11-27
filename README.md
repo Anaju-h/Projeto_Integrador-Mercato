@@ -1,9 +1,9 @@
 <p align="center">
-  <img src="docs/identidade-visual/logo.png" alt="Comércio Ágil — Gestão Inteligente" height="88">
+  <img src="docs/identidade-visual/logo.png" alt="Mercato — empório &amp; mercearia" height="88">
 </p>
 
 <p align="center">
-  <b>Sistema de gestão inteligente para microempresas</b><br>
+  <b>Mercato · sistema de gestão inteligente para empórios e microempresas</b><br>
   Projeto Integrador 2026-2 · Engenharia de Software (4º período) · Faculdade SENAI FATESG
 </p>
 
@@ -20,7 +20,7 @@
 
 ## Sobre o projeto
 
-A **Comércio Ágil**, microempresa fictícia do enunciado, controla vendas, estoque e despesas em planilhas e anotações soltas. Isso gera retrabalho, saldos inconsistentes e pouca visão do desempenho do negócio.
+O enunciado do PI descreve a Comércio Ágil, uma microempresa fictícia que controla vendas, estoque e despesas em planilhas e anotações soltas. Isso gera retrabalho, saldos inconsistentes e pouca visão do desempenho do negócio. O grupo escolheu o segmento de **empório e mercearia gourmet** e batizou o sistema de **Mercato** (troca de nome autorizada pelo professor).
 
 O sistema centraliza cadastros, vendas, estoque e despesas e oferece um **painel gerencial** com **alertas inteligentes**: recomendações geradas por regras explícitas, e cada uma mostra os **dados de entrada, a regra aplicada e o resultado**.
 

@@ -1,0 +1,11 @@
+# Scripts executados dentro de contêineres Linux precisam de quebra de linha LF,
+# mesmo quando o repositório é clonado no Windows.
+*.sh text eol=lf
+Dockerfile text eol=lf
+*.conf text eol=lf
+
+# Binários
+*.png binary
+*.pdf binary
+*.ttf binary
+*.otf binary

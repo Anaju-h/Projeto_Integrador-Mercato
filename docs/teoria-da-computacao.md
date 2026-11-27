@@ -1,7 +1,7 @@
 # Relatório Técnico – Teoria da Computação
 
 > Aplicações da Lógica Matemática e da Teoria dos Números no desenvolvimento de software. Versão final em PDF na pasta [`pdf/`](pdf).
-> O enunciado cita "aplicativo de gestão de descarte de resíduos eletrônicos" (texto do PI anterior). Aplicamos ao Comércio Ágil. _[Confirmar com o professor.]_
+> O enunciado cita "aplicativo de gestão de descarte de resíduos eletrônicos" (texto do PI anterior). Aplicamos ao Mercato (sistema de gestão do empório do grupo). _[Confirmar com o professor.]_
 
 ## 1. Introdução
 _[Apresentar o aplicativo, os objetivos e a relação com a disciplina.]_

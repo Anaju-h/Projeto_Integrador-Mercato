@@ -1,5 +1,5 @@
 -- =====================================================================
--- Comércio Ágil · 01 · Schema (MySQL 8.4)
+-- Mercato · 01 · Schema (MySQL 8.4)
 -- Tabelas no singular, snake_case. Exclusão física evitada: usa-se `ativo`.
 -- =====================================================================
 SET NAMES utf8mb4;
