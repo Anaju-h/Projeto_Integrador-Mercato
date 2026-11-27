@@ -24,14 +24,14 @@ export default function Sidebar({ aberto, onFechar }) {
         className={`fixed inset-0 z-30 bg-tinta/20 backdrop-blur-sm transition-opacity lg:hidden ${aberto ? 'opacity-100' : 'pointer-events-none opacity-0'}`}
       />
       <aside
-        className={`fixed bottom-4 left-4 top-4 z-40 flex w-[248px] flex-col rounded-menu border border-borda bg-white px-3.5 pb-3 pt-4 shadow-suave transition-transform duration-300 lg:translate-x-0 ${aberto ? 'translate-x-0' : '-translate-x-[120%]'}`}
+        className={`fixed left-4 top-4 z-40 flex max-h-[calc(100vh-2rem)] w-[248px] flex-col rounded-menu border border-borda bg-white px-3.5 pb-3 pt-4 shadow-suave transition-transform duration-300 lg:translate-x-0 ${aberto ? 'translate-x-0' : '-translate-x-[120%]'}`}
       >
         <div className="flex items-start justify-between px-2 pb-2.5">
           <Logo tamanho={19} />
           <button type="button" onClick={onFechar} aria-label="Fechar menu" className="rounded p-1 text-apoio lg:hidden"><X size={18} /></button>
         </div>
 
-        <nav className="-mx-1 flex-1 overflow-y-auto px-1" aria-label="Principal">
+        <nav className="-mx-1 min-h-0 overflow-y-auto px-1" aria-label="Principal">
           {GRUPOS.map((g) => {
             const itens = g.itens.filter((i) => !i.admin || ehAdmin);
             if (!itens.length) return null;

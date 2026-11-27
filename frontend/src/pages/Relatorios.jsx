@@ -8,7 +8,8 @@ import EstadoVazio from '../components/ui/EstadoVazio.jsx';
 import GraficoBarras from '../components/ui/GraficoBarras.jsx';
 import Logo from '../components/ui/Logo.jsx';
 import { useApi } from '../hooks.js';
-import { baixarCsv } from '../utils/csv.js';
+import { avisoExportacao, baixarCsv } from '../utils/csv.js';
+import { useAviso } from '../contexts/AvisoContext.jsx';
 import {
   formatarCompacto, formatarDataHoraCompleta, formatarDataIso, formatarMoeda, formatarNumero,
 } from '../utils/formatadores.js';
@@ -66,6 +67,7 @@ function Celula({ valor, formato }) {
 }
 
 export default function Relatorios() {
+  const avisar = useAviso();
   const [params, setParams] = useSearchParams();
   const rel = RELATORIOS.find((r) => r.id === params.get('relatorio')) || RELATORIOS[0];
   const [periodo, setPeriodo] = useState('mes');
@@ -80,9 +82,12 @@ export default function Relatorios() {
 
   const escolher = (id) => setParams(id === RELATORIOS[0].id ? {} : { relatorio: id }, { replace: true });
 
-  const exportar = () => {
+  const exportar = async () => {
     const corpo = linhas.map((l) => rel.colunas.map((c) => c.valor(l, agrupamento)));
-    baixarCsv(`${rel.id}-${rel.semPeriodo ? iso(new Date()) : `${datas.inicio}_a_${datas.fim}`}`, rel.colunas.map((c) => c.rotulo), [...corpo, rel.total(linhas)]);
+    const nome = `${rel.id}-${rel.semPeriodo ? iso(new Date()) : `${datas.inicio}_a_${datas.fim}`}`;
+    const r = await baixarCsv(nome, rel.colunas.map((c) => c.rotulo), [...corpo, rel.total(linhas)]);
+    const m = avisoExportacao(r, `Relatório "${rel.titulo}"`);
+    if (m) avisar(m);
   };
 
   const resumo = linhas.length ? rel.resumo(consulta.dados, linhas) : [];

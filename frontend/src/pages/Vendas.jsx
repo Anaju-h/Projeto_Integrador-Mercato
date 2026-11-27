@@ -14,7 +14,8 @@ import {
   FORMAS_PAGAMENTO, SITUACOES_VENDA, formatarDataHoraCompleta, formatarDataHoraCurta, formatarMoeda,
 } from '../utils/formatadores.js';
 import { rotuloLongo } from '../utils/periodo.js';
-import { baixarCsv } from '../utils/csv.js';
+import { avisoExportacao, baixarCsv } from '../utils/csv.js';
+import { useAviso } from '../contexts/AvisoContext.jsx';
 
 const FILTROS = [
   { valor: '', rotulo: 'Todas' },
@@ -36,13 +37,14 @@ function Resumo({ rotulo, valor, selo }) {
 }
 
 /** Baixa um CSV com as vendas da página atual (separador ";" abre direto no Excel em pt-BR). */
-function exportarCsv(vendas) {
+function exportarCsv(vendas, avisar) {
   const cabecalho = ['Venda', 'Data', 'Cliente', 'Itens', 'Pagamento', 'Total', 'Situação'];
   const linhas = vendas.map((v) => [
       v.id, formatarDataHoraCompleta(v.dataHora), v.cliente || 'Cliente avulso', v.quantidadeItens,
       FORMAS_PAGAMENTO[v.formaPagamento], v.total, SITUACOES_VENDA[v.status].rotulo,
     ]);
-  baixarCsv('vendas', cabecalho, linhas);
+  baixarCsv(`vendas-${new Date().toISOString().slice(0, 10)}`, cabecalho, linhas)
+    .then((r) => { const m = avisoExportacao(r, 'Arquivo de vendas'); if (m) avisar(m, { detalhe: `${linhas.length} venda(s) desta página` }); });
 }
 
 function DetalheVenda({ id, onFechar, onCancelada }) {
@@ -136,6 +138,7 @@ function DetalheVenda({ id, onFechar, onCancelada }) {
 }
 
 export default function Vendas() {
+  const avisar = useAviso();
   const [params, setParams] = useSearchParams();
   const [status, setStatus] = useState(() => params.get('status') || '');
   const [busca, setBusca] = useState(() => params.get('busca') || '');
@@ -169,7 +172,7 @@ export default function Vendas() {
   return (
     <>
       <CabecalhoPagina eyebrow="Operação" titulo="Vendas" subtitulo={d ? `${d.total} ${d.total === 1 ? 'venda encontrada' : 'vendas encontradas'} · ${formatarMoeda(d.totalFiltrado)}` : lista.erro ? 'Sem conexão com o servidor' : 'Carregando…'}>
-        <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
+        <button type="button" className="btn-contorno" onClick={() => d && exportarCsv(d.itens, avisar)} disabled={!d?.itens.length}><Download size={16} />Exportar</button>
       </CabecalhoPagina>
 
       <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4" aria-label="Resumo">

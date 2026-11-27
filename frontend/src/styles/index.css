@@ -43,10 +43,9 @@
   .tabela tbody tr { @apply transition-colors hover:bg-[#FAF8F3]; }
   .tabela-compacta th, .tabela-compacta td { @apply px-3; }
 
-  /* Menu lateral: itens e títulos crescem com a altura da tela (compactos em notebooks,
-     mais espaçados em monitores maiores), para o menu ocupar o espaço sem sobrar nem rolar. */
-  /* 9 itens + 4 títulos ocupam a altura útil do menu (≈ altura da tela − 300 px) */
-  .item-menu { height: clamp(32px, calc((100vh - 300px) / 9), 46px); }
+  /* Menu lateral: o cartão tem a altura do conteúdo (nunca sobra espaço vazio).
+     Em telas baixas os itens ficam mais compactos para tudo caber sem rolar. */
+  .item-menu { height: clamp(32px, calc((100vh - 300px) / 9), 40px); }
   .titulo-menu { padding-top: 10px; }
   .tabela-compacta th:first-child, .tabela-compacta td:first-child { @apply pl-5; }
   .tabela-compacta th:last-child, .tabela-compacta td:last-child { @apply pr-5; }
