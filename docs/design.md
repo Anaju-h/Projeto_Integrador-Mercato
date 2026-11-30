@@ -56,8 +56,8 @@ _[Passo a passo com prints: login → cadastro de produto → entrada de estoque
 
 | Dado pessoal | Finalidade | Onde fica | Quem acessa | Proteção |
 | --- | --- | --- | --- | --- |
-| Nome do cliente | Identificar vendas e fiado | `cliente.nome` | Admin e Operador | Acesso autenticado |
-| CPF do cliente (opcional) | Identificação em venda fiado | `cliente.cpf_cifrado` | Admin | **AES-256-GCM** (`CriptoConverter`) |
+| Nome do cliente | Identificar o cliente no cadastro e vincular suas vendas | `cliente.nome` | Administrador e Operador | Acesso autenticado |
+| CPF do cliente (opcional) | Identificação complementar no cadastro | `cliente.cpf_cifrado` | Administrador e Operador recebem apenas o CPF mascarado pela API | Criptografia **AES-256-GCM** no armazenamento (`CriptoConverter`) |
 | Telefone e e-mail do cliente | Contato, com consentimento | `cliente` | Admin; Operador vê mascarado | `vw_cliente_mascarado`, campo `consentimento` |
 | E-mail e senha do usuário | Autenticação | `usuario` | Ninguém vê a senha | Senha com **BCrypt** |
 
