@@ -3,6 +3,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../../.env
+: "${BACKUP_CHAVE:?Defina BACKUP_CHAVE no .env}"
+export BACKUP_CHAVE
 ARQ="$1"
 sha256sum -c "$ARQ.sha256"
 openssl enc -d -aes-256-cbc -pbkdf2 -pass env:BACKUP_CHAVE -in "$ARQ" \
