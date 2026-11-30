@@ -4,6 +4,8 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 source ../../.env
+: "${BACKUP_CHAVE:?Defina BACKUP_CHAVE no .env}"
+export BACKUP_CHAVE
 DESTINO="out"; RETENCAO_DIAS=15
 mkdir -p "$DESTINO"
 ARQ="$DESTINO/comercio_agil_$(date +%Y%m%d_%H%M).sql.gz.enc"

@@ -15,6 +15,7 @@ CREATE PROCEDURE sp_registrar_venda(
   IN  p_itens JSON,
   OUT p_venda_id INT UNSIGNED)
 BEGIN
+  DECLARE v_saidas JSON;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION
   BEGIN
     ROLLBACK;
@@ -45,12 +46,18 @@ BEGIN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Há produto inexistente ou inativo na venda.';
     END IF;
 
-    -- saída de estoque só para produtos físicos; a trigger bloqueia estoque negativo
-    INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id)
-    SELECT iv.produto_id, 'SAIDA', iv.quantidade, CONCAT('Venda #', p_venda_id), p_venda_id, p_usuario_id
-      FROM item_venda iv
-      JOIN produto p ON p.id = iv.produto_id
+    -- Materializa os itens físicos antes do INSERT: sua trigger atualiza produto.
+    SELECT JSON_ARRAYAGG(JSON_OBJECT('produtoId', iv.produto_id, 'quantidade', iv.quantidade))
+      INTO v_saidas
+      FROM item_venda iv JOIN produto p ON p.id = iv.produto_id
      WHERE iv.venda_id = p_venda_id AND p.tipo = 'FISICO';
+
+    INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id)
+    SELECT j.produto_id, 'SAIDA', j.quantidade, CONCAT('Venda #', p_venda_id), p_venda_id, p_usuario_id
+      FROM JSON_TABLE(COALESCE(v_saidas, JSON_ARRAY()), '$[*]' COLUMNS (
+        produto_id INT UNSIGNED PATH '$.produtoId',
+        quantidade INT PATH '$.quantidade')) j
+     ORDER BY j.produto_id;
 
   COMMIT;
 END$$
@@ -70,16 +77,31 @@ END$$
 -- Cancela uma venda e devolve os itens ao estoque (mesma transação)
 CREATE PROCEDURE sp_cancelar_venda(IN p_venda_id INT UNSIGNED, IN p_usuario_id INT UNSIGNED)
 BEGIN
+  DECLARE v_status VARCHAR(20);
+  DECLARE v_saidas JSON;
   DECLARE EXIT HANDLER FOR SQLEXCEPTION BEGIN ROLLBACK; RESIGNAL; END;
   START TRANSACTION;
-    IF (SELECT status FROM venda WHERE id = p_venda_id FOR UPDATE) = 'CANCELADA' THEN
+    SET v_status = (SELECT status FROM venda WHERE id = p_venda_id FOR UPDATE);
+    IF v_status IS NULL THEN
+      SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Venda não encontrada.';
+    END IF;
+    IF v_status = 'CANCELADA' THEN
       SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Esta venda já está cancelada.';
     END IF;
+
+    -- Devolve apenas as unidades que saíram na venda original.
+    SELECT JSON_ARRAYAGG(JSON_OBJECT('produtoId', produto_id, 'quantidade', quantidade))
+      INTO v_saidas
+      FROM movimentacao_estoque
+     WHERE venda_id = p_venda_id AND tipo = 'SAIDA';
+
     UPDATE venda SET status = 'CANCELADA' WHERE id = p_venda_id;
     INSERT INTO movimentacao_estoque (produto_id, tipo, quantidade, motivo, venda_id, usuario_id)
-    SELECT iv.produto_id, 'ENTRADA', iv.quantidade, CONCAT('Cancelamento da venda #', p_venda_id), p_venda_id, p_usuario_id
-      FROM item_venda iv JOIN produto p ON p.id = iv.produto_id
-     WHERE iv.venda_id = p_venda_id AND p.tipo = 'FISICO';
+    SELECT j.produto_id, 'ENTRADA', j.quantidade, CONCAT('Cancelamento da venda #', p_venda_id), p_venda_id, p_usuario_id
+      FROM JSON_TABLE(COALESCE(v_saidas, JSON_ARRAY()), '$[*]' COLUMNS (
+        produto_id INT UNSIGNED PATH '$.produtoId',
+        quantidade INT PATH '$.quantidade')) j
+     ORDER BY j.produto_id;
   COMMIT;
 END$$
 
