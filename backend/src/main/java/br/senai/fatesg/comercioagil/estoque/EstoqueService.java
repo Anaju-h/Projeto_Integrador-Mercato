@@ -1,5 +1,6 @@
 package br.senai.fatesg.comercioagil.estoque;
 
+import java.time.LocalDate;
 import java.util.List;
 import java.util.Map;
 
@@ -26,9 +27,13 @@ public class EstoqueService {
     }
 
     @Transactional(readOnly = true)
-    public List<EstoqueDTO.Movimentacao> listar(Integer produtoId) {
+    public List<EstoqueDTO.Movimentacao> listar(Integer produtoId, LocalDate de, LocalDate ate) {
         if (!produtos.existsById(produtoId)) throw new RecursoNaoEncontradoException("Produto", produtoId);
-        return estoque.listar(produtoId);
+        if (de != null && ate != null && de.isAfter(ate)) {
+            String mensagem = "A data final deve ser igual ou posterior à data inicial.";
+            throw new RegraNegocioException(mensagem, Map.of("ate", mensagem));
+        }
+        return estoque.listar(produtoId, de, ate);
     }
 
     @Transactional
