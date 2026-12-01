@@ -245,7 +245,9 @@ Só ADMINISTRADOR. O produto some do `GET /produtos`; vendas antigas continuam n
 
 ### `GET /produtos/{id}/movimentacoes`
 
-Mais recentes primeiro (o front mostra as 6 primeiras).
+Mais recentes primeiro. Aceita `de` e `ate` no formato `AAAA-MM-DD`, ambos opcionais.
+O filtro inclui os dias inicial e final. Um intervalo invertido retorna `422`.
+Sem filtro, a tela mostra as 6 últimas movimentações. Com filtro, mostra todas as movimentações do período.
 
 ```json
 [ { "id": 88, "tipo": "ENTRADA", "quantidade": 10, "motivo": "Compra de fornecedor", "vendaId": null, "usuario": "Ana Júlia", "criadoEm": "2026-11-22T16:20:00" } ]

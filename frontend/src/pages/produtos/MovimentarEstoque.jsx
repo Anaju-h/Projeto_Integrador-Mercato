@@ -26,7 +26,17 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
   const [erros, setErros] = useState({});
   const [erroGeral, setErroGeral] = useState('');
   const [salvando, setSalvando] = useState(false);
-  const historico = useApi(aberto && produtoId ? `/produtos/${produtoId}/movimentacoes` : null);
+  const [de, setDe] = useState('');
+  const [ate, setAte] = useState('');
+  const periodoInvalido = de && ate && de > ate;
+  const parametros = new URLSearchParams();
+  if (de) parametros.set('de', de);
+  if (ate) parametros.set('ate', ate);
+  const filtrado = parametros.size > 0;
+  const historico = useApi(aberto && produtoId && !periodoInvalido
+    ? `/produtos/${produtoId}/movimentacoes${filtrado ? `?${parametros}` : ''}`
+    : null);
+  const movimentacoes = filtrado ? historico.dados : historico.dados?.slice(0, 6);
 
   useEffect(() => {
     if (!aberto) return;
@@ -36,6 +46,8 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
     setMotivo('');
     setErros({});
     setErroGeral('');
+    setDe('');
+    setAte('');
   }, [aberto, produtoInicial]);
 
   const produto = fisicos.find((p) => String(p.id) === produtoId);
@@ -106,12 +118,17 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
         )}
         {produto && (
           <div>
-            <p className="eyebrow mt-2">Últimas movimentações</p>
+            <p className="eyebrow mt-2">{filtrado ? 'Movimentações no período' : 'Últimas movimentações'}</p>
+            <div className="my-2 grid grid-cols-2 gap-2">
+              <Campo id="mov-historico-de" rotulo="De" type="date" value={de} onChange={(e) => setDe(e.target.value)} />
+              <Campo id="mov-historico-ate" rotulo="Até" type="date" value={ate} onChange={(e) => setAte(e.target.value)}
+                erro={periodoInvalido ? 'A data final deve ser igual ou posterior à inicial.' : undefined} />
+            </div>
             {historico.carregando && <div className="h-16 animate-pulse rounded-[12px] bg-fundo" />}
             {historico.erro && <p className="text-xs text-apoio">Histórico indisponível no momento.</p>}
-            {historico.dados?.length === 0 && <p className="text-xs text-apoio">Nenhuma movimentação ainda.</p>}
+            {movimentacoes?.length === 0 && <p className="text-xs text-apoio">{filtrado ? 'Nenhuma movimentação no período.' : 'Nenhuma movimentação ainda.'}</p>}
             <ul className="divide-y divide-borda">
-              {historico.dados?.slice(0, 6).map((m) => (
+              {movimentacoes?.map((m) => (
                 <li key={m.id} className="flex items-center justify-between gap-3 py-2 text-[13px]">
                   <div className="min-w-0">
                     <p className="truncate font-medium">{m.motivo}</p>
