@@ -10,6 +10,63 @@ Documentação de Design de Software, elaborada a partir do código-fonte entreg
 | Classes | [SVG](classes.svg) · [PNG](classes.png) | [DOT](classes.dot) | RF02, RF07, RF10, RF12; RN04, RN07 |
 | Implantação | [SVG](implantacao.svg) · [PNG](implantacao.png) | [DOT](implantacao.dot) | RNF03–RNF05; ambiente Docker Compose |
 
+## Prévias dos diagramas
+
+<details>
+<summary>Casos de uso</summary>
+
+Observe quais ações são compartilhadas e quais são exclusivas do administrador.
+
+![Diagrama de casos de uso do Mercato](casos-de-uso.png)
+
+[Abrir SVG em tamanho cheio](casos-de-uso.svg)
+
+</details>
+
+<details>
+<summary>Atividades</summary>
+
+Acompanhe as decisões desde a seleção dos itens até a confirmação ou rejeição da venda.
+
+![Diagrama de atividades do Mercato](atividades-venda.png)
+
+[Abrir SVG em tamanho cheio](atividades-venda.svg)
+
+</details>
+
+<details>
+<summary>Sequência</summary>
+
+Veja em que ordem a interface, a API e o banco participam da venda.
+
+![Diagrama de sequência do Mercato](sequencia-venda.png)
+
+[Abrir SVG em tamanho cheio](sequencia-venda.svg)
+
+</details>
+
+<details>
+<summary>Classes</summary>
+
+Observe as dependências entre vendas, catálogo AVL e recálculo de alertas.
+
+![Diagrama de classes do Mercato](classes.png)
+
+[Abrir SVG em tamanho cheio](classes.svg)
+
+</details>
+
+<details>
+<summary>Implantação</summary>
+
+Identifique os contêineres de interface, API e banco e como eles se comunicam.
+
+![Diagrama de implantação do Mercato](implantacao.png)
+
+[Abrir SVG em tamanho cheio](implantacao.svg)
+
+</details>
+
 ## Casos de uso
 
 O administrador e o operador compartilham operações de caixa e consulta operacional. Cadastros sensíveis, movimentação de estoque, cancelamento, despesas, relatórios e administração de usuários são reservados ao administrador. Os alertas operacionais são de reposição e ruptura; o administrador também acessa os demais tipos. As associações não direcionadas indicam participação, não ordem de execução.
