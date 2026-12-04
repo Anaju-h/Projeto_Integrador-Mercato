@@ -1,0 +1,9 @@
+digraph G {
+graph [bgcolor="white",pad=.3, fontname="DejaVu Sans", labelloc=t, fontsize=21, fontcolor="#083344", nodesep=.35, ranksep=.55]; node [fontname="DejaVu Sans",fontsize=11, color="#0e7490",fontcolor="#083344",style=filled,fillcolor="#f0f9fa"]; edge [fontname="DejaVu Sans",fontsize=9,color="#41606b",fontcolor="#344b55"];
+label="Mercato | Casos de uso";
+rankdir=LR; node [shape=ellipse];
+ op [label="«ator»\nOperador",shape=plaintext,fillcolor=white]; ad [label="«ator»\nAdministrador",shape=plaintext,fillcolor=white];
+ subgraph cluster_system {label="Sistema Mercato"; color="#9cbec5"; style=rounded;
+ login [label="Autenticar-se\nRF01"]; consulta [label="Consultar produtos e estoque\nRF02 / RF06"]; clientes [label="Cadastrar e atualizar clientes\nRF04"]; venda [label="Registrar e consultar vendas\nRF07"]; alert [label="Consultar alertas operacionais\nRF10"]; prod [label="Manter produtos e categorias\nRF02 / RF03"]; forn [label="Manter fornecedores\nRF05"]; est [label="Movimentar estoque\nRF06"]; desp [label="Gerenciar despesas\nRF08"]; painel [label="Consultar painel e relatórios\nRF09 / RF11"]; users [label="Gerenciar usuários\nRF12"]; canc [label="Cancelar venda\nRF13"]; config [label="Configurar parâmetros e alertas\nRF10 / RF14"]; inat [label="Inativar cliente\nRF04"]; }
+ op -> {login consulta clientes venda alert} [dir=none]; ad -> {login consulta clientes venda alert prod forn est desp painel users canc config inat} [dir=none];
+}
