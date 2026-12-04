@@ -1,6 +1,6 @@
 # Design de Software
 
-> Design de Software (Parte II). Consulte o [índice UML atual](../uml/README.md). Os caminhos na seção 3 correspondem aos novos arquivos de diagramas previstos para `uml/`.
+> Design de Software (Parte II). Consulte o [índice dos diagramas UML](uml/README.md) para abrir as imagens e as fontes editáveis.
 
 ## 1. Arquitetura
 
