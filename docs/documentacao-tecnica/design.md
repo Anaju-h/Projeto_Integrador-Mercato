@@ -88,7 +88,7 @@ O fluxo principal modelado é o **registro de venda**. Os arquivos da tabela sã
 7. Para demonstrar rejeição, tentar quantidade superior ao saldo. A API retorna erro de negócio e não persiste a operação.
 8. Para demonstrar inteligência, reduzir o saldo até o mínimo e consultar a recomendação de reposição, com dados, regra e resultado.
 
-**Evidências:** as capturas da interface em execução devem ser anexadas após a demonstração. Os resultados de API já registrados pela equipe estão em [testes.md](../testes.md).
+**Evidências:** as capturas da interface em execução devem ser anexadas após a demonstração. Os resultados de API já registrados pela equipe estão em [testes.md](testes.md).
 
 ## 5. Proteção de dados e privacidade (LGPD)
 
@@ -110,4 +110,4 @@ O fluxo principal modelado é o **registro de venda**. Os arquivos da tabela sã
 
 ## 6. Referências internas
 
-[Requisitos](requisitos.md) · [Testes](../testes.md) · [Implantação](../implantacao.md) · [Contrato da API](../api-contrato.md).
+[Requisitos](requisitos.md) · [Testes](testes.md) · [Implantação](../implantacao.md) · [Contrato da API](../api-contrato.md).
