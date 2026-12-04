@@ -2,7 +2,7 @@
 
 ## Diagrama de implantação
 
-Consulte o [índice UML atual](../uml/README.md). O novo diagrama gráfico está previsto em `uml/implantacao.*`.
+Abra o [diagrama de implantação](uml/implantacao.svg) ou consulte o [índice dos diagramas UML](uml/README.md).
 
 ```
 «device» Servidor (Linux + Docker)
@@ -123,4 +123,4 @@ Metas documentadas pelo projeto: **RPO de 24 horas** e **RTO de 1 hora**. São m
 
 ## Referências internas
 
-[Design](design.md) · [Testes](testes.md) · [README do projeto](../../README.md). O diagrama UML de implantação deve ser incluído em `uml/implantacao.*`; o texto acima não substitui o artefato gráfico final.
+[Design](design.md) · [Testes](testes.md) · [README do projeto](../../README.md). O [diagrama gráfico de implantação](uml/implantacao.svg) complementa a visão textual acima.
