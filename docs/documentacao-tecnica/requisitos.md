@@ -228,5 +228,5 @@ Cada história vincula requisitos, regras e critérios de aceitação verificáv
 
 - [Design](../design.md): arquitetura e modelagem do fluxo de venda.
 - [Testes](testes.md): validação dos critérios de aceitação.
-- [Implantação](../implantacao.md): ambiente de demonstração.
+- [Implantação](implantacao.md): ambiente de demonstração.
 - Código: `backend/src/main/java/br/senai/fatesg/comercioagil/` e `database/init/`.
