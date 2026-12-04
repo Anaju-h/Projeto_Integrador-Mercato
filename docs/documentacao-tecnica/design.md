@@ -110,4 +110,4 @@ O fluxo principal modelado é o **registro de venda**. Os arquivos da tabela sã
 
 ## 6. Referências internas
 
-[Requisitos](requisitos.md) · [Testes](testes.md) · [Implantação](implantacao.md) · [Contrato da API](../api-contrato.md).
+[Requisitos](requisitos.md) · [Testes](testes.md) · [Implantação](implantacao.md) · [Contrato da API](api-contrato.md).
