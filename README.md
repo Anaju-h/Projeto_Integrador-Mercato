@@ -186,7 +186,7 @@ Os arquivos finais ficam na pasta [`docs/pdf/`](docs/pdf/), conforme a organiza�
 
 | Disciplina | Relatório |
 | --- | --- |
-| Design de Software | `documentacao-tecnica-design-de-software.pdf` (pendente nesta branch) |
+| Design de Software | [design-de-software.pdf](docs/pdf/design-de-software.pdf) |
 | Estrutura de Dados II | [relatorio-estrutura-de-dados.pdf](docs/pdf/relatorio-estrutura-de-dados.pdf) |
 | Banco de Dados II | `projeto-banco-de-dados.pdf` (pendente nesta branch) |
 | Teoria da Computação | [teoria-da-computacao.pdf](docs/pdf/teoria-da-computacao.pdf) |
