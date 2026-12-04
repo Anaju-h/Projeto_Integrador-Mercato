@@ -158,7 +158,7 @@ Regras que a tela do caixa precisa conhecer antes de finalizar.
 { "descontoMaximoPercentual": 10 }
 ```
 
-`descontoMaximoPercentual` é `null` para o ADMINISTRADOR (sem limite).
+`descontoMaximoPercentual` é `null` para o ADMINISTRADOR, pois o limite percentual vale apenas para o OPERADOR. O desconto continua limitado ao subtotal.
 
 ### `GET /vendas/exportar?status=&busca=&data=`
 
