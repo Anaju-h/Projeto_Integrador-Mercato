@@ -188,7 +188,7 @@ Os arquivos finais ficam na pasta [`docs/pdf/`](docs/pdf/), conforme a organiza�
 | --- | --- |
 | Design de Software | [design-de-software.pdf](docs/pdf/design-de-software.pdf) |
 | Estrutura de Dados II | [relatorio-estrutura-de-dados.pdf](docs/pdf/relatorio-estrutura-de-dados.pdf) |
-| Banco de Dados II | `projeto-banco-de-dados.pdf` (pendente nesta branch) |
+| Banco de Dados II | [projeto-banco-de-dados.pdf](docs/pdf/projeto-banco-de-dados.pdf) |
 | Teoria da Computação | [teoria-da-computacao.pdf](docs/pdf/teoria-da-computacao.pdf) |
 
 ### Materiais complementares
