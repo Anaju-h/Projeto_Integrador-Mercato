@@ -9,20 +9,10 @@ com o botão **Tentar de novo**, sem quebrar o resto do sistema.
 - JSON em `camelCase`. Datas em ISO-8601 (`2026-11-23`, `2026-11-23T14:05:00`). Valores monetários como número (`89.9`), nunca string.
 - Respostas de sucesso sem corpo: `204 No Content`.
 
-## Ajustes necessários no back-end para começar
+## Dado de produto
 
-1. **Autenticação desligada no front por enquanto.** O front entra direto com um usuário
-   provisório (ADMINISTRADOR) e **não chama** `/auth/login` nem `/auth/me`
-   (`AUTENTICACAO_ATIVA = false` em `frontend/src/contexts/AuthContext.jsx`).
-   No `SecurityConfig`, liberar temporariamente todas as rotas (`anyRequest().permitAll()`)
-   e desabilitar CSRF até o login ser ligado. Quando o login estiver pronto, basta trocar
-   a constante para `true` no front: tela de login, `/auth/me` e logout já estão implementados.
-2. Enquanto não houver usuário logado, movimentações de estoque, vendas e despesas precisam de um
-   `usuario_id`: usar o usuário administrador do seed (id 1) como padrão provisório.
-   O front se identifica como "Ana Júlia Nunes Souza" (`ana@comercioagil.com.br`, ADMINISTRADOR):
-   vale criar esse usuário no seed para a tela de Usuários reconhecer "você".
-3. O `ProdutoDTO.Response` precisa trazer `precoCusto`, `fornecedorId`, `fornecedor` e
-   `categoria` (nome), além do que já tem (ver formato abaixo).
+O `ProdutoDTO.Response` inclui `precoCusto` conforme o perfil, `fornecedorId`,
+`fornecedor` e `categoria` (nome). Consulte os formatos na seção de produtos.
 
 ## Erros
 
@@ -158,7 +148,7 @@ Administrador e Operador autenticados podem registrar uma venda. A resposta tem 
 - O preço unitário vem do cadastro e fica gravado no item. A venda, os itens e a baixa dos produtos físicos são gravados em uma transação.
 - Venda avulsa aceita `clienteId: null`. `FIADO` (venda a prazo) é recusado com `422` no campo `formaPagamento`.
 - Desconto acima do subtotal, item duplicado, cliente inativo e saldo insuficiente retornam `422`.
-- **RN: limite de desconto do operador.** O OPERADOR só pode dar desconto até `DESCONTO_LIMITE_OPERADOR`% do subtotal (padrão 10). Acima disso → `422` em `campos.desconto`. O ADMINISTRADOR não tem limite.
+- **RN: limite de desconto do operador.** O OPERADOR só pode dar desconto até `DESCONTO_LIMITE_OPERADOR`% do subtotal (padrão 10). Acima disso → `422` em `campos.desconto`. O ADMINISTRADOR não está sujeito a esse limite percentual. Para ambos os perfis, o desconto não pode ultrapassar o subtotal.
 
 ### `GET /vendas/regras`
 
@@ -168,7 +158,7 @@ Regras que a tela do caixa precisa conhecer antes de finalizar.
 { "descontoMaximoPercentual": 10 }
 ```
 
-`descontoMaximoPercentual` é `null` para o ADMINISTRADOR (sem limite).
+`descontoMaximoPercentual` é `null` para o ADMINISTRADOR, pois o limite percentual vale apenas para o OPERADOR. O desconto continua limitado ao subtotal.
 
 ### `GET /vendas/exportar?status=&busca=&data=`
 
@@ -521,7 +511,11 @@ Só ADMINISTRADOR. Tabela `parametro`.
 
 ---
 
-## Autenticação (implementada no front, desligada até o back ficar pronto)
+## Autenticação
+
+A autenticação está ativa no front-end. O login cria a sessão com JWT no cookie,
+`/auth/me` consulta a sessão atual e o logout encerra a sessão. As rotas protegidas
+exigem autenticação e respeitam as permissões do perfil.
 
 | Rota | Corpo | Resposta |
 |---|---|---|
