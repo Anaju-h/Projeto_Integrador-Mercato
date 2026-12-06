@@ -1,10 +1,9 @@
 # Design de Software
 
-> Design de Software (Parte II). Consulte o [índice dos diagramas UML](uml/README.md) para abrir as imagens e as fontes editáveis.
-
+> Projeto Integrador 2026-2 · Engenharia de Software · SENAI FATESG
 ## 1. Arquitetura
 
-O Mercato foi estruturado em **duas camadas conteinerizadas** (padrão DS-059), atrás de um **proxy reverso NGINX** que serve a interface web e encaminha as requisições `/api/*` ao back-end, mantendo aplicação e API na mesma origem.
+Organizamos o Mercato em duas camadas de aplicação: a interface web e a API. O NGINX serve os arquivos do React e encaminha as requisições de `/api/*` ao Spring Boot na mesma origem. O MySQL roda em um contêiner próprio e guarda os dados do sistema.
 
 ```text
 Navegador ──HTTP (demo)──▶ NGINX (container frontend)
@@ -25,18 +24,20 @@ O ambiente de demonstração utiliza HTTP na porta 80 (`COOKIE_SEGURO=false`); p
 
 ## 2. Decisões de design
 
+Escolhemos estes componentes e práticas para manter as regras de negócio no back-end, preservar o histórico do empório e facilitar a manutenção.
+
 | Decisão | Motivo |
 | --- | --- |
-| Spring Boot em vez de Quarkus (DS-059) | Domínio prévio da equipe, maior disponibilidade de material de apoio e aderência à arquitetura em camadas com Hibernate |
-| MySQL em vez de SQL Server (DS-059) | Gratuito, leve em containers Docker e compatível com views, functions, stored procedures, triggers e transações ACID |
+| Spring Boot | Domínio prévio da equipe, maior disponibilidade de material de apoio e aderência à arquitetura em camadas com Hibernate |
+| MySQL | Gratuito, leve em containers Docker e compatível com views, functions, stored procedures, triggers e transações ACID |
 | Venda + baixa de estoque em uma **transação** | `VendaService.registrar` bloqueia os produtos em ordem determinística, valida saldo e desconto e persiste venda, itens e saída de estoque de forma atômica |
 | Regras de estoque em **triggers** | Garante a integridade do saldo para qualquer escrita no banco, evitando estoque negativo mesmo fora da API |
-| JWT em **cookie HttpOnly + SameSite=Strict** | Atende à diretriz DS-059 (sem uso de `localStorage` ou `sessionStorage`), protegendo o token contra leitura por scripts no navegador |
+| JWT em **cookie HttpOnly + SameSite=Strict** | O navegador envia o cookie nas requisições. O atributo HttpOnly impede que scripts da página leiam o token |
 | Regras inteligentes como **classes Java puras** (`inteligencia/`) | Facilitam testes unitários isolados sem banco de dados e devolvem justificativa explícita (dados de entrada, regra aplicada e resultado) |
 | Recálculo por **evento** (`DadosAlteradosEvent`) | Atualiza alertas após alterações relevantes (vendas, despesas, movimentações), na inicialização da aplicação e diariamente às 00h05 (RN07) |
 | **Árvore AVL** própria para o catálogo | Atende à disciplina de Estrutura de Dados II, indexando produtos por nome normalizado, palavras da descrição e código com busca de intervalo `O(log n + k)` |
 | Inativação em vez de exclusão | Preserva a integridade referencial e o histórico de vendas e movimentações (RN06) |
-| React em JavaScript + Tailwind CSS, **sem CDN** | Segue DS-059/FO-358; fontes locais e tokens da identidade visual centralizados em `tailwind.config.js` |
+| React em JavaScript + Tailwind CSS, **sem CDN** | Servimos as fontes com a aplicação e centralizamos os tokens da identidade visual em `tailwind.config.js` |
 
 ### 2.1 Catálogo e árvore AVL
 
@@ -55,7 +56,7 @@ As classes `RegraReposicao`, `RegraRiscoRuptura`, `ClassificacaoAbc` e `RegraDes
 
 ## 3. Modelagem UML
 
-O fluxo principal modelado é o **registro de venda**. Todos os diagramas e suas fontes editáveis (`.dot` e `.py`) estão disponíveis na pasta [`uml/`](uml/README.md):
+Modelamos o registro de venda como fluxo principal. Os cinco diagramas e suas fontes editáveis estão em [`docs/documentacao-tecnica/uml/`](uml/README.md), na mesma pasta deste documento. O índice indica os arquivos SVG, PNG e as fontes DOT ou Python de cada diagrama.
 
 | Diagrama | Arquivo | Escopo |
 | --- | --- | --- |
@@ -72,49 +73,67 @@ O fluxo principal modelado é o **registro de venda**. Todos os diagramas e suas
 
 ## 4. Fluxo funcional e evidências
 
-O fluxo principal do sistema cobre desde o cadastro e controle de estoque até a realização de vendas e geração de recomendações:
+No nosso fluxo de venda, o administrador cadastra os produtos e registra as entradas de estoque. O operador abre **Nova venda**, pesquisa o produto, informa a quantidade e escolhe a forma de pagamento. Ao confirmar, a API valida os itens, o saldo e o desconto. O registro da venda e a saída de estoque ocorrem na mesma transação, e as triggers do MySQL atualizam o saldo.
 
-1. **Administrador** acessa o painel gerencial, cadastra categoria/produto físico e registra entrada de estoque.
-2. **Operador** acessa **Nova venda**, pesquisa o produto no catálogo (ex.: *Café especial em grãos 250 g*, código `1101`), seleciona a quantidade e a forma de pagamento (PIX, dinheiro ou cartão).
-3. Ao finalizar, `VendaService.registrar` valida cliente, itens, estoque e desconto dentro de uma transação `@Transactional`, grava a venda e registra a saída no estoque; as triggers no MySQL atualizam `produto.estoque_atual`.
-4. Em tentativa de quantidade superior ao saldo disponível, a interface bloqueia o incremento além do estoque e o back-end também rejeita requisições inválidas com HTTP `422` (`RegraNegocioException`), garantindo *rollback* automático.
+A interface limita a quantidade disponível. A API também valida o saldo ao receber uma venda e rejeita saldo insuficiente com HTTP 422. Essa validação do servidor é uma regra da implementação. O cenário CT02 abaixo verificou o bloqueio na interface.
 
-Nos testes executados em **06/12/2026** (detalhados em [testes.md](testes.md)), o fluxo foi validado nos cenários obrigatórios:
+### Telas atuais do Mercato
 
-- **CT01 (sucesso):** venda `#1595` de 2 unidades de *Café especial em grãos 250 g* (`2 × R$ 49,90 = R$ 99,80` via PIX), com estoque atualizado de **10** para **8** unidades.
-- **CT02 (rejeição por regra de negócio):** tentativa de selecionar **9** unidades com **8** em estoque, bloqueada pela interface mantendo o saldo preservado.
+![Painel administrativo](../identidade-visual/telas/telas-versao-02-mercato/perfil-adm/png-telas-separadas/02%20-%20Painel%20administrativo%20-%20recorte.png)
 
-### Capturas da aplicação atual (Mercato)
+![Nova venda no perfil Operador](../identidade-visual/telas/telas-versao-02-mercato/perfil-operador/png-telas-separadas/03%20-%20Vendas%20-%20Nova%20venda.png)
 
-- **Painel administrativo:**
-  ![Painel administrativo do Mercato](../identidade-visual/telas/telas-versao-02-mercato/perfil-adm/png-telas-separadas/01%20-%20Painel%20administrativo%20-%20tela%20completa.png)
-- **Nova venda (fluxo do operador — CT01):**
-  ![CT01 - Quantidade e pagamento](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-03-quantidade.png)
-- **Confirmação da venda #1595 (CT01):**
-  ![CT01 - Confirmação da venda](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-05-confirmacao.png)
-- **Bloqueio por limite de estoque (CT02):**
-  ![CT02 - Limite de estoque na interface](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-01-limite.png)
+### CT01 — Venda com estoque suficiente
 
-O conjunto completo de capturas dos perfis Administrador e Operador está organizado em [`docs/identidade-visual/telas/telas-versao-02-mercato/`](../identidade-visual/telas/telas-versao-02-mercato/), e as evidências passo a passo dos cenários encontram-se em [testes.md](testes.md).
+Em 06/12/2026, com o perfil Operador, registramos a venda nº 1595 de duas unidades de Café especial em grãos 250 g (código 1101), a R$ 49,90 cada. O total pago via PIX foi de R$ 99,80. Conferimos a confirmação da venda e a queda do estoque de 10 para 8 unidades.
+
+![CT01 — confirmação da venda nº 1595](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-05-confirmacao.png)
+
+![CT01 — estoque final de 8 unidades](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-07-estoque-final.png)
+
+### CT02 — Venda bloqueada pelo limite de estoque
+
+Na mesma sessão, tentamos selecionar 9 unidades quando restavam 8. A interface limitou a quantidade ao estoque disponível. Descartamos a operação e conferimos que o saldo continuou em 8 unidades.
+
+![CT02 — limite de estoque na interface](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-01-limite.png)
+
+![CT02 — confirmação de descarte da operação](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-02-descarte.png)
 
 ## 5. Proteção de dados e privacidade (LGPD)
 
-| Dado pessoal | Finalidade | Onde fica | Quem acessa | Proteção |
-| --- | --- | --- | --- | --- |
-| Nome do cliente | Identificar o cliente no cadastro e vincular suas vendas | `cliente.nome` | Administrador e Operador | Acesso autenticado por perfil |
-| CPF do cliente (opcional) | Identificação complementar no cadastro | `cliente.cpf_cifrado` | Administrador e Operador recebem apenas o CPF mascarado pela API | Criptografia **AES-256-GCM** (`CriptoConverter`) |
-| Telefone e e-mail do cliente | Contato, mediante consentimento | `cliente` | Administrador; Operador visualiza mascarado | `vw_cliente_mascarado` e campo `consentimento` |
-| Nome, e-mail e senha do usuário | Identificação e autenticação no sistema | `usuario` | Administrador gerencia contas; a senha nunca é retornada | Hash **BCrypt** (custo `12`) |
+Usamos os dados cadastrais para identificar clientes e vincular vendas quando o cliente é informado. No cadastro, o campo de consentimento indica se o cliente aceitou receber contato. A equipe responsável pela operação deve definir as bases legais por finalidade, os prazos de retenção e o canal de atendimento aos titulares.
 
-- **Enquadramento e bases legais:** o sistema trata dados pessoais de clientes e operadores. Na operação prevista, o tratamento apoia-se na execução de contrato para os dados necessários ao registro de vendas (art. 7º, V da LGPD) e no consentimento do titular para comunicações de contato (art. 7º, I).
-- **Controles técnicos implementados:**
-  - Senhas armazenadas com `BCryptPasswordEncoder(12)` (`SecurityConfig`).
-  - Autenticação stateless via JWT em cookie `HttpOnly` com `SameSite=Strict` (`JwtService` e `JwtCookieFilter`).
-  - CPF cifrado no banco com `AES/GCM/NoPadding` (`CriptoConverter`, chave configurada via variável de ambiente `CRIPTO_CHAVE`) e retornado mascarado pela API.
-  - Mascaramento de contatos de clientes para o perfil Operador (`vw_cliente_mascarado`) e usuário de aplicação no MySQL com privilégios restritos.
-  - Scripts de backup em `database/backup/` com cifragem `AES-256-CBC` (`PBKDF2`) e verificação de integridade por `SHA-256`.
-- **Práticas operacionais para ambiente de produção:** ativar HTTPS com `COOKIE_SEGURO=true`, definir política de retenção e descarte dos dados de negócio (distinta da janela de retenção de backups) e manter canal de atendimento às solicitações dos titulares.
+| Dados | Finalidade e acesso |
+| --- | --- |
+| Nome do cliente | Identificação no cadastro e vínculo com vendas. Disponível aos perfis autorizados. |
+| CPF opcional | Identificação complementar. O banco guarda o valor cifrado com `AES-256-GCM`. A API retorna o CPF mascarado. |
+| Telefone e e-mail do cliente | Contato conforme a preferência registrada no cadastro. O Administrador pode consultar os dados completos. O Operador recebe os valores mascarados. |
+| Nome, e-mail e senha da conta | Identificação e autenticação. O Administrador gerencia as contas. A aplicação guarda apenas o hash BCrypt da senha, com custo 12, e omite esse campo nas respostas. |
+
+Mantemos o JWT em cookie HttpOnly com SameSite=Strict. Para a implantação com HTTPS, definimos `COOKIE_SEGURO=true`. A chave de cifragem do CPF é fornecida ao ambiente por `CRIPTO_CHAVE`. Os scripts em `database/backup/` cifram os backups e verificam sua integridade. Na operação, precisamos controlar o acesso às chaves e cópias de segurança e aplicar os prazos de retenção e descarte definidos para o serviço.
 
 ## 6. Referências internas
 
 [Requisitos](requisitos.md) · [Testes](testes.md) · [Implantação](implantacao.md) · [Contrato da API](api-contrato.md).
+
+## Apêndice — Diagramas UML
+
+### Casos de uso
+
+![Casos de uso do Mercato](uml/casos-de-uso.svg)
+
+### Atividades
+
+![Atividades do registro de venda](uml/atividades-venda.svg)
+
+### Sequência
+
+![Sequência do registro de venda](uml/sequencia-venda.svg)
+
+### Classes
+
+![Classes dos módulos principais](uml/classes.svg)
+
+### Implantação
+
+![Implantação do Mercato com Docker Compose](uml/implantacao.svg)
