@@ -5,7 +5,7 @@
  * Quando a autenticação for ligada, o token JWT virá em cookie HttpOnly definido
  * pelo servidor: o front NUNCA lê nem guarda o token (DS-059: sem localStorage).
  *
- * Contrato de cada rota: docs/api-contrato.md
+ * Contrato de cada rota: docs/documentacao-tecnica/api-contrato.md
  */
 const BASE = '/api';
 

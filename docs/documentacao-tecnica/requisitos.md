@@ -226,7 +226,7 @@ Cada história vincula requisitos, regras e critérios de aceitação verificáv
 
 ## 7. Rastreabilidade e referências internas
 
-- [Design](../design.md): arquitetura e modelagem do fluxo de venda.
+- [Design](design.md): arquitetura e modelagem do fluxo de venda.
 - [Testes](testes.md): validação dos critérios de aceitação.
 - [Implantação](implantacao.md): ambiente de demonstração.
 - Código: `backend/src/main/java/br/senai/fatesg/comercioagil/` e `database/init/`.

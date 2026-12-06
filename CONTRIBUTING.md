@@ -47,7 +47,7 @@ Escopos: `auth`, `produtos`, `categorias`, `clientes`, `fornecedores`, `estoque`
 ## Definição de pronto
 
 - [ ] Atende os critérios de aceitação da issue
-- [ ] Testado (teste automatizado ou registro em `docs/testes.md`)
+- [ ] Testado (teste automatizado ou registro em `docs/documentacao-tecnica/testes.md`)
 - [ ] Sem erros no console do navegador e no log da API
 - [ ] Documentação atualizada, se aplicável
 - [ ] PR revisado por um colega
