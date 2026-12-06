@@ -113,13 +113,13 @@ Para desenvolvimento fora do Compose, utilizar JDK 21, Maven 3.9+, Node 20, Yarn
 - Revisar vulnerabilidades e atualizar imagens e dependências para versões estáveis compatíveis.
 
 
-**Diferenças do ambiente local:** o Compose original publica 80 e 3306, utiliza HTTP, configura `COOKIE_SEGURO` como `false` e conecta ao MySQL com `useSSL=false`. Para produção, implementar TLS, remover publicação desnecessária do banco, revisar transporte interno, alterar cookie seguro, restringir firewall e proteger segredos. Não se trata de implantação produtiva já validada.
+**Diferenças do ambiente local:** o Compose de demonstração publica as portas 80 e 3306, utiliza HTTP, configura `COOKIE_SEGURO` como `false` e conecta ao MySQL com `useSSL=false`. Para implantação em produção, habilitar TLS, remover a publicação externa do banco, revisar o transporte interno, definir `COOKIE_SEGURO=true`, restringir o firewall e proteger os segredos.
 
 ## Backup e recuperação
 
-Os scripts estão em `database/backup/`: `backup.sh`, `restaurar.sh` e `exportar_csv.sh`. O backup utiliza `mysqldump --single-transaction`, inclui rotinas e triggers, compacta e cifra o arquivo, gera checksum e remove arquivos antigos segundo a retenção configurada. O agendamento diário precisa ser configurado externamente, conforme política original. Execute em ambiente Bash com Docker, OpenSSL, gzip e utilitários necessários; verifique a compatibilidade do `.env` com `source` do Bash (valores com espaços precisam de aspas).
+Os scripts estão em `database/backup/`: `backup.sh`, `restaurar.sh` e `exportar_csv.sh`. O backup utiliza `mysqldump --single-transaction`, inclui rotinas e triggers, compacta e cifra o arquivo, gera checksum e remove arquivos antigos segundo a retenção configurada. O agendamento diário deve ser configurado no cron do servidor conforme a política de operação. Execute em ambiente Bash com Docker, OpenSSL, gzip e utilitários necessários; verifique a compatibilidade do `.env` com `source` do Bash (valores com espaços precisam de aspas).
 
-Metas documentadas pelo projeto: **RPO de 24 horas** e **RTO de 1 hora**. São metas, não resultados medidos. Testar a restauração em ambiente isolado e manter as chaves de backup e de CPF protegidas e recuperáveis.
+Metas documentadas pelo projeto: **RPO de 24 horas** e **RTO de 1 hora**. Testar a restauração em ambiente isolado e manter as chaves de backup e de CPF protegidas e recuperáveis.
 
 ## Referências internas
 

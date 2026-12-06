@@ -34,7 +34,7 @@ src/
 
 O front **não tem dados de exemplo**: tudo vem da API. Sem o back-end rodando, as telas mostram
 "Não foi possível conectar ao servidor" com o botão **Tentar de novo**.
-Rotas e formatos esperados: [`docs/api-contrato.md`](../docs/api-contrato.md).
+Rotas e formatos esperados: [`docs/documentacao-tecnica/api-contrato.md`](../docs/documentacao-tecnica/api-contrato.md).
 
 ## Login
 

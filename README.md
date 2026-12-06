@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/identidade-visual/logo.png" alt="Mercato — empório &amp; mercearia" height="88">
+  <img src="docs/identidade-visual/telas/telas-versao-02-mercato/materiais/logo.png" alt="Mercato — empório &amp; mercearia" height="88">
 </p>
 
 <p align="center">
@@ -13,7 +13,7 @@
   <img alt="React" src="https://img.shields.io/badge/React-18-0E7490">
   <img alt="Tailwind" src="https://img.shields.io/badge/Tailwind-3-0E7490">
   <img alt="MySQL" src="https://img.shields.io/badge/MySQL-8.4-083344">
-  <img alt="Status" src="https://img.shields.io/badge/status-em%20revis%C3%A3o-B45309">
+  <img alt="Status" src="https://img.shields.io/badge/status-conclu%C3%ADdo-1E6B39">
 </p>
 
 ---
@@ -75,6 +75,7 @@ Projeto_Integrador-Mercato/
 │   └── src/main/java/br/senai/fatesg/comercioagil/
 │       ├── comum/               # Exceções, criptografia e eventos
 │       ├── seguranca/           # Autenticação e controle de acesso
+│       ├── usuario/             # Usuários e perfis de acesso
 │       ├── categoria/           # Categorias de produtos
 │       ├── produto/             # Produtos, serviços e catálogo
 │       ├── cliente/             # Clientes
@@ -182,7 +183,7 @@ Consulte a [documentação de implantação](docs/documentacao-tecnica/implantac
 
 ### Relatórios acadêmicos em PDF
 
-Os arquivos finais ficam na pasta [`docs/pdf/`](docs/pdf/), conforme a organização prevista para a entrega:
+Os arquivos finais estão reunidos na pasta [`docs/pdf/`](docs/pdf/):
 
 | Disciplina | Relatório |
 | --- | --- |

@@ -105,8 +105,8 @@ Se o motor recalcular e a condição continuar valendo depois de resolvido, ele 
 | Parâmetro | Descrição |
 |---|---|
 | `pagina` | começa em 1; 20 vendas por página |
-| `status` | vazio (todas), `CONCLUIDA`, `A_RECEBER` ou `CANCELADA` |
-| `busca` | número da venda ou nome do cliente (a tela de Clientes abre `/vendas?status=A_RECEBER&busca=Nome`) |
+| `status` | vazio (todas), `CONCLUIDA` ou `CANCELADA` (`A_RECEBER` existe apenas para registros históricos) |
+| `busca` | número da venda ou nome do cliente |
 | `data` | `AAAA-MM-DD`: só vendas desse dia (vem do clique no gráfico do painel) |
 
 ```json
@@ -289,7 +289,7 @@ Todos os clientes **ativos**, em ordem alfabética (o front busca e filtra local
   use a `vw_cliente_mascarado`). O front mostra o que vier.
 - `totalComprado`: soma das vendas não canceladas. `ultimaCompra`: `null` se nunca comprou.
 - Para o OPERADOR, `totalComprado` e `valorAReceber` vêm `null` (informação gerencial).
-- `valorAReceber`: soma das vendas `A_RECEBER` (fiado) do cliente; `0` se não houver.
+- `valorAReceber`: soma de eventuais registros históricos com status `A_RECEBER` do cliente (`0` nos fluxos atuais, pois novas vendas `FIADO` são rejeitadas com `422`).
 
 ### `POST /clientes` → `201`  ·  `PUT /clientes/{id}` → `200`
 
