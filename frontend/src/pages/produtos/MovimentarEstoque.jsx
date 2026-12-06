@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine } from 'lucide-react';
 import Campo from '../../components/ui/Campo.jsx';
+import CampoData from '../../components/ui/CampoData.jsx';
 import Chips from '../../components/ui/Chips.jsx';
 import Gaveta from '../../components/ui/Gaveta.jsx';
 import MensagemErro from '../../components/ui/MensagemErro.jsx';
@@ -29,6 +30,7 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
   const [de, setDe] = useState('');
   const [ate, setAte] = useState('');
   const periodoInvalido = de && ate && de > ate;
+  const hoje = new Date().toLocaleDateString('sv-SE'); // AAAA-MM-DD no fuso local
   const parametros = new URLSearchParams();
   if (de) parametros.set('de', de);
   if (ate) parametros.set('ate', ate);
@@ -120,10 +122,18 @@ export default function MovimentarEstoque({ aberto, produtoInicial, produtos, on
           <div>
             <p className="eyebrow mt-2">{filtrado ? 'Movimentações no período' : 'Últimas movimentações'}</p>
             <div className="my-2 grid grid-cols-2 gap-2">
-              <Campo id="mov-historico-de" rotulo="De" type="date" value={de} onChange={(e) => setDe(e.target.value)} />
-              <Campo id="mov-historico-ate" rotulo="Até" type="date" value={ate} onChange={(e) => setAte(e.target.value)}
-                erro={periodoInvalido ? 'A data final deve ser igual ou posterior à inicial.' : undefined} />
+              <Campo id="mov-historico-de" rotulo="De">
+                <CampoData id="mov-historico-de" tamanho="sm" valor={de} max={ate || hoje} onChange={setDe} />
+              </Campo>
+              <Campo id="mov-historico-ate" rotulo="Até" erro={periodoInvalido ? 'A data final deve ser igual ou posterior à inicial.' : undefined}>
+                <CampoData id="mov-historico-ate" tamanho="sm" valor={ate} min={de || undefined} max={hoje} erro={periodoInvalido} onChange={setAte} />
+              </Campo>
             </div>
+            {filtrado && (
+              <button type="button" className="mb-2 text-xs font-semibold text-vinho hover:underline" onClick={() => { setDe(''); setAte(''); }}>
+                Limpar período
+              </button>
+            )}
             {historico.carregando && <div className="h-16 animate-pulse rounded-[12px] bg-fundo" />}
             {historico.erro && <p className="text-xs text-apoio">Histórico indisponível no momento.</p>}
             {movimentacoes?.length === 0 && <p className="text-xs text-apoio">{filtrado ? 'Nenhuma movimentação no período.' : 'Nenhuma movimentação ainda.'}</p>}
