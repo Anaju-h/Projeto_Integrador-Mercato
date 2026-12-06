@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/identidade-visual/logo.png" alt="Mercato — empório &amp; mercearia" height="88">
+  <img src="docs/identidade-visual/telas/telas-versao-02-mercato/materiais/logo.png" alt="Mercato — empório &amp; mercearia" height="88">
 </p>
 
 <p align="center">

@@ -2,14 +2,14 @@
 
 Sistema de gestão do **Mercato**, empório & mercearia gourmet. Uma interface leve, para uso o dia todo, com cara de empório: verde-garrafa, cobre e um toque de vinho.
 
-![Logo do Mercato](logo.png)
+![Logo do Mercato](telas/telas-versao-02-mercato/materiais/logo.png)
 
 ## Marca
 
 - **Selo:** o favo de mel (três hexágonos) dentro de um selo redondo com aro em cobre.
   - **Versão escura** (usada nas telas): selo verde-garrafa com o favo em creme, rosé e mel.
   - **Versão clara** (usada no ícone da aba e em fundos escuros, como o login): selo branco com o favo em verde-garrafa, vinho e mel.
-- **Arquivos:**
+- **Arquivos** (em `telas/telas-versao-02-mercato/materiais/`):
   - `logo.png`: selo + nome + descritor
   - `simbolo.svg`: selo escuro
   - `icone-app.svg`: selo claro, usado no favicon
@@ -40,6 +40,9 @@ Os tokens completos estão em `frontend/tailwind.config.js`.
 
 As duas fontes ficam em `frontend/public/fonts`, sem depender de CDN.
 
-## Materiais anteriores
+## Versões das telas e materiais
 
-O guia em PDF (`guia-identidade-visual.pdf`) e o protótipo das telas (`telas/`) são da primeira versão da identidade (nome e paleta antigos). Eles ficam como histórico do processo de design.
+A pasta `telas/` reúne as duas versões da identidade visual do projeto:
+
+- **`telas/telas-versao-01-comercio agil/`:** protótipo e capturas da primeira versão (nome e paleta antigos, **Comércio Ágil**), além do guia original (`materiais/guia-identidade-visual.pdf`) e do `prototipo-telas.pdf` histórico.
+- **`telas/telas-versao-02-mercato/`:** identidade visual e capturas atuais do **Mercato**, organizadas por perfil (`perfil-adm/` e `perfil-operador/`), materiais da marca (`materiais/`) e o novo `prototipo-telas.pdf`.
