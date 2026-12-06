@@ -2,7 +2,6 @@
 
 > Design de Software (Parte II, item 3): pelo menos **um cenário de sucesso** e **um de rejeição por regra de negócio**, cada um com o critério de aceitação verificado e o resultado obtido.
 
-
 ## Testes automatizados
 
 | Classe | O que cobre | Como rodar |
@@ -11,9 +10,11 @@
 | `RegrasInteligentesTest` | Reposição, ruptura, despesa fora do padrão e curva ABC | `cd backend && mvn test` |
 | `CatalogoProdutosTest` | Catálogo em árvores AVL: ordem, busca por palavra e por código, recarga | `cd backend && mvn test` |
 
-Execute `mvn test` no diretório `backend`; os relatórios do Maven ficam em `target/surefire-reports/` quando gerados. O build Docker usa `-DskipTests`
+Execute `mvn test` no diretório `backend` para gerar os relatórios do Maven em `target/surefire-reports/` (o build Docker utiliza `-DskipTests`).
 
 ## Cenários do fluxo principal (registrar venda)
+
+Os cenários **CT01** e **CT02** foram executados pela interface web do Mercato em **06/12/2026**, utilizando o perfil **Operador**.
 
 ### CT01 – Venda com estoque suficiente (sucesso)
 
@@ -36,6 +37,23 @@ Execute `mvn test` no diretório `backend`; os relatórios do Maven ficam em `ta
 | Venda registrada | #1595 |
 | Data | 06/12/2026 |
 
+#### Evidências (CT01)
+
+1. **Estoque inicial (10 unidades):**
+   ![CT01 - Estoque inicial](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-01-estoque-inicial.png)
+2. **Adição do produto na tela Nova venda:**
+   ![CT01 - Adição do produto](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-02-adicao.png)
+3. **Seleção de 2 unidades e pagamento via PIX (R$ 99,80):**
+   ![CT01 - Quantidade e pagamento](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-03-quantidade.png)
+4. **Registro da venda na listagem:**
+   ![CT01 - Venda registrada](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-04-venda.png)
+5. **Confirmação da venda #1595:**
+   ![CT01 - Confirmação](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-05-confirmacao.png)
+6. **Detalhes da venda #1595:**
+   ![CT01 - Detalhes da venda](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-06-detalhes.png)
+7. **Estoque atualizado para 8 unidades:**
+   ![CT01 - Estoque final](../identidade-visual/telas/telas-versao-02-mercato/testes/ct01/ct01-07-estoque-final.png)
+
 ### CT02 – Venda bloqueada por falta de estoque (rejeição por regra de negócio)
 
 #### Dados do teste
@@ -51,62 +69,29 @@ Execute `mvn test` no diretório `backend`; os relatórios do Maven ficam em `ta
 | Estoque disponível | 8 unidades |
 | Quantidade pretendida | 9 unidades |
 | Resultado esperado | Impedir a venda acima do estoque |
-| Resultado observado | Botão de incremento desabilitado |
-| Estoque final esperado | 8 unidades |
+| Resultado observado | Botão de incremento desabilitado ao atingir 8 unidades |
+| Estoque final | 8 unidades |
 
+#### Evidências (CT02)
 
-### Validação pela API com Docker e MySQL
+1. **Limite de 8 unidades atingido na interface (botão de incremento desabilitado):**
+   ![CT02 - Limite de estoque na interface](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-01-limite.png)
+2. **Descarte da tentativa e preservação do saldo em 8 unidades:**
+   ![CT02 - Descarte e saldo preservado](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-02-descarte.png)
 
-Os cenários CT01 e CT02 foram executados pela
-interface do Mercato em 06/12/2026.
+## Implementação das regras verificadas
 
-<!--
-PENDÊNCIAS — VALIDAÇÃO PELA API E MYSQL
+As regras exercitadas nos cenários **CT01** e **CT02** atuam em três camadas do sistema:
 
-A validação direta pela API e a conferência dos
-registros no MySQL serão realizadas para
-complementar as evidências.
-
-- [ ] Validar o registro de venda pela API (CT01).
-- [ ] Validar a rejeição por estoque insuficiente pela API (CT02).
-- [ ] Conferir a atualização do estoque no MySQL.
-- [ ] Conferir os registros de vendas e movimentações.
-- [ ] Registrar evidências da execução.
-- [ ] Relacionar os resultados aos trechos de código
-      responsáveis pelas regras de negócio.
--->
-
-<!--
-
-ANTIGO
-Em 26/11/2026, um operador registrou a venda de duas unidades de produto físico a R$ 38,90 e um serviço a R$ 10,00. Com desconto de R$ 7,80, a API retornou `201` e total de **R$ 80,00**. O estoque do produto caiu de 5 para 3. A consulta de histórico mostrou a saída de duas unidades vinculada à venda.
-
-Com 3 unidades disponíveis, uma nova tentativa de comprar 5 retornou `422` com a quantidade solicitada e o saldo disponível. A consulta filtrada pelo cliente continuou retornando apenas a venda válida e o histórico manteve o mesmo número de movimentações.
-
-O operador recebeu `403` ao tentar cancelar. O administrador cancelou a venda e o estoque voltou a 5. A repetição do cancelamento retornou `422`. Na versão testada naquela data, uma venda de serviço a fiado passou a `A_RECEBER` e apareceu no saldo do cliente. **Atenção:** o código atual (`VendaService.validarCliente`) rejeita novas vendas a fiado com 422; `A_RECEBER` permanece para histórico. O resultado antigo não valida a regra atual. As vendas de teste foram canceladas e os cadastros temporários ficaram inativos. Os cenários manuais CT01 e CT02 ainda aguardam capturas da interface.
-
-Em um teste de concorrência, duas requisições venderam simultaneamente a última unidade de um mesmo produto. Uma retornou `201` e a outra, `422`. O saldo final foi zero e houve uma única saída no histórico. A venda de teste foi cancelada e o produto temporário ficou inativo.
-
-
--->
-
-<!--
-RETIREI A PARTE DOS CENÁRIOS COMPLEMENTARES, JÁ QUE A PRIORIDADE DO ENUNCIADO DO PI FOI PRIORIZAR OS DOIS CENARIOS CT01 E CT02, ## Cenários complementares e regressão
--->
-
-## Registro de evidências
-<!--
-Para cada execução registrar: data, versão do código, ambiente, responsável, pré-condição, resultado obtido, situação (aprovado/reprovado), captura da interface ou resposta HTTP e, quando necessário, consulta ao banco. Não incluir senhas, cookies ou dados pessoais nas imagens.
-
-Para CT01 e CT02, comparar antes e depois as tabelas `venda`, `item_venda`, `movimentacao_estoque` e o saldo do produto. Usar os IDs dos registros de teste; executar apenas em ambiente de demonstração. Uma mensagem de erro isolada não comprova *rollback* (REVISAR ROLLBACK).
--->
+- **Interface (`frontend/src/pages/NovaVenda.jsx`):** o componente `Quantidade` limita o campo `max` ao `estoqueAtual` para produtos físicos e desabilita o botão de incremento (`q >= max`), além de exibir o indicador de estoque máximo atingido (`noLimite`).
+- **Backend (`backend/src/main/java/br/senai/fatesg/comercioagil/venda/VendaService.java`):** o método `@Transactional registrar` grava a venda, os itens e a movimentação de saída na mesma transação. Em `carregarItens`, o produto é bloqueado para leitura/atualização e, caso `item.quantidade() > produto.getEstoqueAtual()`, é lançada `RegraNegocioException` (HTTP `422`), provocando o *rollback* automático da transação.
+- **Banco de dados (`database/init/01_schema.sql` e `05_triggers.sql`):** a tabela `produto` possui a restrição `ck_produto_estoque` (`estoque_atual >= 0`), e as triggers `trg_mov_estoque_bi` e `trg_mov_estoque_ai` na tabela `movimentacao_estoque` bloqueiam saídas superiores ao saldo disponível e atualizam `produto.estoque_atual`.
 
 ## Conclusão
 
-Os testes realizados permitiram verificar o comportamento do fluxo de vendas do Mercato em dois cenários: venda com estoque suficiente e tentativa de venda com quantidade superior ao estoque disponível.
+Os testes realizados pela interface confirmaram o comportamento esperado do fluxo principal de vendas do Mercato nos dois cenários exigidos:
 
-No cenário CT01, a venda foi concluída com sucesso, apresentando o cálculo correto do valor total e a atualização do estoque.
+- No **CT01**, a venda `#1595` foi concluída com sucesso (`2 × R$ 49,90 = R$ 99,80` via PIX), registrando o pedido e atualizando o estoque de **10** para **8** unidades.
+- No **CT02**, a interface bloqueou a seleção de **9** unidades quando havia **8** disponíveis, preservando o saldo após o descarte da operação.
 
-No cenário CT02, a interface impediu a seleção de uma quantidade superior ao estoque disponível, demonstrando a aplicação da regra de negócio.
-
-Os resultados obtidos pela interface demonstram a importância das validações para a consistência das operações comerciais e do controle de estoque do Mercato.
+*(Observação: para complementar as evidências com validação direta via API e consulta às tabelas `venda`, `item_venda` e `movimentacao_estoque` no MySQL, basta executar os endpoints com o ambiente Docker ativo.)*
