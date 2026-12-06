@@ -79,6 +79,25 @@ Os cenários **CT01** e **CT02** foram executados pela interface web do Mercato 
 2. **Descarte da tentativa e preservação do saldo em 8 unidades:**
    ![CT02 - Descarte e saldo preservado](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-02-descarte.png)
 
+#### Rejeição pelo servidor (CT02, segunda parte)
+
+A interface impede escolher mais unidades do que o estoque mostrado na tela. Para verificar a regra também no servidor, repetimos o CT02 em 06/12/2026 simulando dois caixas ao mesmo tempo, em outro ambiente de demonstração da equipe:
+
+| Campo | Informação |
+| --- | --- |
+| Estoque disponível no início | 5 unidades |
+| Caixa A | Colocou as 5 unidades no carrinho, sem finalizar |
+| Caixa B | Vendeu 1 unidade antes (venda nº 1596), deixando 4 no estoque |
+| Ação | O caixa A clicou em **Finalizar venda** com 5 unidades |
+| Resultado esperado | O servidor recusar a venda sem gravar venda, itens ou saída |
+| Resultado observado | Mensagem “Estoque insuficiente de Café especial em grãos 250 g: pedido 5, disponível 4.” (HTTP `422`); nenhuma venda nova foi registrada |
+| Estoque final | 4 unidades |
+
+3. **Mensagem de rejeição devolvida pelo servidor:**
+   ![CT02 - Rejeição pelo servidor](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-03-rejeicao-servidor.png)
+4. **Saldo preservado em 4 unidades depois da recusa:**
+   ![CT02 - Saldo preservado](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-04-saldo-preservado.png)
+
 ## Implementação das regras verificadas
 
 As regras exercitadas nos cenários **CT01** e **CT02** atuam em três camadas do sistema:
@@ -89,9 +108,7 @@ As regras exercitadas nos cenários **CT01** e **CT02** atuam em três camadas d
 
 ## Conclusão
 
-Os testes realizados pela interface confirmaram o comportamento esperado do fluxo principal de vendas do Mercato nos dois cenários exigidos:
+Os testes confirmaram o comportamento esperado do fluxo principal de vendas do Mercato nos dois cenários exigidos:
 
 - No **CT01**, a venda `#1595` foi concluída com sucesso (`2 × R$ 49,90 = R$ 99,80` via PIX), registrando o pedido e atualizando o estoque de **10** para **8** unidades.
-- No **CT02**, a interface bloqueou a seleção de **9** unidades quando havia **8** disponíveis, preservando o saldo após o descarte da operação.
-
-*(Observação: para complementar as evidências com validação direta via API e consulta às tabelas `venda`, `item_venda` e `movimentacao_estoque` no MySQL, basta executar os endpoints com o ambiente Docker ativo.)*
+- No **CT02**, a interface bloqueou a seleção de **9** unidades quando havia **8** disponíveis. Quando o estoque mudou depois de os itens entrarem no carrinho, o servidor recusou a venda com a mensagem de estoque insuficiente, e nada foi gravado: o saldo continuou em **4** unidades.

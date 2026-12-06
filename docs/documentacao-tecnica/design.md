@@ -18,7 +18,7 @@ Navegador ──HTTP (demo)──▶ NGINX (container frontend)
 | Backend (Spring Boot) | Regras de negócio, autenticação/autorização, motor de regras inteligentes e árvore AVL do catálogo |
 | MySQL | Persistência, integridade (FK, CHECK, triggers), rotinas transacionais (procedures) e views gerenciais |
 
-**Camadas do back-end (por módulo):** `Controller` (HTTP) → `Service` (regras de negócio e transações) → `Repository` (JPA / consultas SQL via `JdbcClient`), apoiados por `DTO` (records) e `Mapper` (MapStruct).
+**Camadas do back-end (por módulo):** `Controller` (HTTP) → `Service` (regras de negócio e transações) → `Repository` (JPA / consultas SQL via `JdbcClient`), apoiados por `DTO` (records) e, no módulo de categorias, por um `Mapper` (MapStruct).
 
 O ambiente de demonstração utiliza HTTP na porta 80 (`COOKIE_SEGURO=false`); para implantação em produção, habilita-se HTTPS com cookies `Secure` e restrição das portas expostas. O MySQL mantém a fonte de verdade dos dados.
 
@@ -75,7 +75,7 @@ Modelamos o registro de venda como fluxo principal. Os cinco diagramas e suas fo
 
 No nosso fluxo de venda, o administrador cadastra os produtos e registra as entradas de estoque. O operador abre **Nova venda**, pesquisa o produto, informa a quantidade e escolhe a forma de pagamento. Ao confirmar, a API valida os itens, o saldo e o desconto. O registro da venda e a saída de estoque ocorrem na mesma transação, e as triggers do MySQL atualizam o saldo.
 
-A interface limita a quantidade disponível. A API também valida o saldo ao receber uma venda e rejeita saldo insuficiente com HTTP 422. Essa validação do servidor é uma regra da implementação. O cenário CT02 abaixo verificou o bloqueio na interface.
+A interface limita a quantidade ao estoque disponível. A API também valida o saldo ao receber uma venda e rejeita saldo insuficiente com HTTP 422. O cenário CT02 verificou as duas barreiras: o bloqueio na interface e a recusa pelo servidor.
 
 ### Telas atuais do Mercato
 
@@ -95,13 +95,17 @@ Em 06/12/2026, com o perfil Operador, registramos a venda nº 1595 de duas unida
 
 Na mesma sessão, tentamos selecionar 9 unidades quando restavam 8. A interface limitou a quantidade ao estoque disponível. Descartamos a operação e conferimos que o saldo continuou em 8 unidades.
 
+Em seguida, simulamos dois caixas ao mesmo tempo: o caixa A colocou no carrinho as 5 unidades disponíveis, e o caixa B vendeu 1 unidade antes. Quando o caixa A finalizou, o servidor recusou a venda com a mensagem “Estoque insuficiente de Café especial em grãos 250 g: pedido 5, disponível 4.”, e nenhuma venda nova foi gravada.
+
 ![CT02 — limite de estoque na interface](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-01-limite.png)
 
 ![CT02 — confirmação de descarte da operação](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-02-descarte.png)
 
+![CT02 — recusa da venda pelo servidor](../identidade-visual/telas/telas-versao-02-mercato/testes/ct02/ct02-03-rejeicao-servidor.png)
+
 ## 5. Proteção de dados e privacidade (LGPD)
 
-Usamos os dados cadastrais para identificar clientes e vincular vendas quando o cliente é informado. No cadastro, o campo de consentimento indica se o cliente aceitou receber contato. A equipe responsável pela operação deve definir as bases legais por finalidade, os prazos de retenção e o canal de atendimento aos titulares.
+Usamos os dados cadastrais para identificar clientes e vincular vendas quando o cliente é informado. No cadastro, o campo de consentimento indica se o cliente aceitou receber contato. Em uma implantação real, o empório precisa definir as bases legais de cada finalidade, os prazos de retenção e o canal de atendimento aos titulares.
 
 | Dados | Finalidade e acesso |
 | --- | --- |

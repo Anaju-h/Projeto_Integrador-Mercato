@@ -1,4 +1,4 @@
-﻿from pathlib import Path
+from pathlib import Path
 from html import escape
 import cairosvg
 p=Path(__file__).parent

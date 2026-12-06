@@ -1,4 +1,4 @@
-﻿digraph G {
+digraph G {
 graph [bgcolor="white",pad=.3, fontname="DejaVu Sans", labelloc=t, fontsize=21, fontcolor="#1F3D36", nodesep=.35, ranksep=.55]; node [fontname="DejaVu Sans",fontsize=11, color="#1F3D36",fontcolor="#1F3D36",style=filled,fillcolor="#F4F7F5"]; edge [fontname="DejaVu Sans",fontsize=9,color="#586761",fontcolor="#586761"];
 label="Mercato | Casos de uso";
 rankdir=LR; node [shape=ellipse];

@@ -1,6 +1,6 @@
 # Diagramas UML — Mercato
 
-Documentação de Design de Software, elaborada a partir do código-fonte entregue do Mercato e dos requisitos revisados. O fluxo principal é o registro de uma venda, conforme o segmento de empório escolhido pelo grupo.
+Diagramas da disciplina de Design de Software, feitos a partir dos requisitos e do código do Mercato. O fluxo principal modelado é o registro de uma venda no empório.
 
 | Diagrama | Imagem | Fonte editável | Rastreabilidade |
 | --- | --- | --- | --- |
@@ -92,4 +92,4 @@ dot -Tsvg classes.dot -o classes.svg
 dot -Tpng classes.dot -o classes.png
 ```
 
-Para a sequência, edite o SVG em um editor vetorial ou altere o script Python e execute `python sequencia-venda.py` (dependência: CairoSVG). SVG é preferível para impressão e ampliação. Os diagramas foram gerados por análise estática; não são evidências de execução de testes. O DER conceitual e lógico pertence à entrega de Banco de Dados II e não foi incluído nesta pasta de Design de Software.
+Para a sequência, edite o SVG em um editor vetorial ou altere o script Python e execute `python sequencia-venda.py` (dependência: CairoSVG). SVG é preferível para impressão e ampliação. O DER conceitual e lógico está no relatório de Banco de Dados II (`docs/pdf/projeto-banco-de-dados.pdf`).

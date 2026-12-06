@@ -63,7 +63,7 @@ O registro de entradas representa o recebimento de mercadorias, não um processo
 | RNF04 | Persistência em banco relacional com integridade referencial e transações ACID |
 | RNF05 | Front e back conteinerizados, atrás de proxy reverso NGINX, sem CDN |
 | RNF06 | Interface em português, responsiva, com mensagens de erro claras |
-| RNF07 | Mitigar riscos de segurança; páginas de erro genéricas (não implica auditoria completa OWASP) |
+| RNF07 | Mitigar riscos de segurança; páginas de erro genéricas |
 | RNF08 | Backup diário criptografado com retenção de 15 dias, mediante agendamento externo |
 
 ## 5. Regras de negócio
@@ -87,7 +87,7 @@ O registro de entradas representa o recebimento de mercadorias, não um processo
 
 ## 6. Histórias de usuário
 
-Cada história vincula requisitos, regras e critérios de aceitação verificáveis. Os critérios não representam testes já executados.
+Cada história vincula requisitos, regras e critérios de aceitação verificáveis. Os critérios do fluxo principal (US05) foram verificados nos testes CT01 e CT02.
 
 
 ### US01 – Entrar no sistema

@@ -44,5 +44,5 @@ As duas fontes ficam em `frontend/public/fonts`, sem depender de CDN.
 
 A pasta `telas/` reúne as duas versões da identidade visual do projeto:
 
-- **`telas/telas-versao-01-comercio agil/`:** protótipo e capturas da primeira versão (nome e paleta antigos, **Comércio Ágil**), além do guia original (`materiais/guia-identidade-visual.pdf`) e do `prototipo-telas.pdf` histórico.
+- **`telas/telas-versao-01-prototipo/`:** protótipo da primeira versão, feito antes do sistema, com o nome e a paleta anteriores ao Mercato. Inclui as capturas, o `prototipo-telas.pdf` e o primeiro guia de identidade (`materiais/guia-identidade-visual.pdf`).
 - **`telas/telas-versao-02-mercato/`:** identidade visual e capturas atuais do **Mercato**, organizadas por perfil (`perfil-adm/` e `perfil-operador/`), materiais da marca (`materiais/`) e o novo `prototipo-telas.pdf`.
